@@ -2050,7 +2050,8 @@
       { label: 'সিসি ঢালাই / ব্লাইন্ডিং (CC 1:3:6)', mode: 'rcc', item: { name: 'ফুটিং ও ফ্লোরের নিচে সিসি ঢালাই', mode: 'rcc', nos: 1, l: 40, w: 30, h: 0.25, ratio: '1:3:6', mainDia: 10, mainSpacing: 0, tieDia: 8, spacing: 0, mesh: 1 } },
       { label: 'র‍্যাম্প ও ড্রাইভওয়ে স্ল্যাব', mode: 'rcc', item: { name: 'পার্কিং র‍্যাম্প ঢালাই ও রড', mode: 'rcc', nos: 1, l: 25, w: 12, h: 0.5, ratio: '1:1.5:3', mainDia: 12, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 1 } },
       { label: 'ম্যাট/র‍্যাফট ফাউন্ডেশন', mode: 'rcc', item: { name: 'ম্যাট / র‍্যাফট স্ল্যাব (RCC)', mode: 'rcc', nos: 1, l: 45, w: 32, h: 1.5, ratio: '1:1.5:3', mainDia: 16, mainSpacing: 6, tieDia: 12, spacing: 6, mesh: 2 } },
-      { label: 'স্যান্ড পাইল (Sand Pile)', mode: 'sand_pile', item: { name: 'স্যান্ড পাইল (12" ব্যাস)', mode: 'sand_pile', nos: 60, diaIn: 12, lenFt: 20, compaction: 1.25 } }
+      { label: 'স্যান্ড পাইল (Sand Pile)', mode: 'sand_pile', item: { name: 'স্যান্ড পাইল (12" ব্যাস)', mode: 'sand_pile', nos: 60, diaIn: 12, lenFt: 20, compaction: 1.25 } },
+      { label: 'ম্যাকাডাম (ফুটিং/ম্যাট অটো SFT)', mode: 'macadam', item: { name: 'সাব-বেস ম্যাকাডাম (খোয়া + লোকাল বালি)', mode: 'macadam', hIn: 6, ratio: '2:1', autoSft: true, manualSft: 0 } }
     ];
     let customStructuralItems = { excavation: [], pile: [], footing: [] };
     let customCategories = [];
@@ -2070,7 +2071,46 @@
       const map = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
       return String(n).replace(/\d/g, (d) => map[Number(d)] || d);
     }
+    function getAutoMacadamSft() {
+      let sft = 0;
+      if (activeCategories.footing !== false && Array.isArray(structuralData.footing)) {
+        structuralData.footing.forEach((f) => {
+          sft += (Math.max(0, Number(f.nos) || 0)) * (Math.max(0, Number(f.l) || 0)) * (Math.max(0, Number(f.w) || 0));
+        });
+      }
+      (customCategories || []).forEach((cc) => {
+        const isMatCat = /ম্যাট|র‍্যাফট|mat|raft/i.test(cc.name || '');
+        (cc.items || []).forEach((it) => {
+          if (it.mode === 'rcc' && (isMatCat || /ম্যাট|র‍্যাফট|mat|raft/i.test(it.name || ''))) {
+            sft += (Math.max(0, Number(it.nos) || 0)) * (Math.max(0, Number(it.l) || 0)) * (Math.max(0, Number(it.w) || 0));
+          }
+        });
+      });
+      return sft;
+    }
+
     function computeCustomCatRow(r) {
+      if (r.mode === 'macadam') {
+        const areaSqft = r.autoSft !== false ? getAutoMacadamSft() : Math.max(0, Number(r.manualSft) || 0);
+        const hIn = Math.max(0, Number(r.hIn) || 0);
+        const wetCft = areaSqft * (hIn / 12);
+        const dryCft = wetCft * 1.33;
+        const ratio = r.ratio || '2:1';
+        let kShare = 2 / 3, sShare = 1 / 3;
+        if (ratio === '1.5:1') { kShare = 1.5 / 2.5; sShare = 1 / 2.5; }
+        else if (ratio === '1:1') { kShare = 0.5; sShare = 0.5; }
+        const aggCft = dryCft * kShare;
+        const sandCft = dryCft * sShare;
+        const khoaBricks = Math.ceil(aggCft * 9.5);
+        return {
+          mode: 'macadam',
+          areaSqft,
+          sandCft,
+          aggCft,
+          khoaBricks,
+          wetCft: 0, cementBags: 0, rodKg: 0, rodDia: 12, cost: 0
+        };
+      }
       if (r.mode === 'sand_pile') {
         const nos = Math.max(0, Number(r.nos) || 0);
         const diaIn = Math.max(0, Number(r.diaIn) || 0);
@@ -2415,6 +2455,8 @@
       let totalSand = 0;
       let totalRccSand = 0;
       let sandPileSand = 0;
+      let macadamSand = 0;
+      let macadamKhoa = 0;
       let totalAgg = 0;
       const rodByDiaAll = {};
       const byCategory = {};
@@ -2473,6 +2515,11 @@
                 ccRodByDia[dia] = (ccRodByDia[dia] || 0) + (kg * mult);
               }
             });
+          } else if (res.mode === 'macadam') {
+            ccSand += res.sandCft * mult;
+            ccAgg += res.aggCft * mult;
+            macadamSand += res.sandCft * mult;
+            macadamKhoa += res.aggCft * mult;
           } else if (res.mode === 'sand_pile') {
             ccSand += res.sandCft * mult;
             sandPileSand += res.sandCft * mult;
@@ -2489,7 +2536,7 @@
         totalWetCft += ccWet;
         totalCement += ccCem;
         totalSand += ccSand;
-        totalRccSand += Math.max(0, ccSand - (cc.items || []).reduce((s, r) => s + (r.mode === 'sand_pile' ? computeCustomCatRow(r).sandCft * (cc.perFloor ? (parseInt(el('floors').value, 10) || 1) : 1) : 0), 0));
+        totalRccSand += Math.max(0, ccSand - (cc.items || []).reduce((s, r) => s + ((r.mode === 'sand_pile' || r.mode === 'macadam') ? computeCustomCatRow(r).sandCft * (cc.perFloor ? (parseInt(el('floors').value, 10) || 1) : 1) : 0), 0));
         totalAgg += ccAgg;
         customStructCost += ccCost;
         byCustomCategory.push({ id: cc.id, name: cc.name, wetCft: ccWet, cementBags: ccCem, sandCft: ccSand, aggCft: ccAgg, rodKg: ccRod, rodByDia: ccRodByDia, customCost: ccCost });
@@ -2512,6 +2559,8 @@
         totalSand: Math.ceil(totalSand),
         totalRccSand: Math.ceil(totalRccSand),
         sandPileSand: Math.ceil(sandPileSand),
+        macadamSand: Math.ceil(macadamSand),
+        macadamKhoa: Math.ceil(macadamKhoa),
         totalAgg: Math.ceil(totalAgg),
         totalRodKg,
         rodByDiaAll: rodByDiaRounded,
@@ -2551,7 +2600,7 @@
       const selHeader = document.createElement('div');
       selHeader.className = 'w-full flex flex-wrap items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-200';
       selHeader.innerHTML = `
-        <span class="text-[11px] font-bold text-slate-800">প্রয়োজনীয় কাজগুলো সিলেক্ট করুন (সিলেক্ট করলে অটো সিরিয়াল ১, ২, ৩... বসবে):</span>
+        <span class="text-[11px] font-bold text-slate-800">প্রয়োজনীয় কাজগুলো সিলেক্ট করুন:</span>
         <div class="flex items-center gap-1.5">
           <button type="button" id="btnSelectAllCats" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold">সব সিলেক্ট</button>
           <button type="button" id="btnClearAllCats" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold">সব বাদ</button>
@@ -2619,7 +2668,7 @@
               tplIdx: tIdx,
               name: tpl.label,
               perFloor: !!tpl.perFloor,
-              items: tpl.items ? JSON.parse(JSON.stringify(tpl.items)) : [Object.assign({ id: 'ccr-' + Date.now(), nos: 1, l: 10, w: 8, h: 0.5, ratio: '1:1.5:3', rodPerCft: 2.5, rodDia: 12, qty: 1, unit: 'লম্প-সাম', rate: 0 }, tpl.item)]
+              items: tpl.items ? JSON.parse(JSON.stringify(tpl.items)) : [Object.assign({ id: 'ccr-' + Date.now(), nos: 1, l: 10, w: 8, h: 0.5, ratio: mode === 'macadam' ? '2:1' : '1:1.5:3', rodPerCft: 2.5, rodDia: 12, qty: 1, unit: 'লম্প-সাম', rate: 0 }, tpl.item)]
             });
             selectedOrder.push(newId);
             renderStructuralSections();
@@ -2901,6 +2950,36 @@
                   </div>
                 </div>
               `;
+            } else if (r.mode === 'macadam') {
+              rowEl.className = 'p-3 rounded-xl border border-orange-200 bg-orange-50/40 space-y-2';
+              rowEl.innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
+                  <div class="col-span-2">
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">বিবরণ</label>
+                    <input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">অটো SFT (ফুটিং+ম্যাট)</label>
+                    <input type="text" readonly value="${Math.round(res.areaSqft).toLocaleString('en-IN')} SFT" class="w-full px-2 py-1 text-xs font-bold text-emerald-800 rounded border border-emerald-300 bg-emerald-50 tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">উচ্চতা / পুরুত্ব (ইঞ্চি)</label>
+                    <input type="number" step="0.5" min="1" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="hIn" value="${r.hIn ?? 6}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">অনুপাত (খোয়া:বালু)</label>
+                    <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="ratio" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white">
+                      <option value="2:1" ${(r.ratio || '2:1') === '2:1' ? 'selected' : ''}>2:1 (স্ট্যান্ডার্ড)</option>
+                      <option value="1.5:1" ${r.ratio === '1.5:1' ? 'selected' : ''}>1.5:1</option>
+                      <option value="1:1" ${r.ratio === '1:1' ? 'selected' : ''}>1:1</option>
+                    </select>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span data-cc-res="${ccIdx}-${rIdx}" class="text-[11px] font-bold text-orange-900 tabular-nums leading-tight">বালু: ${Math.ceil(res.sandCft)} | খোয়া: ${Math.ceil(res.aggCft)} CFT (ইট: ${res.khoaBricks})</span>
+                    <button type="button" data-cc-del-row="${ccIdx}" data-cc-del-ridx="${rIdx}" class="no-print text-rose-600 hover:text-rose-800 text-xs font-bold">✕</button>
+                  </div>
+                </div>
+              `;
             } else if (r.mode === 'sand_pile') {
               rowEl.className = 'p-3 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2';
               rowEl.innerHTML = `
@@ -3169,9 +3248,9 @@
           if (customCategories[idx]) {
             customCategories[idx].items.push({
               id: 'ccr-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-              name: mode === 'sand_pile' ? 'স্যান্ড পাইল (12" ব্যাস)' : (mode === 'masonry' ? '৫" ইটের গাঁথুনি (প্লাস্টার অটো)' : (mode === 'col_rcc' ? 'কলাম (RCC)' : (mode === 'rcc' ? 'নতুন RCC অংশ' : 'নতুন কাজ / মালামাল'))),
+              name: mode === 'macadam' ? 'ম্যাকাডাম লেয়ার' : (mode === 'sand_pile' ? 'স্যান্ড পাইল (12" ব্যাস)' : (mode === 'masonry' ? '৫" ইটের গাঁথুনি (প্লাস্টার অটো)' : (mode === 'col_rcc' ? 'কলাম (RCC)' : (mode === 'rcc' ? 'নতুন RCC অংশ' : 'নতুন কাজ / মালামাল')))),
               mode,
-              nos: mode === 'sand_pile' ? 20 : (mode === 'col_rcc' ? 4 : 1), diaIn: 12, lenFt: 20, compaction: 1.25, l: mode === 'masonry' ? 100 : 10, w: 8, h: mode === 'masonry' ? 10 : 0.5,
+              hIn: 6, autoSft: true, manualSft: 0, nos: mode === 'sand_pile' ? 20 : (mode === 'col_rcc' ? 4 : 1), diaIn: 12, lenFt: 20, compaction: 1.25, l: mode === 'masonry' ? 100 : 10, w: 8, h: mode === 'masonry' ? 10 : 0.5,
               wallIn: 5, plasterSides: 2,
               bIn: 10, dIn: 12, hFt: 10, mainNos: 6, mainDia: 16, tieDia: 8, spacing: 6,
               ratio: '1:1.5:3', rodPerCft: 2.5, rodDia: 12,
@@ -3211,11 +3290,13 @@
             volEl.textContent = res.wetCft.toFixed(1);
           }
           if (resEl) {
-            resEl.textContent = res.mode === 'sand_pile'
+            resEl.textContent = res.mode === 'macadam'
+              ? `বালু: ${Math.ceil(res.sandCft)} | খোয়া: ${Math.ceil(res.aggCft)} CFT (ইট: ${res.khoaBricks})`
+              : (res.mode === 'sand_pile'
               ? `বালু: ${Math.round(res.sandCft).toLocaleString('en-IN')} CFT`
               : (res.mode === 'masonry'
               ? `গাঁথুনি: ${Math.round(res.masonrySqft)} | প্লাস্টার: ${Math.round(res.plasterSqft)} Sq.Ft | ইট: ${res.bricks.toLocaleString('en-IN')}`
-              : ((res.mode === 'col_rcc' || res.mode === 'rcc') ? Math.round(res.rodKg).toLocaleString('en-IN') : formatBDT(res.cost)));
+              : ((res.mode === 'col_rcc' || res.mode === 'rcc') ? Math.round(res.rodKg).toLocaleString('en-IN') : formatBDT(res.cost))));
           }
           calculateEstimate();
         });
@@ -3443,7 +3524,7 @@
         rows.push({ id: 'bricks', name: '১ম শ্রেণির লাল ইট (দেয়াল গাঁথুনি ও অন্যান্য)', unit: 'পিস', qty: qtyBricks, rate: d.rates.brick, cost: qtyBricks * d.rates.brick, cat: 'masonry', custom: false });
         const rccSelSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5);
         const rccLocSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5);
-        const localSandTotal = rccLocSand + (st.sandPileSand || 0) + masSandVal;
+        const localSandTotal = rccLocSand + (st.sandPileSand || 0) + (st.macadamSand || 0) + masSandVal;
         if (rccSelSand > 0) {
           rows.push({ id: 'sand_selection', name: 'সিলেকশন / সিলেট বালি (শুধু RCC ঢালাইয়ে ৫০%)', unit: 'CFT', qty: rccSelSand, rate: d.rates.selectionSand, cost: rccSelSand * d.rates.selectionSand, cat: 'structure', custom: false });
         }
@@ -4373,6 +4454,9 @@
             Object.entries(res.rodByDia || {}).forEach(([d, kg]) => {
               if (kg > 0) ccRodDia[d] = (ccRodDia[d] || 0) + (kg * mult);
             });
+          } else if (res.mode === 'macadam') {
+            ccSand += res.sandCft * mult;
+            ccAgg += res.aggCft * mult;
           } else if (res.mode === 'sand_pile' && res.sandCft > 0) {
             ccSand += res.sandCft * mult;
             names.push(r.name || 'স্যান্ড পাইল');
@@ -4472,7 +4556,7 @@
       const masSandMat = (st.customMasonrySqft || 0) > 0 ? st.customMasonrySand : Math.round(area * 0.45);
       const rccSandMat = calcMode === 'detailed' ? (st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) : Math.max(0, Math.round(area * qSand) - masSandMat);
       const selSandMat = Math.ceil(rccSandMat * 0.5);
-      const locSandMat = Math.ceil(rccSandMat * 0.5) + (calcMode === 'detailed' ? (st.sandPileSand || 0) : 0) + masSandMat;
+      const locSandMat = Math.ceil(rccSandMat * 0.5) + (calcMode === 'detailed' ? ((st.sandPileSand || 0) + (st.macadamSand || 0)) : 0) + masSandMat;
       const brickQty = (calcMode === 'detailed' && (st.customMasonrySqft || 0) > 0) ? st.customMasonryBricks : Math.round(area * 28);
       const excQty = calcMode === 'detailed' ? Math.round(st.totalExcCft) : 0;
 
@@ -4707,7 +4791,7 @@
         const totalBricks = Math.round(st.customMasonryBricks || 0);
         const totalCem = (st.totalCement || 0) + (st.customMasonryCem || 0);
         const xlsSelSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5);
-        const xlsLocSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5) + (st.sandPileSand || 0) + (st.customMasonrySand || 0);
+        const xlsLocSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5) + (st.sandPileSand || 0) + (st.macadamSand || 0) + (st.customMasonrySand || 0);
         const matSheetData = [
           [compName + ' — মালামালের সারসংক্ষেপ'],
           ['প্রজেক্ট:', d.projectName],
