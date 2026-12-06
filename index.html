@@ -255,8 +255,12 @@
             <input id="rateSand" type="number" min="20" value="55" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div>
-            <label for="rateAggregate" class="block text-[11px] font-semibold text-slate-600 mb-1">পাথর/খোয়া (৳ / CFT)</label>
-            <input id="rateAggregate" type="number" min="80" value="185" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <label for="rateStone" class="block text-[11px] font-semibold text-slate-600 mb-1">পাথর (৳ / CFT)</label>
+            <input id="rateStone" type="number" min="0" value="185" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label for="rateKhoa" class="block text-[11px] font-semibold text-slate-600 mb-1">খোয়া (৳ / CFT)</label>
+            <input id="rateKhoa" type="number" min="0" value="0" placeholder="দর দিলে খোয়া ধরবে" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div>
             <label for="rateExcavation" class="block text-[11px] font-semibold text-slate-600 mb-1">মাটি কাটা (৳ / CFT)</label>
@@ -432,7 +436,7 @@
               </h3>
               <span class="text-[11px] text-slate-500">বদলালে অটো হিসাব আপডেট হবে</span>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
                 <label for="dashRateRod" class="block text-[11px] font-semibold text-slate-500">রড (৳/কেজি)</label>
                 <input id="dashRateRod" type="number" class="w-full mt-1 px-2 py-1 text-sm font-bold text-slate-900 bg-white rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
@@ -453,7 +457,16 @@
                 <label for="dashRateSand" class="block text-[11px] font-semibold text-slate-500">লোকাল বালি</label>
                 <input id="dashRateSand" type="number" class="w-full mt-1 px-2 py-1 text-sm font-bold text-slate-900 bg-white rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
               </div>
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+                <label for="dashRateStone" class="block text-[11px] font-semibold text-slate-500">পাথর (৳/CFT)</label>
+                <input id="dashRateStone" type="number" min="0" class="w-full mt-1 px-2 py-1 text-sm font-bold text-slate-900 bg-white rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+                <label for="dashRateKhoa" class="block text-[11px] font-semibold text-slate-500">খোয়া (৳/CFT)</label>
+                <input id="dashRateKhoa" type="number" min="0" class="w-full mt-1 px-2 py-1 text-sm font-bold text-slate-900 bg-white rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
+              </div>
             </div>
+            <div id="dashAggStatus" class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">সক্রিয় ঢালাই কোর্স এগ্রিগেট: পাথর</div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
@@ -1767,6 +1780,8 @@
       brick: 13,
       sand: 55,
       selectionSand: 70,
+      stone: 185,
+      khoa: 0,
       aggregate: 185,
       excavation: 18,
       labor: 380,
@@ -3248,7 +3263,12 @@
           brick: Math.max(1, parseFloat(el('rateBrick').value) || DEFAULT_RATES.brick),
           sand: Math.max(1, parseFloat(el('rateSand').value) || DEFAULT_RATES.sand),
           selectionSand: Math.max(1, parseFloat(el('rateSelectionSand') && el('rateSelectionSand').value) || DEFAULT_RATES.selectionSand),
-          aggregate: Math.max(1, parseFloat(el('rateAggregate').value) || DEFAULT_RATES.aggregate),
+          stone: Math.max(0, parseFloat(el('rateStone') ? el('rateStone').value : DEFAULT_RATES.stone) || 0),
+          khoa: Math.max(0, parseFloat(el('rateKhoa') ? el('rateKhoa').value : 0) || 0),
+          aggregate: (parseFloat(el('rateKhoa') ? el('rateKhoa').value : 0) || 0) > 0
+            ? (parseFloat(el('rateKhoa').value) || DEFAULT_RATES.aggregate)
+            : (Math.max(1, parseFloat(el('rateStone') ? el('rateStone').value : DEFAULT_RATES.stone) || DEFAULT_RATES.stone)),
+          aggType: ((parseFloat(el('rateKhoa') ? el('rateKhoa').value : 0) || 0) > 0) ? 'khoa' : 'stone',
           excavation: Math.max(1, parseFloat(el('rateExcavation').value) || DEFAULT_RATES.excavation),
           labor: Math.max(1, parseFloat(el('rateLabor').value) || DEFAULT_RATES.labor),
           finishing: Math.max(1, parseFloat(el('rateFinishing').value) || DEFAULT_RATES.finishingByTier.premium)
@@ -3413,7 +3433,12 @@
         }
         rows.push({ id: 'cement_masonry', name: 'সিমেন্ট — ইটের গাঁথুনি ও প্লাস্টার (আনুমানিক)', unit: 'বস্তা', qty: masonryCement, rate: d.rates.cement, cost: masonryCement * d.rates.cement, cat: 'masonry', custom: false });
         if (qtyAggCft > 0) {
-          rows.push({ id: 'agg', name: 'পাথর / ইটের খোয়া (সকল সিলেক্টকৃত RCC)', unit: 'CFT', qty: qtyAggCft, rate: d.rates.aggregate, cost: qtyAggCft * d.rates.aggregate, cat: 'structure', custom: false });
+          const isKhoa = d.rates.aggType === 'khoa';
+          const khoaBricks = isKhoa ? Math.ceil(qtyAggCft * 9.5) : 0;
+          const aggLabel = isKhoa
+            ? `ইটের খোয়া (মোট ${qtyAggCft.toLocaleString('en-IN')} CFT | খোয়ার জন্য পিকেট ইট: ${khoaBricks.toLocaleString('en-IN')} টি)`
+            : 'পাথর / Stone Chips (সকল সিলেক্টকৃত RCC)';
+          rows.push({ id: 'agg', name: aggLabel, unit: 'CFT', qty: qtyAggCft, rate: d.rates.aggregate, cost: qtyAggCft * d.rates.aggregate, cat: 'structure', custom: false });
         }
         rows.push({ id: 'bricks', name: '১ম শ্রেণির লাল ইট (দেয়াল গাঁথুনি ও অন্যান্য)', unit: 'পিস', qty: qtyBricks, rate: d.rates.brick, cost: qtyBricks * d.rates.brick, cat: 'masonry', custom: false });
         const rccSelSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5);
@@ -3500,7 +3525,12 @@
 
         rows.push({ id: 'rod', name: 'এমএস রড (500W/60-72.5 Grade)', unit: 'কেজি', qty: qtyRodKg, rate: d.rates.rod, cost: qtyRodKg * d.rates.rod, cat: 'structure', custom: false });
         rows.push({ id: 'cement', name: 'সিমেন্ট (PCC/OPC ৫০ কেজি বস্তা)', unit: 'বস্তা', qty: qtyCementBags, rate: d.rates.cement, cost: qtyCementBags * d.rates.cement, cat: 'structure', custom: false });
-        rows.push({ id: 'agg', name: 'পাথর / ইটের খোয়া (Coarse Aggregate)', unit: 'CFT', qty: qtyAggCft, rate: d.rates.aggregate, cost: qtyAggCft * d.rates.aggregate, cat: 'structure', custom: false });
+        const isKhoaQk = d.rates.aggType === 'khoa';
+        const khoaBricksQk = isKhoaQk ? Math.ceil(qtyAggCft * 9.5) : 0;
+        const aggLabelQk = isKhoaQk
+          ? `ইটের খোয়া (মোট ${qtyAggCft.toLocaleString('en-IN')} CFT | খোয়ার জন্য পিকেট ইট: ${khoaBricksQk.toLocaleString('en-IN')} টি)`
+          : 'পাথর / Stone Chips (Coarse Aggregate)';
+        rows.push({ id: 'agg', name: aggLabelQk, unit: 'CFT', qty: qtyAggCft, rate: d.rates.aggregate, cost: qtyAggCft * d.rates.aggregate, cat: 'structure', custom: false });
         rows.push({ id: 'bricks', name: '১ম শ্রেণির লাল ইট (গাঁথুনি ও অন্যান্য)', unit: 'পিস', qty: qtyBricks, rate: d.rates.brick, cost: qtyBricks * d.rates.brick, cat: 'masonry', custom: false });
         const qkMasSand = Math.round(area * 0.45);
         const qkRccSand = Math.max(0, qtySandCft - qkMasSand);
@@ -3560,6 +3590,16 @@
       if (el('dashRateBrick') && document.activeElement !== el('dashRateBrick')) el('dashRateBrick').value = d.rates.brick;
       if (el('dashRateSelectionSand') && document.activeElement !== el('dashRateSelectionSand')) el('dashRateSelectionSand').value = d.rates.selectionSand;
       if (el('dashRateSand') && document.activeElement !== el('dashRateSand')) el('dashRateSand').value = d.rates.sand;
+      if (el('dashRateStone') && document.activeElement !== el('dashRateStone')) el('dashRateStone').value = d.rates.stone;
+      if (el('dashRateKhoa') && document.activeElement !== el('dashRateKhoa')) el('dashRateKhoa').value = d.rates.khoa;
+      if (el('dashAggStatus')) {
+        if (d.rates.aggType === 'khoa') {
+          const kb = Math.ceil(qtyAggCft * 9.5);
+          el('dashAggStatus').textContent = `সক্রিয়: ইটের খোয়া (${qtyAggCft.toLocaleString('en-IN')} CFT) — খোয়ার জন্য প্রয়োজনীয় ইট: ${kb.toLocaleString('en-IN')} টি (৯.৫টি/CFT)`;
+        } else {
+          el('dashAggStatus').textContent = `সক্রিয়: পাথর / Stone Chips (${qtyAggCft.toLocaleString('en-IN')} CFT @ ৳${d.rates.stone}/CFT)`;
+        }
+      }
 
       if (el('materialsPageTableContainer')) {
         el('materialsPageTableContainer').innerHTML = buildMaterialsWithRatesHTML();
@@ -4436,7 +4476,13 @@
       const brickQty = (calcMode === 'detailed' && (st.customMasonrySqft || 0) > 0) ? st.customMasonryBricks : Math.round(area * 28);
       const excQty = calcMode === 'detailed' ? Math.round(st.totalExcCft) : 0;
 
-      matRows.push({ sl: sl++, name: 'পাথর / ইটের খোয়া (Coarse Aggregate)', qty: aggQty, unit: 'CFT', rate: d.rates.aggregate, cost: aggQty * d.rates.aggregate });
+      if (d.rates.aggType === 'khoa') {
+        const khoaBricksMat = Math.ceil(aggQty * 9.5);
+        matRows.push({ sl: sl++, name: 'ইটের খোয়া (Coarse Aggregate — সকল ঢালাই)', qty: aggQty, unit: 'CFT', rate: d.rates.aggregate, cost: aggQty * d.rates.aggregate });
+        matRows.push({ sl: sl++, name: 'খোয়ার জন্য পিকেট ইট (৯.৫টি/CFT হিসেবে — তথ্যের জন্য)', qty: khoaBricksMat, unit: 'পিস', rate: 0, cost: 0 });
+      } else {
+        matRows.push({ sl: sl++, name: 'পাথর / Stone Chips (Coarse Aggregate)', qty: aggQty, unit: 'CFT', rate: d.rates.aggregate, cost: aggQty * d.rates.aggregate });
+      }
       if (selSandMat > 0) matRows.push({ sl: sl++, name: 'সিলেকশন / সিলেট বালি (শুধু RCC ঢালাই — ৫০%)', qty: selSandMat, unit: 'CFT', rate: d.rates.selectionSand, cost: selSandMat * d.rates.selectionSand });
       matRows.push({ sl: sl++, name: 'লোকাল বালি (RCC ঢালাই ৫০% + গাঁথুনি/প্লাস্টার ১০০%)', qty: locSandMat, unit: 'CFT', rate: d.rates.sand, cost: locSandMat * d.rates.sand });
       matRows.push({ sl: sl++, name: '১ম শ্রেণির লাল ইট', qty: brickQty, unit: 'পিস', rate: d.rates.brick, cost: brickQty * d.rates.brick });
@@ -4673,7 +4719,7 @@
           ['মোট সিমেন্ট (RCC + গাঁথুনি/প্লাস্টার)', totalCem, 'বস্তা'],
           ['সিলেকশন / সিলেট বালি (RCC ঢালাই ৫০%)', xlsSelSand, 'CFT'],
           ['লোকাল বালি (RCC ঢালাই ৫০% + গাঁথুনি/প্লাস্টার ১০০%)', xlsLocSand, 'CFT'],
-          ['মোট পাথর / খোয়া', st.totalAgg, 'CFT']
+          ...(d.rates.aggType === 'khoa' ? [['মোট ইটের খোয়া (ঢালাইয়ের জন্য)', st.totalAgg, 'CFT'], ['খোয়ার জন্য প্রয়োজনীয় পিকেট ইট (৯.৫টি/CFT)', Math.ceil(st.totalAgg * 9.5), 'টি']] : [['মোট পাথর (Stone Chips)', st.totalAgg, 'CFT']])
         ];
         if (totalBricks > 0) {
           matSheetData.push(['মোট ইট (১ম শ্রেণি)', totalBricks, 'টি']);
@@ -4882,7 +4928,7 @@
         'projectName', 'buildingType', 'finishTier', 'areaUnit', 'areaValue',
         'groundCoverage', 'floors', 'foundationType', 'boundaryRft', 'contingencyPct',
         'includeLift', 'rateRod', 'rateCement', 'rateBrick', 'rateSand', 'rateSelectionSand',
-        'rateAggregate', 'rateExcavation', 'rateLabor', 'rateFinishing'
+        'rateStone', 'rateKhoa', 'rateExcavation', 'rateLabor', 'rateFinishing'
       ];
 
       inputIds.forEach((id) => {
@@ -4909,7 +4955,8 @@
         el('rateBrick').value = DEFAULT_RATES.brick;
         el('rateSand').value = DEFAULT_RATES.sand;
       if (el('rateSelectionSand')) el('rateSelectionSand').value = DEFAULT_RATES.selectionSand;
-        el('rateAggregate').value = DEFAULT_RATES.aggregate;
+        if (el('rateStone')) el('rateStone').value = DEFAULT_RATES.stone;
+        if (el('rateKhoa')) el('rateKhoa').value = DEFAULT_RATES.khoa;
         el('rateExcavation').value = DEFAULT_RATES.excavation;
         el('rateLabor').value = DEFAULT_RATES.labor;
         el('rateFinishing').value = DEFAULT_RATES.finishingByTier[el('finishTier').value] || 950;
@@ -6385,6 +6432,31 @@ function exportTabPdf(tabType) {
         });
       }
     });
+
+  
+    // Mutual exclusion between Stone and Khoa rates (whichever has > 0 becomes active)
+    function bindStoneKhoaSync(stoneEl, khoaEl, mirrorStoneEl, mirrorKhoaEl) {
+      if (stoneEl) {
+        stoneEl.addEventListener('input', () => {
+          const v = parseFloat(stoneEl.value) || 0;
+          if (v > 0 && khoaEl) khoaEl.value = 0;
+          if (mirrorStoneEl) mirrorStoneEl.value = stoneEl.value;
+          if (v > 0 && mirrorKhoaEl) mirrorKhoaEl.value = 0;
+          calculateEstimate();
+        });
+      }
+      if (khoaEl) {
+        khoaEl.addEventListener('input', () => {
+          const v = parseFloat(khoaEl.value) || 0;
+          if (v > 0 && stoneEl) stoneEl.value = 0;
+          if (mirrorKhoaEl) mirrorKhoaEl.value = khoaEl.value;
+          if (v > 0 && mirrorStoneEl) mirrorStoneEl.value = 0;
+          calculateEstimate();
+        });
+      }
+    }
+    bindStoneKhoaSync(el('rateStone'), el('rateKhoa'), el('dashRateStone'), el('dashRateKhoa'));
+    bindStoneKhoaSync(el('dashRateStone'), el('dashRateKhoa'), el('rateStone'), el('rateKhoa'));
 
   </script>
 </body>
