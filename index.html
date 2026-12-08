@@ -1820,7 +1820,12 @@
         mode: 'masonry',
         perFloor: true,
         items: [
-          { id: 'mas-1', name: 'Room Wall 5" (Auto Plaster)', mode: 'masonry', nos: 1, l: 100, h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 }
+          { id: 'mas-bed', name: 'Bedroom', mode: 'masonry', nos: 3, l: 12, w: 11, wallSides: '4', h: 10, deductSqft: 45, wallIn: 5, plasterSides: 2 },
+          { id: 'mas-toi', name: 'Toilet', mode: 'masonry', nos: 2, l: 7, w: 4.5, wallSides: '4', h: 10, deductSqft: 16, wallIn: 5, plasterSides: 2 },
+          { id: 'mas-kit', name: 'Kitchen', mode: 'masonry', nos: 1, l: 9, w: 7, wallSides: '4', h: 10, deductSqft: 30, wallIn: 5, plasterSides: 2 },
+          { id: 'mas-drw', name: 'Drawing/Dining', mode: 'masonry', nos: 1, l: 18, w: 12, wallSides: '4', h: 10, deductSqft: 50, wallIn: 5, plasterSides: 2 },
+          { id: 'mas-ver', name: 'Veranda', mode: 'masonry', nos: 2, l: 10, w: 3.5, wallSides: '3', h: 3.5, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+          { id: 'mas-por', name: 'Porch', mode: 'masonry', nos: 1, l: 10, w: 8, wallSides: '2', h: 3.5, deductSqft: 0, wallIn: 5, plasterSides: 2 }
         ]
       },
       { label: 'Underground Water Tank (UGWT)', mode: 'rcc', item: { name: 'Tank Slab & Wall (RCC)', mode: 'rcc', nos: 1, l: 12, w: 10, h: 0.67, ratio: '1:1.5:3', mainDia: 12, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 2 } },
@@ -1870,6 +1875,111 @@
         });
       });
       return sft;
+    }
+
+    function parseFtIn(val) {
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      const s = String(val ?? '').trim();
+      if (!s) return 0;
+      const m = s.match(/^(\d+(?:\.\d+)?)\s*[-'’]\s*(\d+(?:\.\d+)?)\s*["”]?$/);
+      if (m) return (parseFloat(m[1]) || 0) + ((parseFloat(m[2]) || 0) / 12);
+      const n = parseFloat(s.replace(/["'’”]/g, ''));
+      return isFinite(n) ? n : 0;
+    }
+
+    function computeMasonryCategorySummary(cc) {
+      const items = (cc && cc.items) || [];
+      const outerL = Math.max(0, parseFtIn(cc && cc.planOuterL));
+      const outerW = Math.max(0, parseFtIn(cc && cc.planOuterW));
+      const usePlanShare = Boolean(cc && cc.planShareWalls !== false && outerL > 0 && outerW > 0);
+      const outerWallIn = Number(cc && cc.planOuterWallIn) === 10 ? 10 : 5;
+      const planHt = Math.max(0, parseFtIn(cc && cc.planFloorHt) || 10);
+      const doors = Math.max(0, Number(cc && cc.planDoors) || 0);
+      const windows = Math.max(0, Number(cc && cc.planWindows) || 0);
+      const vents = Math.max(0, Number(cc && cc.planVents) || 0);
+      const openingsDeduct = doors * 21 + windows * 16 + vents * 4;
+
+      if (!usePlanShare) {
+        let masonrySqft = 0, plasterSqft = 0, bricks = 0, masonryCem = 0, masonrySand = 0;
+        items.forEach((r) => {
+          const res = computeCustomCatRow(r);
+          if (res.mode === 'masonry') {
+            masonrySqft += res.masonrySqft;
+            plasterSqft += res.plasterSqft;
+            bricks += res.bricks;
+            masonryCem += res.masonryCem;
+            masonrySand += res.masonrySand;
+          }
+        });
+        if (openingsDeduct > 0 && masonrySqft > 0) {
+          const ratio = Math.max(0, (masonrySqft - openingsDeduct) / masonrySqft);
+          masonrySqft *= ratio;
+          plasterSqft *= ratio;
+          bricks = Math.round(bricks * ratio);
+          masonryCem *= ratio;
+          masonrySand *= ratio;
+        }
+        return { masonrySqft, plasterSqft, bricks, masonryCem, masonrySand, outerPerim: 0, internalLen: 0, openingsDeduct };
+      }
+
+      const outerPerim = 2 * (outerL + outerW);
+      let sumRoomPerim = 0;
+      let directSqft5 = 0, directSqft10 = 0, directPlaster = 0, rowDeduct = 0;
+      items.forEach((r) => {
+        if (r.mode !== 'masonry') return;
+        const nos = Math.max(0, Number(r.nos) || 0);
+        const l = Math.max(0, parseFtIn(r.l));
+        const w = Math.max(0, parseFtIn(r.w));
+        const h = Math.max(0, parseFtIn(r.h) || planHt);
+        const ded = Math.max(0, Number(r.deductSqft) || 0);
+        const sides = String(r.wallSides || (w > 0 ? '4' : '1'));
+        const perim = sides === '4' ? 2 * (l + w) : (sides === '3' ? l + 2 * w : (sides === '2' ? l + w : l));
+        if (w > 0 && h >= 7 && sides === '4') {
+          sumRoomPerim += nos * perim;
+          rowDeduct += nos * ded;
+        } else {
+          const area = Math.max(0, (nos * perim * h) - (w > 0 ? nos * ded : ded));
+          if (Number(r.wallIn) === 10) directSqft10 += area;
+          else directSqft5 += area;
+          const pSides = Number(r.plasterSides) === 0 ? 0 : (Number(r.plasterSides) === 1 ? 1 : 2);
+          directPlaster += area * pSides;
+        }
+      });
+
+      const internalLen = sumRoomPerim > 0 ? Math.max(0, (sumRoomPerim - outerPerim) / 2) : 0;
+      const totalDed = openingsDeduct > 0 ? openingsDeduct : rowDeduct;
+      let outerGross = outerPerim * planHt;
+      let internalGross = internalLen * planHt;
+      const totalRoomGross = outerGross + internalGross;
+      if (totalDed > 0 && totalRoomGross > 0) {
+        const keep = Math.max(0, (totalRoomGross - totalDed) / totalRoomGross);
+        outerGross *= keep;
+        internalGross *= keep;
+      }
+
+      const sqft10 = (outerWallIn === 10 ? outerGross : 0) + directSqft10;
+      const sqft5 = (outerWallIn === 5 ? outerGross : 0) + internalGross + directSqft5;
+      const masonrySqft = sqft5 + sqft10;
+      const plasterSqft = (outerGross + internalGross) * 2 + directPlaster;
+      const bricks = Math.round(sqft5 * 5 + sqft10 * 10);
+
+      const masDry = (sqft5 * (5 / 12) + sqft10 * (10 / 12)) * 0.25 * 1.33;
+      const masCem = (masDry / 6) / 1.25;
+      const masSand = masDry * (5 / 6);
+      const plDry = plasterSqft * (0.5 / 12) * 1.33;
+      const plCem = (plDry / 6) / 1.25;
+      const plSand = plDry * (5 / 6);
+
+      return {
+        masonrySqft,
+        plasterSqft,
+        bricks,
+        masonryCem: masCem + plCem,
+        masonrySand: masSand + plSand,
+        outerPerim,
+        internalLen,
+        openingsDeduct: totalDed
+      };
     }
 
     function computeCustomCatRow(r) {
@@ -1926,12 +2036,16 @@
       }
       if (r.mode === 'masonry') {
         const nos = Math.max(0, Number(r.nos) || 0);
-        const l = Math.max(0, Number(r.l) || 0);
-        const h = Math.max(0, Number(r.h) || 0);
+        const l = Math.max(0, parseFtIn(r.l));
+        const w = Math.max(0, parseFtIn(r.w));
+        const h = Math.max(0, parseFtIn(r.h));
         const deductSqft = Math.max(0, Number(r.deductSqft) || 0);
         const wallIn = Number(r.wallIn) === 10 ? 10 : 5;
         const plasterSides = Number(r.plasterSides) === 0 ? 0 : (Number(r.plasterSides) === 1 ? 1 : 2);
-        const masonrySqft = Math.max(0, (nos * l * h) - deductSqft);
+        const sides = String(r.wallSides || (w > 0 ? '4' : '1'));
+        const perim = sides === '4' ? 2 * (l + w) : (sides === '3' ? l + 2 * w : (sides === '2' ? l + w : l));
+        const totalDeduct = w > 0 ? (nos * deductSqft) : deductSqft;
+        const masonrySqft = Math.max(0, (nos * perim * h) - totalDeduct);
         const bricks = Math.round(masonrySqft * (wallIn === 10 ? 10 : 5));
         // Masonry mortar: 25% of wall volume, 1:5 mix, dry factor 1.33
         const masWet = masonrySqft * (wallIn / 12) * 0.25;
@@ -2476,15 +2590,19 @@
             ccSand += res.sandCft * mult;
             sandPileSand += res.sandCft * mult;
           } else if (res.mode === 'masonry') {
-            customMasonrySqft += res.masonrySqft * mult;
-            customPlasterSqft += res.plasterSqft * mult;
-            customMasonryBricks += res.bricks * mult;
-            customMasonryCem += res.masonryCem * mult;
-            customMasonrySand += res.masonrySand * mult;
+            // handled per category via computeMasonryCategorySummary
           } else {
             ccCost += res.cost * mult;
           }
         });
+        if ((cc.items || []).some((it) => it.mode === 'masonry')) {
+          const mSum = computeMasonryCategorySummary(cc);
+          customMasonrySqft += mSum.masonrySqft * mult;
+          customPlasterSqft += mSum.plasterSqft * mult;
+          customMasonryBricks += mSum.bricks * mult;
+          customMasonryCem += mSum.masonryCem * mult;
+          customMasonrySand += mSum.masonrySand * mult;
+        }
         totalWetCft += ccWet;
         totalCement += ccCem;
         totalSand += ccSand;
@@ -2923,6 +3041,70 @@
                 <button type="button" data-cc-del="${ccIdx}" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold transition">Delete</button>
               </div>
             </div>
+            ${((cc.items && cc.items.some((it) => it.mode === 'masonry')) || cc.mode === 'masonry') ? (() => {
+              const mSum = computeMasonryCategorySummary(cc);
+              return `
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2 no-print">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-900 cursor-pointer select-none" title="Eliminates double counting of shared internal walls using Outer Building Perimeter">
+                  <input type="checkbox" data-cc-plan-prop="planShareWalls" data-cc-idx="${ccIdx}" ${cc.planShareWalls !== false ? 'checked' : ''} class="rounded text-amber-600 focus:ring-amber-500" />
+                  <span>Smart Plan Mode (No 2x Wall Count — Supports ft-in e.g. 12-8)</span>
+                </label>
+                <button type="button" data-cc-load-sample-plan="${ccIdx}" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition">Load Sample Plan (34'×40'-7")</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-7 gap-2 items-end">
+                <div>
+                  <label class="block text-[10px] text-slate-600 mb-0.5">Outer L (ft-in)</label>
+                  <input type="text" data-cc-plan-prop="planOuterL" data-cc-idx="${ccIdx}" value="${escapeHtml(String(cc.planOuterL ?? ''))}" placeholder="e.g. 40-7" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-600 mb-0.5">Outer W (ft-in)</label>
+                  <input type="text" data-cc-plan-prop="planOuterW" data-cc-idx="${ccIdx}" value="${escapeHtml(String(cc.planOuterW ?? ''))}" placeholder="e.g. 34" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-600 mb-0.5">Outer Wall</label>
+                  <select data-cc-plan-prop="planOuterWallIn" data-cc-idx="${ccIdx}" class="w-full px-1.5 py-1 text-xs rounded border border-amber-300 bg-white">
+                    <option value="5" ${Number(cc.planOuterWallIn)!==10?'selected':''}>5" Wall</option>
+                    <option value="10" ${Number(cc.planOuterWallIn)===10?'selected':''}>10" Wall</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-600 mb-0.5">Wall Ht (ft)</label>
+                  <input type="text" data-cc-plan-prop="planFloorHt" data-cc-idx="${ccIdx}" value="${escapeHtml(String(cc.planFloorHt ?? 10))}" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-600 mb-0.5">Doors (21 sft)</label>
+                  <input type="number" min="0" step="1" data-cc-plan-prop="planDoors" data-cc-idx="${ccIdx}" value="${cc.planDoors ?? 0}" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-600 mb-0.5">Windows (16 sft)</label>
+                  <input type="number" min="0" step="1" data-cc-plan-prop="planWindows" data-cc-idx="${ccIdx}" value="${cc.planWindows ?? 0}" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-600 mb-0.5">Vents (4 sft)</label>
+                  <input type="number" min="0" step="1" data-cc-plan-prop="planVents" data-cc-idx="${ccIdx}" value="${cc.planVents ?? 0}" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
+                </div>
+              </div>
+              <div id="cc-mas-summary-${ccIdx}" class="text-[11px] font-bold text-slate-800 bg-white/80 rounded-lg px-2.5 py-1.5 border border-amber-200 flex flex-wrap gap-x-3 gap-y-1">
+                ${mSum.outerPerim > 0 ? `<span>Outer Wall: ${mSum.outerPerim.toFixed(1)} ft</span><span>Internal Partition: ${mSum.internalLen.toFixed(1)} ft</span>` : ''}
+                <span>Deduct: ${Math.round(mSum.openingsDeduct)} Sq.Ft</span>
+                <span class="text-emerald-700">Net Masonry: ${Math.round(mSum.masonrySqft).toLocaleString('en-IN')} Sq.Ft</span>
+                <span class="text-sky-700">Plaster: ${Math.round(mSum.plasterSqft).toLocaleString('en-IN')} Sq.Ft</span>
+                <span class="text-amber-800">Bricks: ${mSum.bricks.toLocaleString('en-IN')} Nos</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 pb-1 no-print">
+              <span class="text-[11px] font-semibold text-slate-500 mr-1">Quick Add Room:</span>
+              <button type="button" data-cc-add-room="${ccIdx}" data-room-type="Bedroom" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-semibold transition">+ Bedroom</button>
+              <button type="button" data-cc-add-room="${ccIdx}" data-room-type="Toilet" class="px-2 py-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-800 text-[11px] font-semibold transition">+ Toilet</button>
+              <button type="button" data-cc-add-room="${ccIdx}" data-room-type="Kitchen" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-semibold transition">+ Kitchen</button>
+              <button type="button" data-cc-add-room="${ccIdx}" data-room-type="Drawing/Dining" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[11px] font-semibold transition">+ Drawing/Dining</button>
+              <button type="button" data-cc-add-room="${ccIdx}" data-room-type="Stair" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-semibold transition">+ Stair</button>
+              <button type="button" data-cc-add-room="${ccIdx}" data-room-type="Veranda" class="px-2 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-800 text-[11px] font-semibold transition">+ Veranda</button>
+              <button type="button" data-cc-add-room="${ccIdx}" data-room-type="Porch" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-[11px] font-semibold transition">+ Porch</button>
+            </div>
+            `;
+            })() : ''}
             <div class="space-y-2" id="cc-rows-${cc.id}"></div>
           `;
           const rowsHost = card.querySelector(`#cc-rows-${cc.id}`);
@@ -2931,10 +3113,11 @@
             const rowEl = document.createElement('div');
             rowEl.className = 'p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2';
             if (r.mode === 'masonry') {
+              const curWallSides = String(r.wallSides || ((Number(r.w) || 0) > 0 ? '4' : '1'));
               rowEl.innerHTML = `
                 <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
-                  <div class="col-span-2 sm:col-span-3">
-                    <label class="block text-[10px] text-slate-500 mb-0.5">Masonry Description</label>
+                  <div class="col-span-2 sm:col-span-2">
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Room / Wall</label>
                     <input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white" />
                   </div>
                   <div class="sm:col-span-1">
@@ -2942,30 +3125,43 @@
                     <input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="nos" value="${r.nos ?? 1}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
                   </div>
                   <div class="sm:col-span-1">
-                    <label class="block text-[10px] text-slate-500 mb-0.5">Length (ft)</label>
-                    <input type="number" step="0.5" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="l" value="${r.l ?? 100}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Len (ft-in)</label>
+                    <input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="l" value="${escapeHtml(String(r.l ?? 12))}" placeholder="12-8" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
                   </div>
                   <div class="sm:col-span-1">
-                    <label class="block text-[10px] text-slate-500 mb-0.5">Height (ft)</label>
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Wid (ft-in)</label>
+                    <input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="w" value="${escapeHtml(String(r.w ?? 0))}" placeholder="13-4" title="0 = Direct Wall Length" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
+                  </div>
+                  <div class="sm:col-span-1">
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Walls</label>
+                    <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="wallSides" class="w-full px-1 py-1 text-xs rounded border border-slate-300 bg-white">
+                      <option value="4" ${curWallSides==='4'?'selected':''}>4 Walls</option>
+                      <option value="3" ${curWallSides==='3'?'selected':''}>3 Walls</option>
+                      <option value="2" ${curWallSides==='2'?'selected':''}>2 Walls</option>
+                      <option value="1" ${curWallSides==='1'?'selected':''}>1 Wall</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-1">
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Ht (ft)</label>
                     <input type="number" step="0.5" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="h" value="${r.h ?? 10}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
                   </div>
                   <div class="sm:col-span-1">
-                    <label class="block text-[10px] text-slate-500 mb-0.5">Deduct (Sq.Ft)</label>
-                    <input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="deductSqft" value="${r.deductSqft ?? 0}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Deduct</label>
+                    <input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="deductSqft" value="${r.deductSqft ?? 0}" title="Door/Window Deduction (Sq.Ft)" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
                   </div>
                   <div class="sm:col-span-1">
                     <label class="block text-[10px] text-slate-500 mb-0.5">Wall</label>
-                    <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="wallIn" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white">
-                      <option value="5" ${Number(r.wallIn)!==10?'selected':''}>5" Wall</option>
-                      <option value="10" ${Number(r.wallIn)===10?'selected':''}>10" Wall</option>
+                    <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="wallIn" class="w-full px-1 py-1 text-xs rounded border border-slate-300 bg-white">
+                      <option value="5" ${Number(r.wallIn)!==10?'selected':''}>5"</option>
+                      <option value="10" ${Number(r.wallIn)===10?'selected':''}>10"</option>
                     </select>
                   </div>
-                  <div class="sm:col-span-2">
-                    <label class="block text-[10px] text-slate-500 mb-0.5">Auto Plaster</label>
-                    <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="plasterSides" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white">
-                      <option value="2" ${Number(r.plasterSides)!==1 && Number(r.plasterSides)!==0?'selected':''}>Both Sides (2x)</option>
-                      <option value="1" ${Number(r.plasterSides)===1?'selected':''}>One Side (1x)</option>
-                      <option value="0" ${Number(r.plasterSides)===0?'selected':''}>No Plaster</option>
+                  <div class="sm:col-span-1">
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Plaster</label>
+                    <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="plasterSides" class="w-full px-1 py-1 text-xs rounded border border-slate-300 bg-white">
+                      <option value="2" ${Number(r.plasterSides)!==1 && Number(r.plasterSides)!==0?'selected':''}>2x</option>
+                      <option value="1" ${Number(r.plasterSides)===1?'selected':''}>1x</option>
+                      <option value="0" ${Number(r.plasterSides)===0?'selected':''}>0</option>
                     </select>
                   </div>
                   <div class="col-span-2 sm:col-span-2 flex items-center justify-between gap-1 pb-0.5">
@@ -3276,6 +3472,13 @@
         chk.addEventListener('change', () => {
           const key = chk.getAttribute('data-per-floor-cat');
           perFloorCategories[key] = chk.checked;
+          if (r.mode === 'masonry') {
+            const sumEl = container.querySelector(`#cc-mas-summary-${idx}`);
+            if (sumEl && customCategories[idx]) {
+              const mSum = computeMasonryCategorySummary(customCategories[idx]);
+              sumEl.innerHTML = `${mSum.outerPerim > 0 ? `<span>Outer Wall: ${mSum.outerPerim.toFixed(1)} ft</span><span>Internal Partition: ${mSum.internalLen.toFixed(1)} ft</span>` : ''}<span>Deduct: ${Math.round(mSum.openingsDeduct)} Sq.Ft</span><span class="text-emerald-700">Net Masonry: ${Math.round(mSum.masonrySqft).toLocaleString('en-IN')} Sq.Ft</span><span class="text-sky-700">Plaster: ${Math.round(mSum.plasterSqft).toLocaleString('en-IN')} Sq.Ft</span><span class="text-amber-800">Bricks: ${mSum.bricks.toLocaleString('en-IN')} Nos</span>`;
+            }
+          }
           calculateEstimate();
         });
       });
@@ -3385,6 +3588,88 @@
         });
       });
 
+      container.querySelectorAll('[data-cc-plan-prop]').forEach((inp) => {
+        const evt = (inp.type === 'checkbox' || inp.tagName === 'SELECT') ? 'change' : 'input';
+        inp.addEventListener(evt, () => {
+          const idx = Number(inp.dataset.ccIdx);
+          const prop = inp.dataset.ccPlanProp;
+          const cc = customCategories[idx];
+          if (!cc) return;
+          cc[prop] = inp.type === 'checkbox' ? inp.checked : inp.value;
+          const sumEl = container.querySelector(`#cc-mas-summary-${idx}`);
+          if (sumEl) {
+            const mSum = computeMasonryCategorySummary(cc);
+            sumEl.innerHTML = `${mSum.outerPerim > 0 ? `<span>Outer Wall: ${mSum.outerPerim.toFixed(1)} ft</span><span>Internal Partition: ${mSum.internalLen.toFixed(1)} ft</span>` : ''}<span>Deduct: ${Math.round(mSum.openingsDeduct)} Sq.Ft</span><span class="text-emerald-700">Net Masonry: ${Math.round(mSum.masonrySqft).toLocaleString('en-IN')} Sq.Ft</span><span class="text-sky-700">Plaster: ${Math.round(mSum.plasterSqft).toLocaleString('en-IN')} Sq.Ft</span><span class="text-amber-800">Bricks: ${mSum.bricks.toLocaleString('en-IN')} Nos</span>`;
+          }
+          calculateEstimate();
+        });
+      });
+
+      container.querySelectorAll('[data-cc-load-sample-plan]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.ccLoadSamplePlan);
+          const cc = customCategories[idx];
+          if (!cc) return;
+          cc.planShareWalls = true;
+          cc.planOuterL = '40-7';
+          cc.planOuterW = '34';
+          cc.planOuterWallIn = 5;
+          cc.planFloorHt = 10;
+          cc.planDoors = 10;
+          cc.planWindows = 10;
+          cc.planVents = 3;
+          cc.items = [
+            { id: 'sp-bed1', name: 'Bed Room 1', mode: 'masonry', nos: 1, l: '10-0', w: '12-0', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+            { id: 'sp-mbed1', name: 'M.Bed Room 1', mode: 'masonry', nos: 1, l: '12-8', w: '13-4', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+            { id: 'sp-bed2', name: 'Bed Room 2', mode: 'masonry', nos: 1, l: '12-8', w: '13-4', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+            { id: 'sp-mbed2', name: 'M.Bed Room 2', mode: 'masonry', nos: 1, l: '12-8', w: '12-2', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+            { id: 'sp-at1', name: 'A.Toilet 1', mode: 'masonry', nos: 1, l: '6-3', w: '5-0', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+            { id: 'sp-ct1', name: 'C.Toilet & A.Toilet', mode: 'masonry', nos: 2, l: '8-0', w: '3-6', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+            { id: 'sp-kit', name: 'Kitchen', mode: 'masonry', nos: 1, l: '8-5', w: '7-0', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+            { id: 'sp-drw', name: 'Drawing & Dining', mode: 'masonry', nos: 1, l: '11-8', w: '21-9', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+            { id: 'sp-str', name: 'Stair Room', mode: 'masonry', nos: 1, l: '7-0', w: '14-6', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+            { id: 'sp-ver', name: 'Baranda (Front)', mode: 'masonry', nos: 2, l: '7-2', w: '3-6', wallSides: '3', h: 3.5, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+            { id: 'sp-por', name: 'Porch (Front)', mode: 'masonry', nos: 1, l: '11-10', w: '6-2', wallSides: '2', h: 3.5, deductSqft: 0, wallIn: 5, plasterSides: 2 }
+          ];
+          renderStructuralSections();
+          calculateEstimate();
+          showToast('Sample Plan (34ft x 40ft-7in) loaded with zero double-count!');
+        });
+      });
+
+      container.querySelectorAll('[data-cc-add-room]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.ccAddRoom);
+          const rType = btn.dataset.roomType || 'Bedroom';
+          if (!customCategories[idx]) return;
+          const presets = {
+            'Bedroom':        { nos: 3, l: 12, w: 11, wallSides: '4', h: 10,  deductSqft: 45 },
+            'Toilet':         { nos: 2, l: 7,  w: 4.5, wallSides: '4', h: 10, deductSqft: 16 },
+            'Kitchen':        { nos: 1, l: 9,  w: 7,  wallSides: '4', h: 10,  deductSqft: 30 },
+            'Drawing/Dining': { nos: 1, l: 18, w: 12, wallSides: '4', h: 10,  deductSqft: 50 },
+            'Stair':          { nos: 1, l: 7,  w: 14.5, wallSides: '4', h: 10, deductSqft: 0 },
+            'Veranda':        { nos: 2, l: 10, w: 3.5, wallSides: '3', h: 3.5, deductSqft: 0 },
+            'Porch':          { nos: 1, l: 10, w: 8,  wallSides: '2', h: 3.5, deductSqft: 0 }
+          };
+          const p = presets[rType] || presets['Bedroom'];
+          customCategories[idx].items.push({
+            id: 'ccr-rm-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            name: rType,
+            mode: 'masonry',
+            nos: p.nos,
+            l: p.l,
+            w: p.w,
+            wallSides: p.wallSides,
+            h: p.h,
+            deductSqft: p.deductSqft,
+            wallIn: 5,
+            plasterSides: 2
+          });
+          renderStructuralSections();
+          calculateEstimate();
+        });
+      });
+
       container.querySelectorAll('[data-cc-add-row]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.ccAddRow);
@@ -3428,7 +3713,7 @@
           const f = inp.dataset.ccField;
           const r = customCategories[idx] && customCategories[idx].items[rIdx];
           if (!r) return;
-          r[f] = (f === 'name' || f === 'unit' || f === 'ratio' || f === 'shape') ? inp.value : (Number(inp.value) || 0);
+          r[f] = (f === 'name' || f === 'unit' || f === 'ratio' || f === 'shape' || f === 'wallSides' || (r.mode === 'masonry' && (f === 'l' || f === 'w' || f === 'h'))) ? inp.value : (Number(inp.value) || 0);
           if (f === 'shape') {
             renderStructuralSections();
             calculateEstimate();
