@@ -1894,10 +1894,13 @@
       const usePlanShare = Boolean(cc && cc.planShareWalls !== false && outerL > 0 && outerW > 0);
       const outerWallIn = Number(cc && cc.planOuterWallIn) === 10 ? 10 : 5;
       const planHt = Math.max(0, parseFtIn(cc && cc.planFloorHt) || 10);
-      const doors = Math.max(0, Number(cc && cc.planDoors) || 0);
-      const windows = Math.max(0, Number(cc && cc.planWindows) || 0);
-      const vents = Math.max(0, Number(cc && cc.planVents) || 0);
-      const openingsDeduct = doors * 21 + windows * 16 + vents * 4;
+      const voids = Array.isArray(cc && cc.planVoids) ? cc.planVoids : [];
+      const openingsDeduct = voids.reduce((sum, v) => {
+        const vNos = Math.max(0, Number(v.nos) || 0);
+        const vW = Math.max(0, parseFtIn(v.w));
+        const vH = Math.max(0, parseFtIn(v.h));
+        return sum + (vNos * vW * vH);
+      }, 0);
 
       if (!usePlanShare) {
         let masonrySqft = 0, plasterSqft = 0, bricks = 0, masonryCem = 0, masonrySand = 0;
@@ -2151,7 +2154,6 @@
 
     let structuralData = {
       excavation: [
-        { id: 'ex-2', name: 'Septic Tank Excavation (Extra)', nos: 1, l: 13, w: 7, h: 8 }
       ],
       pile: [
         { id: 'pl-1', name: 'P1 (18" Pile)', nos: 0, diaIn: 18, lenFt: 50, mainNos: 6, mainDia: 16, ringDia: 8, spacing: 6, ratio: '1:1.5:3' }
@@ -2399,13 +2401,41 @@
     function computeAutoFootingExc() {
       if (!autoFootingExc.enabled) return { totalCft: 0, items: [] };
       const depth = Math.max(0, Number(autoFootingExc.depthFt) || 0);
-      const clr = Math.max(0, Number(autoFootingExc.clearanceFt) || 0);
-      const items = (structuralData.footing || []).map((f) => {
-        const nos = Math.max(0, Number(f.nos) || 0);
-        const l = (Number(f.l) || 0) + clr;
-        const w = (Number(f.w) || 0) + clr;
-        const cft = nos * l * w * depth;
-        return { name: f.name || 'Footing', nos, l, w, depth, cft };
+      const clr = Math.max(0, Number(autoFootingExc.clearanceFt) ?? 1);
+      const items = [];
+      if (activeCategories.footing !== false) {
+        (structuralData.footing || []).forEach((f) => {
+          const nos = Math.max(0, Number(f.nos) || 0);
+          const l = (Number(f.l) || 0) + clr;
+          const w = (Number(f.w) || 0) + clr;
+          const cft = nos * l * w * depth;
+          if (cft > 0) items.push({ name: f.name || 'Footing', nos, l, w, depth, cft });
+        });
+      }
+      if (activeCategories.septicTank !== false) {
+        (structuralData.septicTank || []).forEach((st) => {
+          const nos = Math.max(0, Number(st.nos) || 0);
+          const t = (Number(st.tIn) || 6) / 12;
+          const l = (Number(st.l) || 0) + 2 * t + clr;
+          const w = (Number(st.w) || 0) + 2 * t + clr;
+          const stDepth = (Number(st.h) || 0) + 2 * t;
+          const cft = nos * l * w * stDepth;
+          if (cft > 0) items.push({ name: (st.name || 'Septic Tank') + ' (Auto)', nos, l, w, depth: stDepth, cft });
+        });
+      }
+      (customCategories || []).forEach((cc) => {
+        (cc.items || []).forEach((r) => {
+          const nm = String(r.name || '');
+          const isUgwt = /underground|ugwt|tank slab/i.test(nm) && !/overhead|ohwt/i.test(nm);
+          const isMat = /\bmat\b|raft/i.test(nm);
+          if (!isUgwt && !isMat) return;
+          const nos = Math.max(0, Number(r.nos) || 0);
+          const l = (Number(r.l) || 0) + clr;
+          const w = (Number(r.w) || 0) + clr;
+          const rDepth = (Number(r.h) || 0) >= 2 ? Number(r.h) : depth;
+          const cft = nos * l * w * rDepth;
+          if (cft > 0) items.push({ name: nm + ' (Auto)', nos, l, w, depth: rDepth, cft });
+        });
       });
       const totalCft = items.reduce((sum, it) => sum + it.cft, 0);
       return { totalCft, items };
@@ -3052,7 +3082,7 @@
                 </label>
                 <button type="button" data-cc-load-sample-plan="${ccIdx}" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition">Load Sample Plan (34'×40'-7")</button>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-7 gap-2 items-end">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
                 <div>
                   <label class="block text-[10px] text-slate-600 mb-0.5">Outer L (ft-in)</label>
                   <input type="text" data-cc-plan-prop="planOuterL" data-cc-idx="${ccIdx}" value="${escapeHtml(String(cc.planOuterL ?? ''))}" placeholder="e.g. 40-7" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
@@ -3072,17 +3102,31 @@
                   <label class="block text-[10px] text-slate-600 mb-0.5">Wall Ht (ft)</label>
                   <input type="text" data-cc-plan-prop="planFloorHt" data-cc-idx="${ccIdx}" value="${escapeHtml(String(cc.planFloorHt ?? 10))}" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
                 </div>
-                <div>
-                  <label class="block text-[10px] text-slate-600 mb-0.5">Doors (21 sft)</label>
-                  <input type="number" min="0" step="1" data-cc-plan-prop="planDoors" data-cc-idx="${ccIdx}" value="${cc.planDoors ?? 0}" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
+              </div>
+              <div class="pt-1.5 border-t border-amber-200/80 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="text-[11px] font-bold text-amber-900">Voids / Openings Deduction (Nos × Width × Height):</span>
+                  <div class="flex flex-wrap gap-1">
+                    <button type="button" data-cc-add-void="${ccIdx}" data-void-type="Door" class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-bold">+ Door</button>
+                    <button type="button" data-cc-add-void="${ccIdx}" data-void-type="Window" class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-bold">+ Window</button>
+                    <button type="button" data-cc-add-void="${ccIdx}" data-void-type="Vent" class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-bold">+ Vent</button>
+                    <button type="button" data-cc-add-void="${ccIdx}" data-void-type="Opening" class="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold">+ Void / Opening</button>
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-[10px] text-slate-600 mb-0.5">Windows (16 sft)</label>
-                  <input type="number" min="0" step="1" data-cc-plan-prop="planWindows" data-cc-idx="${ccIdx}" value="${cc.planWindows ?? 0}" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
-                </div>
-                <div>
-                  <label class="block text-[10px] text-slate-600 mb-0.5">Vents (4 sft)</label>
-                  <input type="number" min="0" step="1" data-cc-plan-prop="planVents" data-cc-idx="${ccIdx}" value="${cc.planVents ?? 0}" class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white tabular-nums" />
+                <div class="space-y-1">
+                  ${(Array.isArray(cc.planVoids) ? cc.planVoids : []).map((v, vIdx) => {
+                    const vArea = (Math.max(0, Number(v.nos) || 0) * Math.max(0, parseFtIn(v.w)) * Math.max(0, parseFtIn(v.h)));
+                    return `
+                    <div class="grid grid-cols-12 gap-1.5 items-center bg-white/90 px-2 py-1 rounded-lg border border-amber-200">
+                      <input type="text" data-cc-void-idx="${ccIdx}" data-cc-vidx="${vIdx}" data-cc-vfield="name" value="${escapeHtml(v.name || '')}" placeholder="Door / Window / Void" class="col-span-4 px-1.5 py-0.5 text-xs rounded border border-slate-300" />
+                      <input type="number" min="0" step="1" data-cc-void-idx="${ccIdx}" data-cc-vidx="${vIdx}" data-cc-vfield="nos" value="${v.nos ?? 1}" title="Nos" class="col-span-2 px-1.5 py-0.5 text-xs rounded border border-slate-300 tabular-nums" />
+                      <input type="text" data-cc-void-idx="${ccIdx}" data-cc-vidx="${vIdx}" data-cc-vfield="w" value="${escapeHtml(String(v.w ?? '3-4'))}" placeholder="W (ft-in)" title="Width (ft-in)" class="col-span-2 px-1.5 py-0.5 text-xs rounded border border-slate-300 tabular-nums" />
+                      <input type="text" data-cc-void-idx="${ccIdx}" data-cc-vidx="${vIdx}" data-cc-vfield="h" value="${escapeHtml(String(v.h ?? '7-0'))}" placeholder="H (ft-in)" title="Height (ft-in)" class="col-span-2 px-1.5 py-0.5 text-xs rounded border border-slate-300 tabular-nums" />
+                      <span class="col-span-1 text-[10px] font-bold text-rose-700 text-right tabular-nums" data-cc-void-area="${ccIdx}-${vIdx}">-${vArea.toFixed(0)}</span>
+                      <button type="button" data-cc-del-void="${ccIdx}" data-cc-del-vidx="${vIdx}" class="col-span-1 text-rose-600 hover:text-rose-800 text-xs font-bold text-center">✕</button>
+                    </div>
+                    `;
+                  }).join('')}
                 </div>
               </div>
               <div id="cc-mas-summary-${ccIdx}" class="text-[11px] font-bold text-slate-800 bg-white/80 rounded-lg px-2.5 py-1.5 border border-amber-200 flex flex-wrap gap-x-3 gap-y-1">
@@ -3588,6 +3632,60 @@
         });
       });
 
+      container.querySelectorAll('[data-cc-add-void]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.ccAddVoid);
+          const vType = btn.dataset.voidType || 'Opening';
+          const cc = customCategories[idx];
+          if (!cc) return;
+          if (!Array.isArray(cc.planVoids)) cc.planVoids = [];
+          const vPresets = {
+            'Door':    { name: 'Door', nos: 1, w: '3-4', h: '7-0' },
+            'Window':  { name: 'Window', nos: 1, w: '5-0', h: '4-6' },
+            'Vent':    { name: 'Ventilator', nos: 1, w: '2-0', h: '1-6' },
+            'Opening': { name: 'Arch / Void', nos: 1, w: '4-0', h: '7-0' }
+          };
+          cc.planVoids.push(Object.assign({}, vPresets[vType] || vPresets['Opening']));
+          renderStructuralSections();
+          calculateEstimate();
+        });
+      });
+
+      container.querySelectorAll('[data-cc-del-void]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.ccDelVoid);
+          const vIdx = Number(btn.dataset.ccDelVidx);
+          const cc = customCategories[idx];
+          if (!cc || !Array.isArray(cc.planVoids)) return;
+          cc.planVoids.splice(vIdx, 1);
+          renderStructuralSections();
+          calculateEstimate();
+        });
+      });
+
+      container.querySelectorAll('[data-cc-void-idx]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const idx = Number(inp.dataset.ccVoidIdx);
+          const vIdx = Number(inp.dataset.ccVidx);
+          const f = inp.dataset.ccVfield;
+          const cc = customCategories[idx];
+          if (!cc || !Array.isArray(cc.planVoids) || !cc.planVoids[vIdx]) return;
+          const v = cc.planVoids[vIdx];
+          v[f] = f === 'nos' ? (Number(inp.value) || 0) : inp.value;
+          const areaEl = container.querySelector(`[data-cc-void-area="${idx}-${vIdx}"]`);
+          if (areaEl) {
+            const area = Math.max(0, Number(v.nos) || 0) * Math.max(0, parseFtIn(v.w)) * Math.max(0, parseFtIn(v.h));
+            areaEl.textContent = '-' + area.toFixed(0);
+          }
+          const sumEl = container.querySelector(`#cc-mas-summary-${idx}`);
+          if (sumEl) {
+            const mSum = computeMasonryCategorySummary(cc);
+            sumEl.innerHTML = `${mSum.outerPerim > 0 ? `<span>Outer Wall: ${mSum.outerPerim.toFixed(1)} ft</span><span>Internal Partition: ${mSum.internalLen.toFixed(1)} ft</span>` : ''}<span>Deduct: ${Math.round(mSum.openingsDeduct)} Sq.Ft</span><span class="text-emerald-700">Net Masonry: ${Math.round(mSum.masonrySqft).toLocaleString('en-IN')} Sq.Ft</span><span class="text-sky-700">Plaster: ${Math.round(mSum.plasterSqft).toLocaleString('en-IN')} Sq.Ft</span><span class="text-amber-800">Bricks: ${mSum.bricks.toLocaleString('en-IN')} Nos</span>`;
+          }
+          calculateEstimate();
+        });
+      });
+
       container.querySelectorAll('[data-cc-plan-prop]').forEach((inp) => {
         const evt = (inp.type === 'checkbox' || inp.tagName === 'SELECT') ? 'change' : 'input';
         inp.addEventListener(evt, () => {
@@ -3615,9 +3713,12 @@
           cc.planOuterW = '34';
           cc.planOuterWallIn = 5;
           cc.planFloorHt = 10;
-          cc.planDoors = 10;
-          cc.planWindows = 10;
-          cc.planVents = 3;
+          cc.planVoids = [
+            { name: 'Main/Bed Doors', nos: 6, w: '3-4', h: '7-0' },
+            { name: 'Toilet/Kitchen Doors', nos: 4, w: '2-6', h: '7-0' },
+            { name: 'Windows (W1)', nos: 10, w: '5-0', h: '4-6' },
+            { name: 'Toilet Vents', nos: 3, w: '2-0', h: '1-6' }
+          ];
           cc.items = [
             { id: 'sp-bed1', name: 'Bed Room 1', mode: 'masonry', nos: 1, l: '10-0', w: '12-0', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
             { id: 'sp-mbed1', name: 'M.Bed Room 1', mode: 'masonry', nos: 1, l: '12-8', w: '13-4', wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
@@ -3873,12 +3974,12 @@
         if (!autoFootingExc.enabled) {
           autoExcSummaryEl.innerHTML = '<span class="text-slate-500">Auto footing excavation is OFF (only manual rows below will be calculated)।</span>';
         } else if (autoExc.items.length === 0) {
-          autoExcSummaryEl.innerHTML = '<span class="text-slate-500">No footings added in Section 3।</span>';
+          autoExcSummaryEl.innerHTML = '<span class="text-slate-500">No Footing, Septic Tank, UGWT, or Mat/Raft added।</span>';
         } else {
           const breakdown = autoExc.items
             .map((it) => `${it.name}: ${it.nos}×${it.l.toFixed(1)}'×${it.w.toFixed(1)}'×${it.depth}' = <strong>${it.cft.toFixed(1)} CFT</strong>`)
             .join(' | ');
-          autoExcSummaryEl.innerHTML = `<div>${breakdown}</div><div class="mt-1 font-bold text-emerald-800">Total Auto Excavation from Footings: ${autoExc.totalCft.toFixed(1)} CFT</div>`;
+          autoExcSummaryEl.innerHTML = `<div>${breakdown}</div><div class="mt-1 font-bold text-emerald-800">Total Auto Excavation (with clearance): ${autoExc.totalCft.toFixed(1)} CFT</div>`;
         }
       }
 
