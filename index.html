@@ -2309,9 +2309,9 @@
       }, 2800);
     }
 
-    // Steel unit weight in kg/ft: d^2 / 532.15
+    // Steel unit weight in kg/ft with 5% wastage: (d^2 / 532.15) * 1.05
     function rodKgPerFt(diaMm) {
-      return (diaMm * diaMm) / 532.15;
+      return ((diaMm * diaMm) / 532.15) * 1.05;
     }
 
     // Concrete mix materials from wet CFT
@@ -3407,10 +3407,7 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td class="py-1.5 px-1.5">
-                        <input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-32 px-2 py-1 text-xs rounded border border-slate-300 bg-white" />
-                        ${(r.autoFromVoids !== undefined || /lintel/i.test(r.name || '')) ? `<label class="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-amber-800 cursor-pointer select-none"><input type="checkbox" data-cc-lintel-auto="${ccIdx}-${rIdx}" ${r.autoFromVoids !== false ? 'checked' : ''} class="rounded text-amber-600" /><span>Auto Voids (W+2')</span></label>` : ''}${(r.autoFromToiletsKitchen !== undefined || /false slab/i.test(r.name || '')) ? (() => { const fs = getAutoFalseSlabFromMasonry(); return `<label class="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-cyan-800 cursor-pointer select-none" title="Auto counts Toilets (${fs.toiletCount}: ${fs.toiletSqft.toFixed(0)} sft) + Kitchen Shelf (${fs.kitchenCount}: ${fs.kitchenSqft.toFixed(0)} sft)"><input type="checkbox" data-cc-fs-auto="${ccIdx}-${rIdx}" ${r.autoFromToiletsKitchen !== false ? 'checked' : ''} class="rounded text-cyan-600" /><span>Auto (${fs.toiletCount}T + ${fs.kitchenCount}K = ${fs.totalSqft} sft)</span></label>`; })() : ''}
-                      </td>
+                      <td class="py-1.5 px-1.5"><input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-28 px-2 py-1 text-xs rounded border border-slate-300 bg-white" /></td>
                       <td class="py-1.5 px-1.5">
                         <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="shape" class="w-20 px-1.5 py-1 text-xs rounded border border-slate-300 bg-white">
                           <option value="rect" ${!isRoundCol?'selected':''}>Rect</option>
@@ -3475,7 +3472,10 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td class="py-1.5 px-1.5"><input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-28 px-2 py-1 text-xs rounded border border-slate-300 bg-white" /></td>
+                      <td class="py-1.5 px-1.5">
+                        <input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-32 px-2 py-1 text-xs rounded border border-slate-300 bg-white" />
+                        ${(r.autoFromVoids !== undefined || /lintel/i.test(r.name || '')) ? `<label class="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-amber-800 cursor-pointer select-none"><input type="checkbox" data-cc-lintel-auto="${ccIdx}-${rIdx}" ${r.autoFromVoids !== false ? 'checked' : ''} class="rounded text-amber-600" /><span>Auto Voids (W+2')</span></label>` : ''}${(r.autoFromToiletsKitchen !== undefined || /false slab/i.test(r.name || '')) ? (() => { const fs = getAutoFalseSlabFromMasonry(); return `<label class="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-cyan-800 cursor-pointer select-none" title="Auto counts Toilets (${fs.toiletCount}: ${fs.toiletSqft.toFixed(0)} sft) + Kitchen Shelf (${fs.kitchenCount}: ${fs.kitchenSqft.toFixed(0)} sft)"><input type="checkbox" data-cc-fs-auto="${ccIdx}-${rIdx}" ${r.autoFromToiletsKitchen !== false ? 'checked' : ''} class="rounded text-cyan-600" /><span>Auto (${fs.toiletCount}T + ${fs.kitchenCount}K = ${fs.totalSqft} sft)</span></label>`; })() : ''}
+                      </td>
                       <td class="py-1.5 px-1.5"><input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="nos" value="${r.nos ?? 1}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
                       <td class="py-1.5 px-1.5"><input type="number" step="0.1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="l" value="${((r.autoFromVoids || /lintel/i.test(r.name || '')) && r.autoFromVoids !== false && getAutoLintelLengthFromVoids() > 0) ? getAutoLintelLengthFromVoids() : (((r.autoFromToiletsKitchen || /false slab/i.test(r.name || '')) && r.autoFromToiletsKitchen !== false && getAutoFalseSlabFromMasonry().totalSqft > 0) ? Number((getAutoFalseSlabFromMasonry().totalSqft / Math.max(1, Number(r.w) || 4)).toFixed(1)) : (r.l ?? 10))}" class="w-16 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
                       <td class="py-1.5 px-1.5"><input type="number" step="0.1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="w" value="${r.w ?? 8}" class="w-16 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
