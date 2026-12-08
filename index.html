@@ -1832,10 +1832,17 @@
       { label: 'Overhead Water Tank (OHWT)', mode: 'rcc', item: { name: 'Overhead Tank (RCC)', mode: 'rcc', nos: 1, l: 10, w: 8, h: 0.5, ratio: '1:1.5:3', mainDia: 12, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 1 } },
       { label: 'Pile Cap (Pile Cap)', mode: 'rcc', item: { name: 'Pile Cap Casting & Rebar', mode: 'rcc', nos: 6, l: 5, w: 5, h: 2.0, ratio: '1:1.5:3', mainDia: 16, mainSpacing: 6, tieDia: 12, spacing: 6, mesh: 2 } },
       { label: 'Lift Core & Machine Room', mode: 'rcc', item: { name: 'Lift Core Wall & Slab', mode: 'rcc', nos: 1, l: 24, w: 0.67, h: 40, ratio: '1:1.5:3', mainDia: 16, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 2 } },
-      { label: 'Lintel & Sunshade (RCC)', mode: 'rcc', item: { name: 'Lintel & Sunshade Casting', mode: 'rcc', autoFromVoids: true, nos: 1, l: 120, w: 1.5, h: 0.42, ratio: '1:2:4', mainDia: 10, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1 } },
+      {
+        label: 'Lintel, Sunshade & False Slab (RCC)',
+        mode: 'rcc',
+        perFloor: true,
+        items: [
+          { id: 'ls-lintel', name: 'Lintel & Sunshade Casting', mode: 'rcc', autoFromVoids: true, nos: 1, l: 120, w: 1.5, h: 0.42, ratio: '1:2:4', mainDia: 10, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1 },
+          { id: 'ls-false', name: 'False Slab & Kitchen Shelf (RCC)', mode: 'rcc', autoFromToiletsKitchen: true, nos: 1, l: 30, w: 4, h: 0.33, ratio: '1:2:4', mainDia: 10, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1 }
+        ]
+      },
       { label: 'Stair Room (Mumty) & Roof', mode: 'rcc', item: { name: 'Mumty Slab & Columns', mode: 'rcc', nos: 1, l: 16, w: 10, h: 0.42, ratio: '1:1.5:3', mainDia: 10, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1 } },
       { label: 'Retaining Wall (RCC Wall)', mode: 'rcc', item: { name: 'Retaining Wall Casting & Rebar', mode: 'rcc', nos: 1, l: 40, w: 0.67, h: 8, ratio: '1:1.5:3', mainDia: 12, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 2 } },
-      { label: 'False Slab & Store Slab', mode: 'rcc', item: { name: 'False Slab & Kitchen Shelf (RCC)', mode: 'rcc', autoFromToiletsKitchen: true, nos: 1, l: 30, w: 4, h: 0.33, ratio: '1:2:4', mainDia: 10, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1 } },
       { label: 'CC Casting / Blinding (Footing/Mat Auto SFT)', mode: 'cc_casting', item: { name: 'CC Casting under Footing/Mat', mode: 'cc_casting', hIn: 3, ratio: '1:3:6', autoSft: true, manualSft: 0 } },
       { label: 'Ramp & Driveway Slab', mode: 'rcc', item: { name: 'Parking Ramp Casting & Rebar', mode: 'rcc', nos: 1, l: 25, w: 12, h: 0.5, ratio: '1:1.5:3', mainDia: 12, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 1 } },
       { label: 'Mat / Raft Foundation', mode: 'rcc', item: { name: 'Mat / Raft Slab (RCC)', mode: 'rcc', nos: 1, l: 45, w: 32, h: 1.5, ratio: '1:1.5:3', mainDia: 16, mainSpacing: 6, tieDia: 12, spacing: 6, mesh: 2 } },
@@ -2861,6 +2868,8 @@
                 : (tpl.items ? JSON.parse(JSON.stringify(tpl.items)) : [Object.assign({ id: 'ccr-' + Date.now(), nos: 1, l: 10, w: 8, h: 0.5, ratio: (tpl.mode === 'macadam' || (tpl.item && tpl.item.mode === 'macadam')) ? '2:1' : ((tpl.mode === 'cc_casting' || (tpl.item && tpl.item.mode === 'cc_casting')) ? '1:3:6' : '1:1.5:3'), rodPerCft: 2.5, rodDia: 12, qty: 1, unit: 'Lump Sum', rate: 0 }, tpl.item)])
             });
             selectedOrder.push(newId);
+            syncAutoLintelFromVoids();
+            syncAutoFalseSlabFromMasonry();
             renderStructuralSections();
             calculateEstimate();
             const target = el(`sec-cc-${newId}`);
