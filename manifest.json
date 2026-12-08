@@ -1,0 +1,20 @@
+{
+  "name": "EngiCore — Civil & Structural Engineering Suite",
+  "short_name": "EngiCore",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "engicore_app_192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "engicore_app_512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

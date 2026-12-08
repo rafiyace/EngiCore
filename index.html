@@ -2319,12 +2319,37 @@
       return perFloorCategories[catKey] ? getCurrentFloorsCount() : 1;
     }
 
-    function getAutoColumnsFromShortColumn(existingItems) {
+    function getAutoColumnHeightInfo(floorHtFt = 10) {
+      const fHt = Math.max(4, Number(floorHtFt) || 10);
+      const slabTIn = (activeCategories.roofSlab !== false && structuralData.roofSlab && structuralData.roofSlab.length > 0)
+        ? (Number(structuralData.roofSlab[0].tIn) || 0)
+        : 0;
+      const beamDIn = (activeCategories.roofBeam !== false && structuralData.roofBeam && structuralData.roofBeam.length > 0)
+        ? (Number(structuralData.roofBeam[0].dIn) || 0)
+        : 0;
+      const netFt = Math.max(1, Number((fHt - (slabTIn + beamDIn) / 12).toFixed(2)));
+      return { floorHtFt: fHt, slabTIn, beamDIn, netFt };
+    }
+
+    function syncAutoColumnHeights() {
+      (customCategories || []).forEach((cc) => {
+        const isColCat = cc.tplIdx === 0 || (cc.items || []).some((it) => it.mode === 'col_rcc');
+        if (!isColCat || cc.autoHeight === false) return;
+        const info = getAutoColumnHeightInfo(cc.floorHtFt ?? 10);
+        (cc.items || []).forEach((it) => {
+          if (it.mode === 'col_rcc') it.hFt = info.netFt;
+        });
+      });
+    }
+
+    function getAutoColumnsFromShortColumn(existingItems, cc) {
       const scRows = (structuralData && structuralData.shortColumn) || [];
       const prevMap = {};
       (existingItems || []).forEach((it) => { if (it && it.id) prevMap[it.id] = it; });
+      const useAutoHt = !cc || cc.autoHeight !== false;
+      const autoNetHt = getAutoColumnHeightInfo(cc ? (cc.floorHtFt ?? 10) : 10).netFt;
       if (scRows.length === 0) {
-        return [{ id: 'col-auto-1', name: 'Column C1 (10"×12")', mode: 'col_rcc', shape: 'rect', fromShortCol: true, nos: 8, bIn: 10, dIn: 12, hFt: 10, ratio: '1:1.5:3', mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, tieDia: 8, spacing: 6 }];
+        return [{ id: 'col-auto-1', name: 'Column C1 (10"×12")', mode: 'col_rcc', shape: 'rect', fromShortCol: true, nos: 8, bIn: 10, dIn: 12, hFt: useAutoHt ? autoNetHt : 10, ratio: '1:1.5:3', mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, tieDia: 8, spacing: 6 }];
       }
       return scRows.map((sc, idx) => {
         const isRound = sc.shape === 'round';
@@ -2342,7 +2367,7 @@
           nos: Number(sc.nos) || 0,
           bIn,
           dIn,
-          hFt: prev && prev.hFt !== undefined ? prev.hFt : 10,
+          hFt: useAutoHt ? autoNetHt : (prev && prev.hFt !== undefined ? prev.hFt : autoNetHt),
           ratio: sc.ratio || '1:1.5:3',
           mainNos: Number(sc.mainNos) || 6,
           mainDia: Number(sc.mainDia) || 16,
@@ -2359,7 +2384,7 @@
         const isColCat = cc.tplIdx === 0 || (cc.items || []).some((it) => it.mode === 'col_rcc');
         if (!isColCat || cc.autoFromShortCol === false) return;
         const kept = (cc.items || []).filter((it) => !it.fromShortCol);
-        cc.items = [...getAutoColumnsFromShortColumn(cc.items), ...kept];
+        cc.items = [...getAutoColumnsFromShortColumn(cc.items, cc), ...kept];
       });
     }
 
@@ -2607,8 +2632,10 @@
               name: tpl.label,
               perFloor: !!tpl.perFloor,
               autoFromShortCol: isColTpl ? true : undefined,
+              autoHeight: isColTpl ? true : undefined,
+              floorHtFt: isColTpl ? 10 : undefined,
               items: isColTpl
-                ? getAutoColumnsFromShortColumn([])
+                ? getAutoColumnsFromShortColumn([], { autoHeight: true, floorHtFt: 10 })
                 : (tpl.items ? JSON.parse(JSON.stringify(tpl.items)) : [Object.assign({ id: 'ccr-' + Date.now(), nos: 1, l: 10, w: 8, h: 0.5, ratio: (tpl.mode === 'macadam' || (tpl.item && tpl.item.mode === 'macadam')) ? '2:1' : ((tpl.mode === 'cc_casting' || (tpl.item && tpl.item.mode === 'cc_casting')) ? '1:3:6' : '1:1.5:3'), rodPerCft: 2.5, rodDia: 12, qty: 1, unit: 'Lump Sum', rate: 0 }, tpl.item)])
             });
             selectedOrder.push(newId);
@@ -2811,12 +2838,16 @@
                   if (cat.key === 'shortColumn') {
                     syncAutoColumnsFromShortCol();
                     if (f.type === 'colShape' || inp.tagName === 'SELECT') renderStructuralSections();
+                  } else if (cat.key === 'roofSlab' || cat.key === 'roofBeam') {
+                    syncAutoColumnHeights();
+                    if (inp.tagName === 'SELECT') renderStructuralSections();
                   }
                   calculateEstimate();
                 });
-                if (cat.key === 'shortColumn' && inp.tagName !== 'SELECT') {
+                if ((cat.key === 'shortColumn' || cat.key === 'roofSlab' || cat.key === 'roofBeam') && inp.tagName !== 'SELECT') {
                   inp.addEventListener('change', () => {
-                    syncAutoColumnsFromShortCol();
+                    if (cat.key === 'shortColumn') syncAutoColumnsFromShortCol();
+                    else syncAutoColumnHeights();
                     const hasColCat = (customCategories || []).some((cc) => cc.tplIdx === 0 || (cc.items || []).some((it) => it.mode === 'col_rcc'));
                     if (hasColCat) renderStructuralSections();
                     calculateEstimate();
@@ -2876,13 +2907,24 @@
                 <input type="text" data-cc-name="${ccIdx}" value="${escapeHtml(cc.name || '')}" placeholder="Enter category name" class="flex-1 px-2.5 py-1 text-sm font-bold text-slate-900 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div class="flex flex-wrap items-center gap-1.5 no-print">
-                ${((cc.items && cc.items[0] && cc.items[0].mode === 'col_rcc') || cc.tplIdx === 0) ? `
+                ${((cc.items && cc.items[0] && cc.items[0].mode === 'col_rcc') || cc.tplIdx === 0) ? (() => {
+                  const htInfo = getAutoColumnHeightInfo(cc.floorHtFt ?? 10);
+                  return `
                   <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-semibold cursor-pointer select-none">
                     <input type="checkbox" data-cc-auto-sc="${ccIdx}" ${cc.autoFromShortCol !== false ? 'checked' : ''} class="rounded text-emerald-600 focus:ring-emerald-500" />
                     <span>Auto from Short Col (-3")</span>
                   </label>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-semibold cursor-pointer select-none" title="Subtract Roof Slab & Roof Beam height from Floor Height">
+                    <input type="checkbox" data-cc-auto-ht="${ccIdx}" ${cc.autoHeight !== false ? 'checked' : ''} class="rounded text-amber-600 focus:ring-amber-500" />
+                    <span>Auto Ht (${htInfo.netFt} ft = ${htInfo.floorHtFt}' − ${htInfo.slabTIn}" Slab − ${htInfo.beamDIn}" Beam)</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                    <span>Floor (ft):</span>
+                    <input type="number" step="0.5" min="6" data-cc-floor-ht="${ccIdx}" value="${htInfo.floorHtFt}" class="w-12 px-1 py-0.5 text-xs rounded border border-slate-300 bg-white tabular-nums" />
+                  </label>
                   <button type="button" data-cc-add-round="${ccIdx}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">+ Add Round Column</button>
-                ` : ''}
+                  `;
+                })() : ''}
                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer select-none">
                   <input type="checkbox" data-cc-per-floor="${ccIdx}" ${cc.perFloor ? 'checked' : ''} class="rounded text-emerald-600 focus:ring-emerald-500" />
                   <span>All Floors (×<span class="per-floor-mult-text">${getCurrentFloorsCount()}</span> Floor)</span>
@@ -3291,11 +3333,45 @@
         });
       });
 
+      container.querySelectorAll('[data-cc-auto-ht]').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const idx = Number(chk.dataset.ccAutoHt);
+          if (customCategories[idx]) {
+            customCategories[idx].autoHeight = chk.checked;
+            if (chk.checked) syncAutoColumnHeights();
+            renderStructuralSections();
+            calculateEstimate();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-cc-floor-ht]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const idx = Number(inp.dataset.ccFloorHt);
+          if (customCategories[idx]) {
+            customCategories[idx].floorHtFt = parseFloat(inp.value) || 10;
+            syncAutoColumnHeights();
+            calculateEstimate();
+          }
+        });
+        inp.addEventListener('change', () => {
+          const idx = Number(inp.dataset.ccFloorHt);
+          if (customCategories[idx]) {
+            customCategories[idx].floorHtFt = parseFloat(inp.value) || 10;
+            syncAutoColumnHeights();
+            renderStructuralSections();
+            calculateEstimate();
+          }
+        });
+      });
+
       container.querySelectorAll('[data-cc-add-round]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.ccAddRound);
           if (customCategories[idx]) {
-            customCategories[idx].items.push({
+            const cc = customCategories[idx];
+            const netHt = cc.autoHeight !== false ? getAutoColumnHeightInfo(cc.floorHtFt ?? 10).netFt : 10;
+            cc.items.push({
               id: 'ccr-round-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
               name: 'Round Column RC1 (12" Dia)',
               mode: 'col_rcc',
@@ -3304,7 +3380,7 @@
               nos: 2,
               bIn: 12,
               dIn: 12,
-              hFt: 10,
+              hFt: netHt,
               mainNos: 6,
               mainDia: 16,
               mainNos2: 0,
@@ -3332,7 +3408,7 @@
               fromShortCol: false,
               hIn: mode === 'cc_casting' ? 3 : 6, autoSft: true, manualSft: 0, nos: mode === 'sand_pile' ? 20 : (mode === 'col_rcc' ? 4 : 1), diaIn: 12, lenFt: 20, compaction: 1.25, l: mode === 'masonry' ? 100 : 10, w: 8, h: mode === 'masonry' ? 10 : 0.5,
               deductSqft: 0, wallIn: 5, plasterSides: 2,
-              bIn: 10, dIn: 12, hFt: 10, mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, tieDia: 8, spacing: 6,
+              bIn: 10, dIn: 12, hFt: (customCategories[idx].autoHeight !== false ? getAutoColumnHeightInfo(customCategories[idx].floorHtFt ?? 10).netFt : 10), mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, tieDia: 8, spacing: 6,
               ratio: '1:1.5:3', rodPerCft: 2.5, rodDia: 12,
               qty: 1, unit: 'Lump Sum', rate: 0
             });
@@ -4225,17 +4301,32 @@
           boundaryRft: d.boundaryRft,
           contingencyPct: d.contingencyPct,
           includeLift: d.includeLift,
-          companyName: el('companyName').value,
-          companyAddress: el('companyAddress').value,
-          clientName: el('clientName').value,
-          projectLocation: el('projectLocation').value,
+          companyName: el('companyName') ? el('companyName').value : '',
+          companyAddress: el('companyAddress') ? el('companyAddress').value : '',
+          clientName: el('clientName') ? el('clientName').value : '',
+          projectLocation: el('projectLocation') ? el('projectLocation').value : '',
+          rates: {
+            rod: el('rateRod') ? el('rateRod').value : d.rates.rod,
+            cement: el('rateCement') ? el('rateCement').value : d.rates.cement,
+            brick: el('rateBrick') ? el('rateBrick').value : d.rates.brick,
+            sand: el('rateSand') ? el('rateSand').value : d.rates.sand,
+            selectionSand: el('rateSelectionSand') ? el('rateSelectionSand').value : d.rates.selectionSand,
+            stone: el('rateStone') ? el('rateStone').value : d.rates.stone,
+            khoa: el('rateKhoa') ? el('rateKhoa').value : d.rates.khoa,
+            excavation: el('rateExcavation') ? el('rateExcavation').value : d.rates.excavation,
+            labor: el('rateLabor') ? el('rateLabor').value : d.rates.labor,
+            finishing: el('rateFinishing') ? el('rateFinishing').value : d.rates.finishing
+          },
+          autoFinishing: el('autoFinishing') ? el('autoFinishing').checked : true,
+          calcMode,
           structuralData,
           customStructuralItems,
           customCategories,
           activeCategories,
           perFloorCategories,
           selectedOrder,
-          autoFootingExc
+          autoFootingExc,
+          customBoqItems
         };
         localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
       } catch {}
@@ -4258,11 +4349,32 @@
         if (p.boundaryRft !== undefined) el('boundaryRft').value = p.boundaryRft;
         if (p.contingencyPct !== undefined) el('contingencyPct').value = p.contingencyPct;
         if (p.includeLift !== undefined) el('includeLift').checked = Boolean(p.includeLift);
-        if (p.companyName) el('companyName').value = p.companyName;
-        if (p.companyAddress) el('companyAddress').value = p.companyAddress;
-        if (p.clientName) el('clientName').value = p.clientName;
-        if (p.projectLocation) el('projectLocation').value = p.projectLocation;
+        if (p.companyName && el('companyName')) el('companyName').value = p.companyName;
+        if (p.companyAddress && el('companyAddress')) el('companyAddress').value = p.companyAddress;
+        if (p.clientName && el('clientName')) el('clientName').value = p.clientName;
+        if (p.projectLocation && el('projectLocation')) el('projectLocation').value = p.projectLocation;
+        if (p.rates) {
+          if (p.rates.rod !== undefined && el('rateRod')) el('rateRod').value = p.rates.rod;
+          if (p.rates.cement !== undefined && el('rateCement')) el('rateCement').value = p.rates.cement;
+          if (p.rates.brick !== undefined && el('rateBrick')) el('rateBrick').value = p.rates.brick;
+          if (p.rates.sand !== undefined && el('rateSand')) el('rateSand').value = p.rates.sand;
+          if (p.rates.selectionSand !== undefined && el('rateSelectionSand')) el('rateSelectionSand').value = p.rates.selectionSand;
+          if (p.rates.stone !== undefined && el('rateStone')) el('rateStone').value = p.rates.stone;
+          if (p.rates.khoa !== undefined && el('rateKhoa')) el('rateKhoa').value = p.rates.khoa;
+          if (p.rates.excavation !== undefined && el('rateExcavation')) el('rateExcavation').value = p.rates.excavation;
+          if (p.rates.labor !== undefined && el('rateLabor')) el('rateLabor').value = p.rates.labor;
+          if (p.rates.finishing !== undefined && el('rateFinishing')) el('rateFinishing').value = p.rates.finishing;
+        }
+        if (p.autoFinishing !== undefined && el('autoFinishing')) el('autoFinishing').checked = Boolean(p.autoFinishing);
+        if (p.calcMode) calcMode = p.calcMode;
         if (p.structuralData) structuralData = p.structuralData;
+        if (p.customStructuralItems) customStructuralItems = p.customStructuralItems;
+        if (Array.isArray(p.customCategories)) customCategories = p.customCategories;
+        if (p.activeCategories) activeCategories = Object.assign({}, activeCategories, p.activeCategories);
+        if (p.perFloorCategories) perFloorCategories = Object.assign({}, perFloorCategories, p.perFloorCategories);
+        if (Array.isArray(p.selectedOrder)) selectedOrder = p.selectedOrder;
+        if (p.autoFootingExc) autoFootingExc = Object.assign({}, autoFootingExc, p.autoFootingExc);
+        if (Array.isArray(p.customBoqItems)) customBoqItems = p.customBoqItems;
       } catch {}
     }
 
