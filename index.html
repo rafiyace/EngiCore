@@ -1820,10 +1820,10 @@
         mode: 'masonry',
         perFloor: true,
         items: [
-          { id: 'mas-bed', name: 'Bedroom', mode: 'masonry', nos: 3, l: 12, w: 11, wallSides: '4', h: 10, deductSqft: 45, wallIn: 5, plasterSides: 2 },
-          { id: 'mas-toi', name: 'Toilet', mode: 'masonry', nos: 2, l: 7, w: 4.5, wallSides: '4', h: 10, deductSqft: 16, wallIn: 5, plasterSides: 2 },
-          { id: 'mas-kit', name: 'Kitchen', mode: 'masonry', nos: 1, l: 9, w: 7, wallSides: '4', h: 10, deductSqft: 30, wallIn: 5, plasterSides: 2 },
-          { id: 'mas-drw', name: 'Drawing/Dining', mode: 'masonry', nos: 1, l: 18, w: 12, wallSides: '4', h: 10, deductSqft: 50, wallIn: 5, plasterSides: 2 },
+          { id: 'mas-bed', name: 'Bedroom', mode: 'masonry', nos: 3, l: 12, w: 11, wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+          { id: 'mas-toi', name: 'Toilet', mode: 'masonry', nos: 2, l: 7, w: 4.5, wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+          { id: 'mas-kit', name: 'Kitchen', mode: 'masonry', nos: 1, l: 9, w: 7, wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
+          { id: 'mas-drw', name: 'Drawing/Dining', mode: 'masonry', nos: 1, l: 18, w: 12, wallSides: '4', h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 },
           { id: 'mas-ver', name: 'Veranda', mode: 'masonry', nos: 2, l: 10, w: 3.5, wallSides: '3', h: 3.5, deductSqft: 0, wallIn: 5, plasterSides: 2 },
           { id: 'mas-por', name: 'Porch', mode: 'masonry', nos: 1, l: 10, w: 8, wallSides: '2', h: 3.5, deductSqft: 0, wallIn: 5, plasterSides: 2 }
         ]
@@ -3160,7 +3160,7 @@
               const curWallSides = String(r.wallSides || ((Number(r.w) || 0) > 0 ? '4' : '1'));
               rowEl.innerHTML = `
                 <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
-                  <div class="col-span-2 sm:col-span-2">
+                  <div class="col-span-2 sm:col-span-3">
                     <label class="block text-[10px] text-slate-500 mb-0.5">Room / Wall</label>
                     <input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white" />
                   </div>
@@ -3188,10 +3188,6 @@
                   <div class="sm:col-span-1">
                     <label class="block text-[10px] text-slate-500 mb-0.5">Ht (ft)</label>
                     <input type="number" step="0.5" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="h" value="${r.h ?? 10}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
-                  </div>
-                  <div class="sm:col-span-1">
-                    <label class="block text-[10px] text-slate-500 mb-0.5">Deduct</label>
-                    <input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="deductSqft" value="${r.deductSqft ?? 0}" title="Door/Window Deduction (Sq.Ft)" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
                   </div>
                   <div class="sm:col-span-1">
                     <label class="block text-[10px] text-slate-500 mb-0.5">Wall</label>
@@ -3744,10 +3740,10 @@
           const rType = btn.dataset.roomType || 'Bedroom';
           if (!customCategories[idx]) return;
           const presets = {
-            'Bedroom':        { nos: 3, l: 12, w: 11, wallSides: '4', h: 10,  deductSqft: 45 },
-            'Toilet':         { nos: 2, l: 7,  w: 4.5, wallSides: '4', h: 10, deductSqft: 16 },
-            'Kitchen':        { nos: 1, l: 9,  w: 7,  wallSides: '4', h: 10,  deductSqft: 30 },
-            'Drawing/Dining': { nos: 1, l: 18, w: 12, wallSides: '4', h: 10,  deductSqft: 50 },
+            'Bedroom':        { nos: 3, l: 12, w: 11, wallSides: '4', h: 10,  deductSqft: 0 },
+            'Toilet':         { nos: 2, l: 7,  w: 4.5, wallSides: '4', h: 10, deductSqft: 0 },
+            'Kitchen':        { nos: 1, l: 9,  w: 7,  wallSides: '4', h: 10,  deductSqft: 0 },
+            'Drawing/Dining': { nos: 1, l: 18, w: 12, wallSides: '4', h: 10,  deductSqft: 0 },
             'Stair':          { nos: 1, l: 7,  w: 14.5, wallSides: '4', h: 10, deductSqft: 0 },
             'Veranda':        { nos: 2, l: 10, w: 3.5, wallSides: '3', h: 3.5, deductSqft: 0 },
             'Porch':          { nos: 1, l: 10, w: 8,  wallSides: '2', h: 3.5, deductSqft: 0 }
