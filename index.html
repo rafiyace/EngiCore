@@ -1753,13 +1753,15 @@
           { k: 'bIn', label: 'Width (in)', type: 'number', step: '1', min: '8', w: 'w-16' },
           { k: 'dIn', label: 'Length (in)', type: 'number', step: '1', min: '8', w: 'w-16' },
           { k: 'hFt', label: 'Height (ft)', type: 'number', step: '0.5', min: '1', w: 'w-20' },
-          { k: 'mainNos', label: 'Main Bar (Nos)', type: 'number', step: '1', min: '4', w: 'w-20' },
-          { k: 'mainDia', label: 'Main (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-20' },
+          { k: 'mainNos', label: 'Main1 (Nos)', type: 'number', step: '1', min: '0', w: 'w-16' },
+          { k: 'mainDia', label: 'Main1 (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-20' },
+          { k: 'mainNos2', label: 'Main2 (Nos)', type: 'number', step: '1', min: '0', w: 'w-16' },
+          { k: 'mainDia2', label: 'Main2 (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-20' },
           { k: 'tieDia', label: 'Tie (mm)', type: 'select', opts: [8, 10], w: 'w-16' },
           { k: 'spacing', label: 'Tie Gap (in)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
           { k: 'ratio', label: 'Ratio', type: 'ratio', w: 'w-20' }
         ],
-        defaultRow: { name: 'SC1 (12x15)', nos: 8, bIn: 12, dIn: 15, hFt: 6, mainNos: 6, mainDia: 12, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 1, ratio: '1:1.5:3' }
+        defaultRow: { name: 'SC1 (12x15)', nos: 8, bIn: 12, dIn: 15, hFt: 6, mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1, ratio: '1:1.5:3' }
       },
       {
         key: 'gradeBeam',
@@ -1856,6 +1858,7 @@
         fields: [
           { k: 'name', label: 'Tank Name', type: 'text', w: 'w-24' },
           { k: 'nos', label: 'Nos', type: 'number', step: '1', min: '0', w: 'w-16' },
+          { k: 'wallType', label: 'Wall Type', type: 'wallType', w: 'w-28' },
           { k: 'l', label: 'Inner Length (ft)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
           { k: 'w', label: 'Inner Width (ft)', type: 'number', step: '0.5', min: '2', w: 'w-20' },
           { k: 'h', label: 'Depth (ft)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
@@ -1864,7 +1867,7 @@
           { k: 'spacing', label: 'Spacing (in)', type: 'number', step: '0.5', min: '4', w: 'w-20' },
           { k: 'ratio', label: 'Ratio', type: 'ratio', w: 'w-20' }
         ],
-        defaultRow: { name: 'Main Septic Tank', nos: 1, l: 12, w: 6, h: 7, tIn: 6, barDia: 10, spacing: 6, ratio: '1:1.5:3' }
+        defaultRow: { name: 'Main Septic Tank', nos: 1, wallType: 'rcc', l: 12, w: 6, h: 7, tIn: 6, barDia: 10, spacing: 6, ratio: '1:1.5:3' }
       }
     ];
 
@@ -1881,16 +1884,17 @@
         label: 'Column (RCC)',
         mode: 'col_rcc',
         perFloor: true,
+        autoFromShortCol: true,
         items: [
-          { id: 'col-1', name: 'Column C1 (10"×12")', mode: 'col_rcc', nos: 8, bIn: 10, dIn: 12, hFt: 10, ratio: '1:1.5:3', mainNos: 6, mainDia: 16, tieDia: 8, spacing: 6 }
+          { id: 'col-1', name: 'Column C1 (10"×12")', mode: 'col_rcc', shape: 'rect', fromShortCol: true, nos: 8, bIn: 10, dIn: 12, hFt: 10, ratio: '1:1.5:3', mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, tieDia: 8, spacing: 6 }
         ]
       },
       {
-        label: 'Masonry & Plaster (Auto)',
+        label: 'Room Masonry & Auto Plaster',
         mode: 'masonry',
         perFloor: true,
         items: [
-          { id: 'mas-1', name: '5" Brick Masonry (Auto Plaster)', mode: 'masonry', nos: 1, l: 100, h: 10, wallIn: 5, plasterSides: 2 }
+          { id: 'mas-1', name: 'Room Wall 5" (Auto Plaster)', mode: 'masonry', nos: 1, l: 100, h: 10, deductSqft: 0, wallIn: 5, plasterSides: 2 }
         ]
       },
       { label: 'Underground Water Tank (UGWT)', mode: 'rcc', item: { name: 'Tank Slab & Wall (RCC)', mode: 'rcc', nos: 1, l: 12, w: 10, h: 0.67, ratio: '1:1.5:3', mainDia: 12, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 2 } },
@@ -1998,9 +2002,10 @@
         const nos = Math.max(0, Number(r.nos) || 0);
         const l = Math.max(0, Number(r.l) || 0);
         const h = Math.max(0, Number(r.h) || 0);
+        const deductSqft = Math.max(0, Number(r.deductSqft) || 0);
         const wallIn = Number(r.wallIn) === 10 ? 10 : 5;
         const plasterSides = Number(r.plasterSides) === 0 ? 0 : (Number(r.plasterSides) === 1 ? 1 : 2);
-        const masonrySqft = nos * l * h;
+        const masonrySqft = Math.max(0, (nos * l * h) - deductSqft);
         const bricks = Math.round(masonrySqft * (wallIn === 10 ? 10 : 5));
         // Masonry mortar: 25% of wall volume, 1:5 mix, dry factor 1.33
         const masWet = masonrySqft * (wallIn / 12) * 0.25;
@@ -2025,27 +2030,41 @@
       }
       if (r.mode === 'col_rcc') {
         const nos = Math.max(0, Number(r.nos) || 0);
-        const b = (Math.max(0, Number(r.bIn) || 0)) / 12;
-        const d = (Math.max(0, Number(r.dIn) || 0)) / 12;
+        const isRound = r.shape === 'round';
+        const bIn = Math.max(0, Number(r.bIn) || 0);
+        const dIn = Math.max(0, Number(r.dIn) || 0);
         const h = Math.max(0, Number(r.hFt) || 0);
-        const wetCft = nos * b * d * h;
+        const wetCft = isRound
+          ? nos * Math.PI * Math.pow(bIn / 24, 2) * h
+          : nos * (bIn / 12) * (dIn / 12) * h;
         const mix = concreteMaterials(wetCft, r.ratio || '1:1.5:3');
         const mainDia = Number(r.mainDia) || 16;
+        const mainDia2 = Number(r.mainDia2) || 20;
         const tieDia = Number(r.tieDia) || 8;
-        const mainLen = nos * (Number(r.mainNos) || 6) * (h + 2.5);
-        const mainKg = mainLen * rodKgPerFt(mainDia);
+        const mainNos1 = Math.max(0, Number(r.mainNos) ?? 6);
+        const mainNos2 = Math.max(0, Number(r.mainNos2) || 0);
+        const mainLen1 = nos * mainNos1 * (h + 2.5);
+        const mainLen2 = nos * mainNos2 * (h + 2.5);
+        const mainKg1 = mainLen1 * rodKgPerFt(mainDia);
+        const mainKg2 = mainLen2 * rodKgPerFt(mainDia2);
         const sp = Math.max(2, Number(r.spacing) || 6);
-        const tiePerim = 2 * (Math.max(0.4, ((Number(r.bIn) || 10) - 3) / 12) + Math.max(0.4, ((Number(r.dIn) || 12) - 3) / 12)) + 0.5;
+        const tiePerim = isRound
+          ? (Math.PI * Math.max(0.4, (Math.max(6, bIn) - 3) / 12) + 0.5)
+          : (2 * (Math.max(0.4, ((bIn || 10) - 3) / 12) + Math.max(0.4, ((dIn || 12) - 3) / 12)) + 0.5);
         const ties = ((h * 12) / sp + 1) * nos;
         const tieKg = ties * tiePerim * rodKgPerFt(tieDia);
+        const rodByDia = {};
+        if (mainKg1 > 0) rodByDia[mainDia] = (rodByDia[mainDia] || 0) + mainKg1;
+        if (mainKg2 > 0) rodByDia[mainDia2] = (rodByDia[mainDia2] || 0) + mainKg2;
+        if (tieKg > 0) rodByDia[tieDia] = (rodByDia[tieDia] || 0) + tieKg;
         return {
           mode: 'col_rcc',
           wetCft,
           cementBags: mix.cementBags,
           sandCft: mix.sandCft,
           aggCft: mix.aggCft,
-          rodKg: mainKg + tieKg,
-          rodByDia: { [mainDia]: mainKg, [tieDia]: tieKg },
+          rodKg: mainKg1 + mainKg2 + tieKg,
+          rodByDia,
           cost: 0
         };
       }
@@ -2102,8 +2121,8 @@
         { id: 'ft-2', name: 'F2 (Center)', nos: 8, l: 6, w: 6, tIn: 18, barDia: 12, spacing: 5, mesh: 1, ratio: '1:1.5:3' }
       ],
       shortColumn: [
-        { id: 'sc-1', name: 'SC1 (10x12)', nos: 4, bIn: 10, dIn: 12, hFt: 6, mainNos: 6, mainDia: 16, tieDia: 8, spacing: 6, ratio: '1:1.5:3' },
-        { id: 'sc-2', name: 'SC2 (12x15)', nos: 8, bIn: 12, dIn: 15, hFt: 6, mainNos: 8, mainDia: 16, tieDia: 8, spacing: 5, ratio: '1:1.5:3' }
+        { id: 'sc-1', name: 'SC1 (10x12)', nos: 4, bIn: 10, dIn: 12, hFt: 6, mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, tieDia: 8, spacing: 6, ratio: '1:1.5:3' },
+        { id: 'sc-2', name: 'SC2 (12x15)', nos: 8, bIn: 12, dIn: 15, hFt: 6, mainNos: 8, mainDia: 16, mainNos2: 0, mainDia2: 20, tieDia: 8, spacing: 5, ratio: '1:1.5:3' }
       ],
       gradeBeam: [
         { id: 'gb-1', name: 'GB1 (10x18)', nos: 1, lenFt: 240, bIn: 10, dIn: 18, mainNos: 6, mainDia: 16, tieDia: 8, spacing: 6, ratio: '1:1.5:3' }
@@ -2121,7 +2140,7 @@
         { id: 'st-1', name: 'Main Stair (1 Floor)', nos: 1, lenFt: 22, wFt: 4, tIn: 6, steps: 20, riserIn: 6, treadIn: 10, barDia: 12, spacing: 6, ratio: '1:1.5:3' }
       ],
       septicTank: [
-        { id: 'sp-1', name: 'Main Septic Tank', nos: 1, l: 12, w: 6, h: 7, tIn: 6, barDia: 10, spacing: 6, ratio: '1:1.5:3' }
+        { id: 'sp-1', name: 'Main Septic Tank', nos: 1, wallType: 'rcc', l: 12, w: 6, h: 7, tIn: 6, barDia: 10, spacing: 6, ratio: '1:1.5:3' }
       ]
     };
 
@@ -2184,6 +2203,7 @@
     function computeRowResult(catKey, r) {
       let excCft = 0;
       let wetCft = 0;
+      let masonryBricks = 0, masonryCem = 0, masonrySand = 0, masonrySqft = 0, plasterSqft = 0;
       const rodByDia = {};
       const addRod = (dia, kg) => {
         if (!kg || kg <= 0) return;
@@ -2223,6 +2243,11 @@
         wetCft = nos * b * d * h;
         const mainLen = nos * (Number(r.mainNos) || 0) * (h + 2.5);
         addRod(Number(r.mainDia) || 16, mainLen * rodKgPerFt(Number(r.mainDia) || 16));
+        const mainNos2 = Math.max(0, Number(r.mainNos2) || 0);
+        if (mainNos2 > 0) {
+          const mainLen2 = nos * mainNos2 * (h + 2.5);
+          addRod(Number(r.mainDia2) || 20, mainLen2 * rodKgPerFt(Number(r.mainDia2) || 20));
+        }
         const sp = Math.max(2, Number(r.spacing) || 6);
         const tiePerim = 2 * (Math.max(0.4, ((Number(r.bIn) || 12) - 3) / 12) + Math.max(0.4, ((Number(r.dIn) || 12) - 3) / 12)) + 0.5;
         const ties = ((h * 12) / sp + 1) * nos;
@@ -2266,12 +2291,30 @@
         const outL = l + 2 * t;
         const outW = w + 2 * t;
         const slabsVol = 2 * outL * outW * t;
-        const wallsVol = 2 * (outL + w) * h * t;
-        wetCft = nos * (slabsVol + wallsVol);
-        const surfaceSqft = nos * (2 * outL * outW + 2 * (l + w) * h);
         const sp = Math.max(2, Number(r.spacing) || 6);
-        const totalLen = surfaceSqft * ((12 / sp) * 2);
-        addRod(Number(r.barDia) || 10, totalLen * rodKgPerFt(Number(r.barDia) || 10));
+        if (r.wallType === 'brick') {
+          wetCft = nos * slabsVol;
+          const slabSurfaceSqft = nos * (2 * outL * outW);
+          const totalLen = slabSurfaceSqft * ((12 / sp) * 2);
+          addRod(Number(r.barDia) || 10, totalLen * rodKgPerFt(Number(r.barDia) || 10));
+          masonrySqft = nos * 2 * (l + w) * h;
+          masonryBricks = Math.round(masonrySqft * 10);
+          const masDry = masonrySqft * (10 / 12) * 0.25 * 1.33;
+          const masCem = (masDry / 6) / 1.25;
+          const masSand = masDry * (5 / 6);
+          plasterSqft = masonrySqft * 2;
+          const plDry = plasterSqft * (0.5 / 12) * 1.33;
+          const plCem = (plDry / 6) / 1.25;
+          const plSand = plDry * (5 / 6);
+          masonryCem = masCem + plCem;
+          masonrySand = masSand + plSand;
+        } else {
+          const wallsVol = 2 * (outL + w) * h * t;
+          wetCft = nos * (slabsVol + wallsVol);
+          const surfaceSqft = nos * (2 * outL * outW + 2 * (l + w) * h);
+          const totalLen = surfaceSqft * ((12 / sp) * 2);
+          addRod(Number(r.barDia) || 10, totalLen * rodKgPerFt(Number(r.barDia) || 10));
+        }
       }
 
       const mats = concreteMaterials(wetCft, ratio);
@@ -2284,7 +2327,12 @@
         sandCft: mats.sandCft,
         aggCft: mats.aggCft,
         rodByDia,
-        totalRodKg
+        totalRodKg,
+        masonryBricks,
+        masonryCem,
+        masonrySand,
+        masonrySqft,
+        plasterSqft
       };
     }
 
@@ -2313,6 +2361,49 @@
 
     function getCategoryMultiplier(catKey) {
       return perFloorCategories[catKey] ? getCurrentFloorsCount() : 1;
+    }
+
+    function getAutoColumnsFromShortColumn(existingItems) {
+      const scRows = (structuralData && structuralData.shortColumn) || [];
+      const prevMap = {};
+      (existingItems || []).forEach((it) => { if (it && it.id) prevMap[it.id] = it; });
+      if (scRows.length === 0) {
+        return [{ id: 'col-auto-1', name: 'Column C1 (10"×12")', mode: 'col_rcc', shape: 'rect', fromShortCol: true, nos: 8, bIn: 10, dIn: 12, hFt: 10, ratio: '1:1.5:3', mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, tieDia: 8, spacing: 6 }];
+      }
+      return scRows.map((sc, idx) => {
+        const bIn = Math.max(6, (Number(sc.bIn) || 10) - 3);
+        const dIn = Math.max(6, (Number(sc.dIn) || 12) - 3);
+        const id = 'col-sc-' + (sc.id || idx);
+        const prev = prevMap[id];
+        const cleanName = String(sc.name || ('C' + (idx + 1))).replace(/^SC/i, 'C').replace(/\([^)]*\)/, '').trim() || ('C' + (idx + 1));
+        return {
+          id,
+          name: `${cleanName} (${bIn}"×${dIn}")`,
+          mode: 'col_rcc',
+          shape: 'rect',
+          fromShortCol: true,
+          nos: Number(sc.nos) || 0,
+          bIn,
+          dIn,
+          hFt: prev && prev.hFt !== undefined ? prev.hFt : 10,
+          ratio: sc.ratio || '1:1.5:3',
+          mainNos: Number(sc.mainNos) || 6,
+          mainDia: Number(sc.mainDia) || 16,
+          mainNos2: Number(sc.mainNos2) || 0,
+          mainDia2: Number(sc.mainDia2) || 20,
+          tieDia: Number(sc.tieDia) || 8,
+          spacing: Number(sc.spacing) || 6
+        };
+      });
+    }
+
+    function syncAutoColumnsFromShortCol() {
+      (customCategories || []).forEach((cc) => {
+        const isColCat = cc.tplIdx === 0 || (cc.items || []).some((it) => it.mode === 'col_rcc');
+        if (!isColCat || cc.autoFromShortCol === false) return;
+        const kept = (cc.items || []).filter((it) => it.shape === 'round' || !it.fromShortCol);
+        cc.items = [...getAutoColumnsFromShortColumn(cc.items), ...kept];
+      });
     }
 
     function computeAllStructural() {
@@ -2367,6 +2458,19 @@
 
       const byCustomCategory = [];
       let customMasonryBricks = 0, customMasonryCem = 0, customMasonrySand = 0, customMasonrySqft = 0, customPlasterSqft = 0;
+      if (activeCategories.septicTank !== false) {
+        const stMult = getCategoryMultiplier('septicTank');
+        (structuralData.septicTank || []).forEach((r) => {
+          const res = computeRowResult('septicTank', r);
+          if (res.masonrySqft > 0) {
+            customMasonrySqft += res.masonrySqft * stMult;
+            customPlasterSqft += res.plasterSqft * stMult;
+            customMasonryBricks += res.masonryBricks * stMult;
+            customMasonryCem += res.masonryCem * stMult;
+            customMasonrySand += res.masonrySand * stMult;
+          }
+        });
+      }
       (customCategories || []).forEach((cc) => {
         const mult = cc.perFloor ? getCurrentFloorsCount() : 1;
         let ccWet = 0, ccCem = 0, ccSand = 0, ccAgg = 0, ccRod = 0, ccCost = 0;
@@ -2539,12 +2643,16 @@
             calculateEstimate();
           } else {
             const newId = 'cc-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+            const isColTpl = tpl.mode === 'col_rcc';
             customCategories.push({
               id: newId,
               tplIdx: tIdx,
               name: tpl.label,
               perFloor: !!tpl.perFloor,
-              items: tpl.items ? JSON.parse(JSON.stringify(tpl.items)) : [Object.assign({ id: 'ccr-' + Date.now(), nos: 1, l: 10, w: 8, h: 0.5, ratio: (tpl.mode === 'macadam' || (tpl.item && tpl.item.mode === 'macadam')) ? '2:1' : ((tpl.mode === 'cc_casting' || (tpl.item && tpl.item.mode === 'cc_casting')) ? '1:3:6' : '1:1.5:3'), rodPerCft: 2.5, rodDia: 12, qty: 1, unit: 'Lump Sum', rate: 0 }, tpl.item)]
+              autoFromShortCol: isColTpl ? true : undefined,
+              items: isColTpl
+                ? getAutoColumnsFromShortColumn([])
+                : (tpl.items ? JSON.parse(JSON.stringify(tpl.items)) : [Object.assign({ id: 'ccr-' + Date.now(), nos: 1, l: 10, w: 8, h: 0.5, ratio: (tpl.mode === 'macadam' || (tpl.item && tpl.item.mode === 'macadam')) ? '2:1' : ((tpl.mode === 'cc_casting' || (tpl.item && tpl.item.mode === 'cc_casting')) ? '1:3:6' : '1:1.5:3'), rodPerCft: 2.5, rodDia: 12, qty: 1, unit: 'Lump Sum', rate: 0 }, tpl.item)])
             });
             selectedOrder.push(newId);
             renderStructuralSections();
@@ -2691,6 +2799,18 @@
                     if (row[f.k] === rk) opt.selected = true;
                     inp.appendChild(opt);
                   });
+                } else if (f.type === 'wallType') {
+                  inp = document.createElement('select');
+                  [
+                    { v: 'rcc', t: 'RCC Wall' },
+                    { v: 'brick', t: '10" Brick Wall' }
+                  ].forEach((wt) => {
+                    const opt = document.createElement('option');
+                    opt.value = wt.v;
+                    opt.textContent = wt.t;
+                    if ((row[f.k] || 'rcc') === wt.v) opt.selected = true;
+                    inp.appendChild(opt);
+                  });
                 } else if (f.type === 'mesh') {
                   inp = document.createElement('select');
                   [
@@ -2713,10 +2833,22 @@
                 }
                 inp.className = `${f.w || 'w-20'} px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums focus:ring-1 focus:ring-emerald-500 outline-none`;
                 inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', (e) => {
-                  row[f.k] = f.type === 'number' || f.type === 'select' || f.type === 'mesh' ? (parseFloat(e.target.value) || 0) : e.target.value;
+                  row[f.k] = (f.type === 'number' || f.type === 'select' || f.type === 'mesh') ? (parseFloat(e.target.value) || 0) : e.target.value;
                   updateRowSummaryCells(cat.key, row, tr);
+                  if (cat.key === 'shortColumn') {
+                    syncAutoColumnsFromShortCol();
+                    if (inp.tagName === 'SELECT') renderStructuralSections();
+                  }
                   calculateEstimate();
                 });
+                if (cat.key === 'shortColumn' && inp.tagName !== 'SELECT') {
+                  inp.addEventListener('change', () => {
+                    syncAutoColumnsFromShortCol();
+                    const hasColCat = (customCategories || []).some((cc) => cc.tplIdx === 0 || (cc.items || []).some((it) => it.mode === 'col_rcc'));
+                    if (hasColCat) renderStructuralSections();
+                    calculateEstimate();
+                  });
+                }
                 td.appendChild(inp);
                 tr.appendChild(td);
               });
@@ -2771,6 +2903,13 @@
                 <input type="text" data-cc-name="${ccIdx}" value="${escapeHtml(cc.name || '')}" placeholder="Enter category name" class="flex-1 px-2.5 py-1 text-sm font-bold text-slate-900 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div class="flex flex-wrap items-center gap-1.5 no-print">
+                ${((cc.items && cc.items[0] && cc.items[0].mode === 'col_rcc') || cc.tplIdx === 0) ? `
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-semibold cursor-pointer select-none">
+                    <input type="checkbox" data-cc-auto-sc="${ccIdx}" ${cc.autoFromShortCol !== false ? 'checked' : ''} class="rounded text-emerald-600 focus:ring-emerald-500" />
+                    <span>Auto from Short Col (-3")</span>
+                  </label>
+                  <button type="button" data-cc-add-round="${ccIdx}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">+ Add Round Column</button>
+                ` : ''}
                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer select-none">
                   <input type="checkbox" data-cc-per-floor="${ccIdx}" ${cc.perFloor ? 'checked' : ''} class="rounded text-emerald-600 focus:ring-emerald-500" />
                   <span>All Floors (×<span class="per-floor-mult-text">${getCurrentFloorsCount()}</span> Floor)</span>
@@ -2805,7 +2944,11 @@
                     <label class="block text-[10px] text-slate-500 mb-0.5">Height (ft)</label>
                     <input type="number" step="0.5" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="h" value="${r.h ?? 10}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
                   </div>
-                  <div class="sm:col-span-2">
+                  <div class="sm:col-span-1">
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Deduct (Sq.Ft)</label>
+                    <input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="deductSqft" value="${r.deductSqft ?? 0}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
+                  </div>
+                  <div class="sm:col-span-1">
                     <label class="block text-[10px] text-slate-500 mb-0.5">Wall</label>
                     <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="wallIn" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white">
                       <option value="5" ${Number(r.wallIn)!==10?'selected':''}>5" Wall</option>
@@ -2913,18 +3056,22 @@
                 </div>
               `;
             } else if (r.mode === 'col_rcc') {
+              const isRoundCol = r.shape === 'round';
               rowEl.className = 'overflow-x-auto rounded-xl border border-slate-200 bg-white';
               rowEl.innerHTML = `
                 <table class="w-full text-xs text-left border-collapse">
                   <thead>
                     <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Column Name</th>
+                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Shape</th>
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Nos</th>
-                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Width (in)</th>
+                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">${isRoundCol ? 'Dia (in)' : 'Width (in)'}</th>
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Length (in)</th>
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Height (ft)</th>
-                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Main Bar (Nos)</th>
-                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Main (mm)</th>
+                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Main1 (Nos)</th>
+                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Main1 (mm)</th>
+                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Main2 (Nos)</th>
+                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Main2 (mm)</th>
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Tie (mm)</th>
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Tie Gap (in)</th>
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Ratio</th>
@@ -2935,15 +3082,27 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td class="py-1.5 px-1.5"><input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-24 px-2 py-1 text-xs rounded border border-slate-300 bg-white" /></td>
+                      <td class="py-1.5 px-1.5"><input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-28 px-2 py-1 text-xs rounded border border-slate-300 bg-white" /></td>
+                      <td class="py-1.5 px-1.5">
+                        <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="shape" class="w-20 px-1.5 py-1 text-xs rounded border border-slate-300 bg-white">
+                          <option value="rect" ${!isRoundCol?'selected':''}>Rect</option>
+                          <option value="round" ${isRoundCol?'selected':''}>Round</option>
+                        </select>
+                      </td>
                       <td class="py-1.5 px-1.5"><input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="nos" value="${r.nos ?? 1}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
                       <td class="py-1.5 px-1.5"><input type="number" step="1" min="6" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="bIn" value="${r.bIn ?? 10}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
-                      <td class="py-1.5 px-1.5"><input type="number" step="1" min="6" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="dIn" value="${r.dIn ?? 12}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
-                      <td class="py-1.5 px-1.5"><input type="number" step="0.5" min="1" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="hFt" value="${r.hFt ?? 10}" class="w-16 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
-                      <td class="py-1.5 px-1.5"><input type="number" step="1" min="4" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="mainNos" value="${r.mainNos ?? 6}" class="w-16 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
+                      <td class="py-1.5 px-1.5">${isRoundCol ? '<span class="inline-block w-14 text-center text-slate-400">—</span>' : `<input type="number" step="1" min="6" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="dIn" value="${r.dIn ?? 12}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />`}</td>
+                      <td class="py-1.5 px-1.5"><input type="number" step="0.5" min="1" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="hFt" value="${r.hFt ?? 10}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
+                      <td class="py-1.5 px-1.5"><input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="mainNos" value="${r.mainNos ?? 6}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
                       <td class="py-1.5 px-1.5">
                         <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="mainDia" class="w-16 px-1.5 py-1 text-xs rounded border border-slate-300 bg-white">
                           ${[12,16,20,25].map(d => `<option value="${d}" ${Number(r.mainDia)===d?'selected':''}>${d}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="py-1.5 px-1.5"><input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="mainNos2" value="${r.mainNos2 ?? 0}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
+                      <td class="py-1.5 px-1.5">
+                        <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="mainDia2" class="w-16 px-1.5 py-1 text-xs rounded border border-slate-300 bg-white">
+                          ${[12,16,20,25].map(d => `<option value="${d}" ${(Number(r.mainDia2)||20)===d?'selected':''}>${d}</option>`).join('')}
                         </select>
                       </td>
                       <td class="py-1.5 px-1.5">
@@ -2951,7 +3110,7 @@
                           ${[8,10].map(d => `<option value="${d}" ${Number(r.tieDia)===d?'selected':''}>${d}</option>`).join('')}
                         </select>
                       </td>
-                      <td class="py-1.5 px-1.5"><input type="number" step="0.5" min="3" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="spacing" value="${r.spacing ?? 6}" class="w-16 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
+                      <td class="py-1.5 px-1.5"><input type="number" step="0.5" min="3" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="spacing" value="${r.spacing ?? 6}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
                       <td class="py-1.5 px-1.5">
                         <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="ratio" class="w-18 px-1.5 py-1 text-xs rounded border border-slate-300 bg-white">
                           ${['1:1.5:3','1:2:4','1:3:6'].map(rt => `<option value="${rt}" ${(r.ratio||'1:1.5:3')===rt?'selected':''}>${rt}</option>`).join('')}
@@ -3147,6 +3306,46 @@
         });
       });
 
+      container.querySelectorAll('[data-cc-auto-sc]').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const idx = Number(chk.dataset.ccAutoSc);
+          if (customCategories[idx]) {
+            customCategories[idx].autoFromShortCol = chk.checked;
+            if (chk.checked) syncAutoColumnsFromShortCol();
+            renderStructuralSections();
+            calculateEstimate();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-cc-add-round]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.ccAddRound);
+          if (customCategories[idx]) {
+            customCategories[idx].items.push({
+              id: 'ccr-round-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+              name: 'Round Column RC1 (12" Dia)',
+              mode: 'col_rcc',
+              shape: 'round',
+              fromShortCol: false,
+              nos: 2,
+              bIn: 12,
+              dIn: 12,
+              hFt: 10,
+              mainNos: 6,
+              mainDia: 16,
+              mainNos2: 0,
+              mainDia2: 20,
+              tieDia: 8,
+              spacing: 6,
+              ratio: '1:1.5:3'
+            });
+            renderStructuralSections();
+            calculateEstimate();
+          }
+        });
+      });
+
       container.querySelectorAll('[data-cc-add-row]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.ccAddRow);
@@ -3154,11 +3353,13 @@
           if (customCategories[idx]) {
             customCategories[idx].items.push({
               id: 'ccr-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-              name: mode === 'cc_casting' ? 'CC Casting Layer' : (mode === 'macadam' ? 'Macadam Layer' : (mode === 'sand_pile' ? 'Sand Pile (12" Dia)' : (mode === 'masonry' ? '5" Brick Masonry (Auto Plaster)' : (mode === 'col_rcc' ? 'Column (RCC)' : (mode === 'rcc' ? 'New RCC Item' : 'New Work / Material'))))),
+              name: mode === 'cc_casting' ? 'CC Casting Layer' : (mode === 'macadam' ? 'Macadam Layer' : (mode === 'sand_pile' ? 'Sand Pile (12" Dia)' : (mode === 'masonry' ? 'Room Wall 5" (Auto Plaster)' : (mode === 'col_rcc' ? 'Column (RCC)' : (mode === 'rcc' ? 'New RCC Item' : 'New Work / Material'))))),
               mode,
+              shape: 'rect',
+              fromShortCol: false,
               hIn: mode === 'cc_casting' ? 3 : 6, autoSft: true, manualSft: 0, nos: mode === 'sand_pile' ? 20 : (mode === 'col_rcc' ? 4 : 1), diaIn: 12, lenFt: 20, compaction: 1.25, l: mode === 'masonry' ? 100 : 10, w: 8, h: mode === 'masonry' ? 10 : 0.5,
-              wallIn: 5, plasterSides: 2,
-              bIn: 10, dIn: 12, hFt: 10, mainNos: 6, mainDia: 16, tieDia: 8, spacing: 6,
+              deductSqft: 0, wallIn: 5, plasterSides: 2,
+              bIn: 10, dIn: 12, hFt: 10, mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, tieDia: 8, spacing: 6,
               ratio: '1:1.5:3', rodPerCft: 2.5, rodDia: 12,
               qty: 1, unit: 'Lump Sum', rate: 0
             });
@@ -3188,7 +3389,12 @@
           const f = inp.dataset.ccField;
           const r = customCategories[idx] && customCategories[idx].items[rIdx];
           if (!r) return;
-          r[f] = (f === 'name' || f === 'unit' || f === 'ratio') ? inp.value : (Number(inp.value) || 0);
+          r[f] = (f === 'name' || f === 'unit' || f === 'ratio' || f === 'shape') ? inp.value : (Number(inp.value) || 0);
+          if (f === 'shape') {
+            renderStructuralSections();
+            calculateEstimate();
+            return;
+          }
           const res = computeCustomCatRow(r);
           const resEl = container.querySelector(`[data-cc-res="${idx}-${rIdx}"]`);
           const volEl = container.querySelector(`[data-cc-vol="${idx}-${rIdx}"]`);
