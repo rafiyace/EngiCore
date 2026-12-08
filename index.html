@@ -1418,36 +1418,10 @@
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
         </button>
 
-        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 space-y-2">
-          <div class="text-[11px] font-bold text-slate-600 px-1">Save to Profile (BOQ, Soil, FAR)</div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button id="btnSaveProject" type="button" class="flex flex-col items-center justify-center gap-1 px-2 py-2.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 text-slate-800 transition">
-              <i data-lucide="save" class="w-4 h-4 text-sky-600"></i>
-              <span class="text-[11px] font-bold">BOQ Save</span>
-            </button>
-            <button id="btnSaveSoilProfile" type="button" class="flex flex-col items-center justify-center gap-1 px-2 py-2.5 rounded-lg bg-white hover:bg-cyan-50 border border-slate-200 text-slate-800 transition">
-              <i data-lucide="layers" class="w-4 h-4 text-cyan-600"></i>
-              <span class="text-[11px] font-bold">Soil Save</span>
-            </button>
-            <button id="btnSaveFarProfile" type="button" class="flex flex-col items-center justify-center gap-1 px-2 py-2.5 rounded-lg bg-white hover:bg-violet-50 border border-slate-200 text-slate-800 transition">
-              <i data-lucide="compass" class="w-4 h-4 text-violet-600"></i>
-              <span class="text-[11px] font-bold">FAR Save</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnPresets" type="button" class="col-span-2 flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition">
+        <div>
+          <button id="btnPresets" type="button" class="w-full flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition">
             <i data-lucide="folder-open" class="w-4 h-4 text-amber-500 shrink-0"></i>
             <span class="text-xs font-bold">View Saved Projects</span>
-          </button>
-          <button id="btnDownloadPdf" type="button" class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 transition">
-            <i data-lucide="file-down" class="w-5 h-5 text-rose-600 shrink-0"></i>
-            <span class="text-xs font-bold">PDF Download</span>
-          </button>
-          <button id="btnDownloadExcel" type="button" class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 transition">
-            <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-600 shrink-0"></i>
-            <span class="text-xs font-bold">Download Excel</span>
           </button>
         </div>
 
@@ -4393,14 +4367,24 @@
     function saveCurrentProject() {
       const d = getInputs();
       const existingList = getSavedProjects();
-      const nextCode = 'RCE-' + String(existingList.length + 1).padStart(3, '0');
+      const projName = (d.projectName || '').trim();
+      const clientName = (el('clientName') && el('clientName').value.trim()) || '';
+      const projNameNorm = projName.toLowerCase();
+      const clientNameNorm = clientName.toLowerCase();
+      const isSameProj = (item) =>
+        ((item.name || '').trim().toLowerCase() === projNameNorm) &&
+        ((item.clientName || '').trim().toLowerCase() === clientNameNorm);
+      const existingMatch = existingList.find(isSameProj);
+      const nextCode = (existingMatch && existingMatch.projectCode)
+        ? existingMatch.projectCode
+        : ('RCE-' + String(existingList.length + 1).padStart(3, '0'));
       const entry = {
-        id: 'proj-' + Date.now(),
+        id: existingMatch ? existingMatch.id : ('proj-' + Date.now()),
         projectCode: nextCode,
         totalArea: Math.round(d.totalArea || 0),
         totalCost: currentTotalCost || 0,
         name: d.projectName,
-        clientName: (el('clientName') && el('clientName').value.trim()) || '',
+        clientName: clientName,
         projectLocation: (el('projectLocation') && el('projectLocation').value.trim()) || '',
         soilState: (typeof soilState !== 'undefined') ? JSON.parse(JSON.stringify(soilState)) : null,
         farState: (typeof collectFarState === 'function') ? collectFarState() : null,
@@ -4438,11 +4422,17 @@
         savedAt: new Date().toLocaleDateString('bn-BD')
       };
       try {
-        const list = getSavedProjects();
+        const duplicates = existingList.filter((item) => isSameProj(item) && (!existingMatch || item.id !== existingMatch.id));
+        duplicates.forEach((dup) => deleteProjectFromCloud(dup.id));
+        const list = existingList.filter((item) => !isSameProj(item));
         list.unshift(entry);
         persistProjectsList(list);
         saveProjectToCloud(entry);
-        showToast(activeGmail ? `Project "${activeGmail.email}" saved to account!` : 'Project saved!');
+        if (existingMatch) {
+          showToast(activeGmail ? `Project "${projName || activeGmail.email}" updated!` : 'Project updated!');
+        } else {
+          showToast(activeGmail ? `Project "${activeGmail.email}" saved to account!` : 'Project saved!');
+        }
       } catch {
         showToast('Could not save to browser storage.', 'error');
       }
@@ -5433,7 +5423,7 @@
           if (e.target === el('profileModal')) closeProfileModal();
         });
       }
-      ['btnGoogleAuth', 'btnProfileSwitch', 'btnSaveProject', 'btnPresets', 'btnDownloadPdf', 'btnDownloadExcel'].forEach((id) => {
+      ['btnGoogleAuth', 'btnProfileSwitch', 'btnPresets'].forEach((id) => {
         if (el(id)) el(id).addEventListener('click', closeProfileModal);
       });
       if (el('btnDashOpenProjects')) el('btnDashOpenProjects').addEventListener('click', () => { if (el('btnPresets')) el('btnPresets').click(); });
@@ -5508,11 +5498,11 @@
       if (el('wallThickness')) el('wallThickness').addEventListener('change', calcBrickwork);
 
       // Header Actions & Modal
-      el('btnSaveProject').addEventListener('click', saveCurrentProject);
+      if (el('btnSaveProject')) el('btnSaveProject').addEventListener('click', saveCurrentProject);
       el('btnPresets').addEventListener('click', openProjectsModal);
       el('btnCloseModal').addEventListener('click', closeProjectsModal);
-      el('btnDownloadPdf').addEventListener('click', downloadDirectPdf);
-      el('btnDownloadExcel').addEventListener('click', downloadExcelReport);
+      if (el('btnDownloadPdf')) el('btnDownloadPdf').addEventListener('click', downloadDirectPdf);
+      if (el('btnDownloadExcel')) el('btnDownloadExcel').addEventListener('click', downloadExcelReport);
       el('btnCloseCsvModal').addEventListener('click', () => {
         el('csvModal').classList.add('hidden');
         el('csvModal').classList.remove('flex');
@@ -6746,26 +6736,6 @@ function exportTabPdf(tabType) {
       } catch {}
     }
 
-    if (document.getElementById('btnSaveSoilProfile')) {
-      document.getElementById('btnSaveSoilProfile').addEventListener('click', () => {
-        if (typeof soilSaveCache === 'function') soilSaveCache();
-        try {
-          const list = JSON.parse(localStorage.getItem('engicore_saved_soil_v1') || '[]');
-          list.unshift({
-            savedAt: new Date().toLocaleString('en-GB'),
-            projectName: (soilState && soilState.projectName) || 'Soil Project',
-            stories: (soilState && soilState.stories) || 5,
-            boreholes: (soilState && soilState.boreholes) ? soilState.boreholes.length : 1
-          });
-          localStorage.setItem('engicore_saved_soil_v1', JSON.stringify(list.slice(0, 20)));
-        } catch {}
-        showToast('Soil Test data saved to profile!');
-        if (typeof closeProfileModal === 'function') closeProfileModal();
-      });
-    }
-    if (document.getElementById('btnSaveFarProfile')) {
-      document.getElementById('btnSaveFarProfile').addEventListener('click', saveFarToProfile);
-    }
     if (document.getElementById('btnSaveFarView')) {
       document.getElementById('btnSaveFarView').addEventListener('click', saveFarToProfile);
     }
@@ -6779,13 +6749,20 @@ function exportTabPdf(tabType) {
         if (typeof soilSaveCache === 'function') soilSaveCache();
         try {
           const list = JSON.parse(localStorage.getItem('engicore_saved_soil_v1') || '[]');
-          list.unshift({
+          const pName = ((soilState && soilState.projectName) || (el('projectName') && el('projectName').value) || 'Soil Project').trim();
+          const cName = ((soilState && (soilState.clientName || soilState.ownerName)) || (el('clientName') && el('clientName').value) || '').trim();
+          const filtered = list.filter((item) =>
+            !((item.projectName || '').trim().toLowerCase() === pName.toLowerCase() &&
+              (item.clientName || '').trim().toLowerCase() === cName.toLowerCase())
+          );
+          filtered.unshift({
             savedAt: new Date().toLocaleString('en-GB'),
-            projectName: (soilState && soilState.projectName) || 'Soil Project',
+            projectName: pName,
+            clientName: cName,
             stories: (soilState && soilState.stories) || 5,
             boreholes: (soilState && soilState.boreholes) ? soilState.boreholes.length : 1
           });
-          localStorage.setItem('engicore_saved_soil_v1', JSON.stringify(list.slice(0, 20)));
+          localStorage.setItem('engicore_saved_soil_v1', JSON.stringify(filtered.slice(0, 20)));
         } catch {}
         showToast('Soil Test data saved!');
       });
