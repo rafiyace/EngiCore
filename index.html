@@ -4402,6 +4402,21 @@
         boundaryRft: d.boundaryRft,
         contingencyPct: d.contingencyPct,
         includeLift: d.includeLift,
+        rates: {
+          rod: el('rateRod') ? el('rateRod').value : d.rates.rod,
+          cement: el('rateCement') ? el('rateCement').value : d.rates.cement,
+          brick: el('rateBrick') ? el('rateBrick').value : d.rates.brick,
+          sand: el('rateSand') ? el('rateSand').value : d.rates.sand,
+          selectionSand: el('rateSelectionSand') ? el('rateSelectionSand').value : d.rates.selectionSand,
+          stone: el('rateStone') ? el('rateStone').value : d.rates.stone,
+          khoa: el('rateKhoa') ? el('rateKhoa').value : d.rates.khoa,
+          excavation: el('rateExcavation') ? el('rateExcavation').value : d.rates.excavation,
+          labor: el('rateLabor') ? el('rateLabor').value : d.rates.labor,
+          finishing: el('rateFinishing') ? el('rateFinishing').value : d.rates.finishing
+        },
+        autoFinishing: el('autoFinishing') ? el('autoFinishing').checked : true,
+        customBoqItems: JSON.parse(JSON.stringify(customBoqItems || [])),
+        perFloorCategories: JSON.parse(JSON.stringify(perFloorCategories || {})),
         structuralData: JSON.parse(JSON.stringify(structuralData)),
         customStructuralItems: JSON.parse(JSON.stringify(customStructuralItems)),
         customCategories: JSON.parse(JSON.stringify(customCategories)),
@@ -4445,7 +4460,23 @@
       el('boundaryRft').value = p.boundaryRft;
       el('contingencyPct').value = p.contingencyPct;
       el('includeLift').checked = Boolean(p.includeLift);
-      el('rateFinishing').value = DEFAULT_RATES.finishingByTier[p.finishTier] || 950;
+      if (p.rates) {
+        if (p.rates.rod !== undefined && el('rateRod')) el('rateRod').value = p.rates.rod;
+        if (p.rates.cement !== undefined && el('rateCement')) el('rateCement').value = p.rates.cement;
+        if (p.rates.brick !== undefined && el('rateBrick')) el('rateBrick').value = p.rates.brick;
+        if (p.rates.sand !== undefined && el('rateSand')) el('rateSand').value = p.rates.sand;
+        if (p.rates.selectionSand !== undefined && el('rateSelectionSand')) el('rateSelectionSand').value = p.rates.selectionSand;
+        if (p.rates.stone !== undefined && el('rateStone')) el('rateStone').value = p.rates.stone;
+        if (p.rates.khoa !== undefined && el('rateKhoa')) el('rateKhoa').value = p.rates.khoa;
+        if (p.rates.excavation !== undefined && el('rateExcavation')) el('rateExcavation').value = p.rates.excavation;
+        if (p.rates.labor !== undefined && el('rateLabor')) el('rateLabor').value = p.rates.labor;
+        if (p.rates.finishing !== undefined && el('rateFinishing')) el('rateFinishing').value = p.rates.finishing;
+      } else {
+        el('rateFinishing').value = DEFAULT_RATES.finishingByTier[p.finishTier] || 950;
+      }
+      if (p.autoFinishing !== undefined && el('autoFinishing')) el('autoFinishing').checked = Boolean(p.autoFinishing);
+      if (Array.isArray(p.customBoqItems)) customBoqItems = JSON.parse(JSON.stringify(p.customBoqItems));
+      if (p.perFloorCategories) perFloorCategories = Object.assign({}, perFloorCategories, p.perFloorCategories);
       customCategories = p.customCategories ? JSON.parse(JSON.stringify(p.customCategories)) : [];
       if (p.activeCategories) activeCategories = Object.assign({}, activeCategories, p.activeCategories);
       if (p.selectedOrder) selectedOrder = JSON.parse(JSON.stringify(p.selectedOrder));
