@@ -3440,10 +3440,10 @@
 
     function updateRowSummaryCells(catKey, row, tr) {
       const res = computeRowResult(catKey, row);
-      const volCell = tr.querySelector('.vol-cell');
+      const volCell = tr.querySelector('[data-cell="vol"], .vol-cell');
       if (volCell) volCell.textContent = (catKey === 'excavation' ? res.excCft : res.wetCft).toFixed(1);
-      const rodCell = tr.querySelector('.rod-cell');
-      if (rodCell) rodCell.textContent = Math.round(res.totalRodKg).toLocaleString('en-IN');
+      const rodCell = tr.querySelector('[data-cell="rod"], .rod-cell');
+      if (rodCell) rodCell.textContent = catKey === 'excavation' ? '—' : Math.round(res.totalRodKg).toLocaleString('en-IN');
     }
 
     function getInputs() {
