@@ -367,6 +367,10 @@
               <span>Report (Report)</span>
             </button>
           </div>
+          <button type="button" id="btnSaveBoqView" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition inline-flex items-center gap-1.5">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Save BOQ</span>
+          </button>
         </div>
 
         <div id="boq-sub-bbs" class="boq-sub-panel space-y-5">
@@ -536,6 +540,10 @@
             <button type="button" id="btnSoilExportExcel" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
               <span>Excel Download</span>
+            </button>
+            <button type="button" id="btnSaveSoilView" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Save Soil</span>
             </button>
             <button type="button" id="btnSoilExportPdf" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
               <i data-lucide="file-down" class="w-4 h-4"></i>
@@ -772,6 +780,10 @@
             </button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnSaveFarView" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Save FAR</span>
+            </button>
             <button type="button" id="btnEngExportExcel" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
               <span>Excel Download</span>
@@ -6753,6 +6765,30 @@ function exportTabPdf(tabType) {
     }
     if (document.getElementById('btnSaveFarProfile')) {
       document.getElementById('btnSaveFarProfile').addEventListener('click', saveFarToProfile);
+    }
+    if (document.getElementById('btnSaveFarView')) {
+      document.getElementById('btnSaveFarView').addEventListener('click', saveFarToProfile);
+    }
+    if (document.getElementById('btnSaveBoqView')) {
+      document.getElementById('btnSaveBoqView').addEventListener('click', () => {
+        if (typeof saveCurrentProject === 'function') saveCurrentProject();
+      });
+    }
+    if (document.getElementById('btnSaveSoilView')) {
+      document.getElementById('btnSaveSoilView').addEventListener('click', () => {
+        if (typeof soilSaveCache === 'function') soilSaveCache();
+        try {
+          const list = JSON.parse(localStorage.getItem('engicore_saved_soil_v1') || '[]');
+          list.unshift({
+            savedAt: new Date().toLocaleString('en-GB'),
+            projectName: (soilState && soilState.projectName) || 'Soil Project',
+            stories: (soilState && soilState.stories) || 5,
+            boreholes: (soilState && soilState.boreholes) ? soilState.boreholes.length : 1
+          });
+          localStorage.setItem('engicore_saved_soil_v1', JSON.stringify(list.slice(0, 20)));
+        } catch {}
+        showToast('Soil Test data saved!');
+      });
     }
 
   
