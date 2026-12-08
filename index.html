@@ -1964,7 +1964,7 @@
       const sqft5 = (outerWallIn === 5 ? outerGross : 0) + internalGross + directSqft5;
       const masonrySqft = sqft5 + sqft10;
       const plasterSqft = (outerGross + internalGross) * 2 + directPlaster;
-      const bricks = Math.round(sqft5 * 5 + sqft10 * 10);
+      const bricks = Math.round(((sqft5 * (5 / 12) + sqft10 * (10 / 12)) / 0.0868) * 1.05);
 
       const masDry = (sqft5 * (5 / 12) + sqft10 * (10 / 12)) * 0.25 * 1.33;
       const masCem = (masDry / 6) / 1.25;
@@ -2049,7 +2049,7 @@
         const perim = sides === '4' ? 2 * (l + w) : (sides === '3' ? l + 2 * w : (sides === '2' ? l + w : l));
         const totalDeduct = w > 0 ? (nos * deductSqft) : deductSqft;
         const masonrySqft = Math.max(0, (nos * perim * h) - totalDeduct);
-        const bricks = Math.round(masonrySqft * (wallIn === 10 ? 10 : 5));
+        const bricks = Math.round(((masonrySqft * (wallIn / 12)) / 0.0868) * 1.05);
         // Masonry mortar: 25% of wall volume, 1:5 mix, dry factor 1.33
         const masWet = masonrySqft * (wallIn / 12) * 0.25;
         const masDry = masWet * 1.33;
@@ -2360,7 +2360,7 @@
           const totalLen = slabSurfaceSqft * ((12 / sp) * 2);
           addRod(Number(r.barDia) || 10, totalLen * rodKgPerFt(Number(r.barDia) || 10));
           masonrySqft = nos * 2 * (l + w) * h;
-          masonryBricks = Math.round(masonrySqft * 10);
+          masonryBricks = Math.round(((masonrySqft * (10 / 12)) / 0.0868) * 1.05);
           const masDry = masonrySqft * (10 / 12) * 0.25 * 1.33;
           const masCem = (masDry / 6) / 1.25;
           const masSand = masDry * (5 / 6);
@@ -4384,7 +4384,7 @@
       if (!el('wallArea') || !el('wallResult')) return;
       const area = Math.max(1, parseFloat(el('wallArea').value) || 0);
       const thick = el('wallThickness').value;
-      const bricks = thick === '5' ? Math.ceil(area * 5) : Math.ceil(area * 10);
+      const bricks = Math.ceil(((area * (thick === '5' ? (5 / 12) : (10 / 12))) / 0.0868) * 1.05);
       const cement = thick === '5' ? Math.ceil(area * 0.055) : Math.ceil(area * 0.11);
       const sand = thick === '5' ? Math.ceil(area * 0.35) : Math.ceil(area * 0.7);
       el('wallResult').innerHTML = `
