@@ -1440,6 +1440,14 @@
         </button>
       </div>
       <div id="savedProjectsList" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-500">Transfer PC ↔ Phone:</span>
+        <div class="flex items-center gap-2">
+          <button id="btnExportProjectsJson" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Export Backup</button>
+          <button id="btnImportProjectsJson" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">Import Backup</button>
+          <input id="inpImportProjectsJson" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1530,35 +1538,6 @@
         </button>
       </form>
 
-      <!-- Collapsible Advanced Firebase Cloud Sync (Optional) -->
-      <details class="border border-slate-200 rounded-xl p-3 bg-slate-50/60">
-        <summary class="text-xs font-semibold text-slate-600 cursor-pointer select-none">Advanced: Cloud Sync Across Devices (Firebase)</summary>
-        <div class="mt-3 space-y-2.5">
-          <div id="fbSignedInPanel" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div id="fbUserName" class="text-xs font-bold text-slate-900">User</div>
-                <div id="fbUserEmail" class="text-[11px] text-slate-600">email@example.com</div>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Cloud Sync</span>
-            </div>
-            <div class="flex gap-2">
-              <button id="btnSyncCloudNow" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold">Sync Now</button>
-              <button id="btnGoogleSignOut" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold">Sign Out</button>
-            </div>
-          </div>
-          <div id="fbConfigPanel" class="space-y-2">
-            <div class="grid grid-cols-3 gap-1.5">
-              <input id="fbApiKey" type="text" placeholder="API Key" class="px-2 py-1 text-[11px] rounded border border-slate-300 font-mono" />
-              <input id="fbAuthDomain" type="text" placeholder="Auth Domain" class="px-2 py-1 text-[11px] rounded border border-slate-300 font-mono" />
-              <input id="fbProjectId" type="text" placeholder="Project ID" class="px-2 py-1 text-[11px] rounded border border-slate-300 font-mono" />
-            </div>
-            <button id="btnSaveFbAndLogin" type="button" class="w-full py-1.5 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">
-              Firebase Save Config & Sign In
-            </button>
-          </div>
-        </div>
-      </details>
     </div>
   </div>
 
@@ -1782,11 +1761,13 @@
           { k: 'steps', label: 'No. of Steps', type: 'number', step: '1', min: '1', w: 'w-16' },
           { k: 'riserIn', label: 'Riser (in)', type: 'number', step: '0.5', min: '4', w: 'w-16' },
           { k: 'treadIn', label: 'Tread (in)', type: 'number', step: '0.5', min: '8', w: 'w-16' },
-          { k: 'barDia', label: 'Rebar (mm)', type: 'select', opts: [10, 12], w: 'w-20' },
-          { k: 'spacing', label: 'Spacing (in)', type: 'number', step: '0.5', min: '4', w: 'w-20' },
+          { k: 'mainDia', label: 'Main Rod (mm)', type: 'select', opts: [10, 12, 16], w: 'w-20' },
+          { k: 'mainSpacing', label: 'Main Spc (in)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
+          { k: 'binderDia', label: 'Binder Rod (mm)', type: 'select', opts: [8, 10, 12], w: 'w-20' },
+          { k: 'binderSpacing', label: 'Binder Spc (in)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
           { k: 'ratio', label: 'Ratio', type: 'ratio', w: 'w-20' }
         ],
-        defaultRow: { name: 'Main Stair (1-4 Floor)', nos: 4, lenFt: 22, wFt: 4, tIn: 6, steps: 20, riserIn: 6, treadIn: 10, barDia: 12, spacing: 6, ratio: '1:1.5:3' }
+        defaultRow: { name: 'Main Stair (1-4 Floor)', nos: 4, lenFt: 22, wFt: 4, tIn: 6, steps: 20, riserIn: 6, treadIn: 10, mainDia: 12, mainSpacing: 6, binderDia: 10, binderSpacing: 6, ratio: '1:1.5:3' }
       },
       {
         key: 'septicTank',
@@ -2074,7 +2055,7 @@
         { id: 'rb-1', name: 'RB1 (1st Floor Roof Beam)', nos: 1, lenFt: 220, bIn: 10, dIn: 18, mainNos: 6, mainDia: 16, tieDia: 8, spacing: 6, ratio: '1:1.5:3' }
       ],
       staircase: [
-        { id: 'st-1', name: 'Main Stair (1 Floor)', nos: 1, lenFt: 22, wFt: 4, tIn: 6, steps: 20, riserIn: 6, treadIn: 10, barDia: 12, spacing: 6, ratio: '1:1.5:3' }
+        { id: 'st-1', name: 'Main Stair (1 Floor)', nos: 1, lenFt: 22, wFt: 4, tIn: 6, steps: 20, riserIn: 6, treadIn: 10, mainDia: 12, mainSpacing: 6, binderDia: 10, binderSpacing: 6, ratio: '1:1.5:3' }
       ],
       septicTank: [
         { id: 'sp-1', name: 'Main Septic Tank', nos: 1, wallType: 'rcc', l: 12, w: 6, h: 7, tIn: 6, barDia: 10, spacing: 6, ratio: '1:1.5:3' }
@@ -2222,9 +2203,14 @@
         const waistVol = len * w * t;
         const stepsVol = 0.5 * ((Number(r.riserIn) || 0) / 12) * ((Number(r.treadIn) || 0) / 12) * w * (Number(r.steps) || 0);
         wetCft = nos * (waistVol + stepsVol);
-        const sp = Math.max(2, Number(r.spacing) || 6);
-        const totalLen = nos * 1.35 * (((w * 12) / sp + 1) * len + ((len * 12) / sp + 1) * w);
-        addRod(Number(r.barDia) || 12, totalLen * rodKgPerFt(Number(r.barDia) || 12));
+        const mainDia = Number(r.mainDia || r.barDia) || 12;
+        const mainSp = Math.max(2, Number(r.mainSpacing || r.spacing) || 6);
+        const binderDia = Number(r.binderDia) || 10;
+        const binderSp = Math.max(2, Number(r.binderSpacing || r.spacing) || 6);
+        const mainTotalLen = nos * 1.35 * (((w * 12) / mainSp + 1) * len);
+        const binderTotalLen = nos * 1.35 * (((len * 12) / binderSp + 1) * w);
+        addRod(mainDia, mainTotalLen * rodKgPerFt(mainDia));
+        addRod(binderDia, binderTotalLen * rodKgPerFt(binderDia));
       } else if (catKey === 'septicTank') {
         const l = Number(r.l) || 0;
         const w = Number(r.w) || 0;
@@ -4038,6 +4024,105 @@
     }
 
     // LocalStorage Saved Projects (Backward-compatible across versions)
+    // Optional Built-in Supabase Cloud Sync (Paste your Supabase URL & anonKey once for automatic PC <-> Phone sync by Gmail)
+    const SUPABASE_CONFIG = {
+      url: '',
+      anonKey: ''
+    };
+
+    function isSupabaseEnabled() {
+      return Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+    }
+
+    function getCloudOwnerEmail() {
+      if (activeGmail && activeGmail.email) return activeGmail.email.trim().toLowerCase();
+      if (currentGoogleUser && currentGoogleUser.email) return currentGoogleUser.email.trim().toLowerCase();
+      return '';
+    }
+
+    async function syncSupabaseProjects(showNotice = false) {
+      if (!isSupabaseEnabled()) return;
+      const email = getCloudOwnerEmail();
+      if (!email) return;
+      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+      const headers = {
+        'apikey': SUPABASE_CONFIG.anonKey,
+        'Authorization': 'Bearer ' + SUPABASE_CONFIG.anonKey,
+        'Content-Type': 'application/json'
+      };
+      try {
+        const res = await fetch(`${baseUrl}/rest/v1/engicore_projects?user_email=eq.${encodeURIComponent(email)}&select=project_id,data,updated_at`, { headers });
+        if (!res.ok) return;
+        const rows = await res.json();
+        const cloudList = rows.map((r) => r.data).filter(Boolean);
+        const localList = getSavedProjects();
+        const byKey = new Map();
+        const getKey = (p) => `${(p.name || '').trim().toLowerCase()}||${(p.clientName || '').trim().toLowerCase()}`;
+        [...cloudList, ...localList].forEach((item) => {
+          const k = getKey(item);
+          const prev = byKey.get(k);
+          if (!prev || (item.updatedAt || 0) > (prev.updatedAt || 0)) {
+            byKey.set(k, item);
+          }
+        });
+        const merged = Array.from(byKey.values());
+        persistProjectsList(merged);
+        const cloudMap = new Map(cloudList.map((c) => [c.id, c]));
+        for (const item of merged) {
+          const cItem = cloudMap.get(item.id);
+          if (!cItem || (item.updatedAt || 0) > (cItem.updatedAt || 0)) {
+            await upsertSupabaseProject(item);
+          }
+        }
+        if (el('projectsModal') && !el('projectsModal').classList.contains('hidden')) {
+          renderProjectsModalList();
+        }
+        if (showNotice) showToast(`Synced ${merged.length} project(s) with cloud!`);
+      } catch {}
+    }
+
+    async function upsertSupabaseProject(entry) {
+      if (!isSupabaseEnabled()) return;
+      const email = getCloudOwnerEmail();
+      if (!email || !entry || !entry.id) return;
+      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+      try {
+        await fetch(`${baseUrl}/rest/v1/engicore_projects?on_conflict=user_email,project_id`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_CONFIG.anonKey,
+            'Authorization': 'Bearer ' + SUPABASE_CONFIG.anonKey,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify({
+            user_email: email,
+            project_id: entry.id,
+            project_name: (entry.name || '').trim(),
+            client_name: (entry.clientName || '').trim(),
+            updated_at: entry.updatedAt || Date.now(),
+            data: entry
+          })
+        });
+      } catch {}
+    }
+
+    async function deleteSupabaseProject(projId) {
+      if (!isSupabaseEnabled()) return;
+      const email = getCloudOwnerEmail();
+      if (!email || !projId) return;
+      const baseUrl = SUPABASE_CONFIG.url.replace(/\/$/, '');
+      try {
+        await fetch(`${baseUrl}/rest/v1/engicore_projects?user_email=eq.${encodeURIComponent(email)}&project_id=eq.${encodeURIComponent(projId)}`, {
+          method: 'DELETE',
+          headers: {
+            'apikey': SUPABASE_CONFIG.anonKey,
+            'Authorization': 'Bearer ' + SUPABASE_CONFIG.anonKey
+          }
+        });
+      } catch {}
+    }
+
     const MASTER_STORAGE_KEY = 'bd_building_estimates_master';
     const FB_CONFIG_KEY = 'bd_firebase_config_v1';
     let fbApp = null;
@@ -4046,6 +4131,19 @@
     let currentGoogleUser = null;
 
     function loadStoredFbConfig() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fbParam = params.get('fb');
+        if (fbParam) {
+          const decoded = JSON.parse(atob(decodeURIComponent(fbParam)));
+          if (decoded && decoded.apiKey && decoded.authDomain && decoded.projectId) {
+            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(decoded));
+            params.delete('fb');
+            const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+            window.history.replaceState({}, '', cleanUrl);
+          }
+        }
+      } catch {}
       try {
         const raw = localStorage.getItem(FB_CONFIG_KEY);
         return raw ? JSON.parse(raw) : null;
@@ -4062,6 +4160,7 @@
           fbApp = window.firebase.apps && window.firebase.apps.length ? window.firebase.apps[0] : window.firebase.initializeApp(cfg);
           fbAuth = window.firebase.auth();
           fbDb = window.firebase.firestore();
+          fbAuth.getRedirectResult().catch(() => {});
           fbAuth.onAuthStateChanged(async (user) => {
             currentGoogleUser = user;
             updateAuthUI(user);
@@ -4070,9 +4169,9 @@
             }
           });
         }
-        el('fbApiKey').value = cfg.apiKey;
-        el('fbAuthDomain').value = cfg.authDomain;
-        el('fbProjectId').value = cfg.projectId;
+        if (el('fbApiKey')) el('fbApiKey').value = cfg.apiKey;
+        if (el('fbAuthDomain')) el('fbAuthDomain').value = cfg.authDomain;
+        if (el('fbProjectId')) el('fbProjectId').value = cfg.projectId;
         return true;
       } catch (err) {
         showToast('Invalid Firebase config: ' + (err && err.message ? err.message : ''), 'error');
@@ -4097,15 +4196,33 @@
     async function syncProjectsFromCloud() {
       if (!fbDb || !currentGoogleUser) return;
       try {
-        const snap = await fbDb.collection('users').doc(currentGoogleUser.uid).collection('projects').get();
+        const colRef = fbDb.collection('users').doc(currentGoogleUser.uid).collection('projects');
+        const snap = await colRef.get();
         const cloudList = [];
         snap.forEach((doc) => cloudList.push(doc.data()));
-        if (cloudList.length > 0) {
-          const merged = [...cloudList, ...getSavedProjects()];
-          const unique = Array.from(new Map(merged.map((x) => [x.id, x])).values());
-          persistProjectsList(unique);
-          showToast(`Synced ${cloudList.length} project(s) from cloud!`);
+        const localList = getSavedProjects();
+        const byKey = new Map();
+        const getKey = (p) => `${(p.name || '').trim().toLowerCase()}||${(p.clientName || '').trim().toLowerCase()}`;
+        [...cloudList, ...localList].forEach((item) => {
+          const k = getKey(item);
+          const prev = byKey.get(k);
+          if (!prev || (item.updatedAt || 0) > (prev.updatedAt || 0)) {
+            byKey.set(k, item);
+          }
+        });
+        const merged = Array.from(byKey.values());
+        persistProjectsList(merged);
+        const cloudById = new Map(cloudList.map((c) => [c.id, c]));
+        for (const item of merged) {
+          const cItem = cloudById.get(item.id);
+          if (!cItem || (item.updatedAt || 0) > (cItem.updatedAt || 0)) {
+            await colRef.doc(item.id).set(item);
+          }
         }
+        if (el('projectsModal') && !el('projectsModal').classList.contains('hidden')) {
+          openProjectsModal();
+        }
+        showToast(`Synced ${merged.length} project(s) with cloud!`);
       } catch {}
     }
 
@@ -4117,6 +4234,7 @@
     }
 
     async function deleteProjectFromCloud(projId) {
+      deleteSupabaseProject(projId);
       if (!fbDb || !currentGoogleUser) return;
       try {
         await fbDb.collection('users').doc(currentGoogleUser.uid).collection('projects').doc(projId).delete();
@@ -4159,6 +4277,7 @@
         else localStorage.removeItem(ACTIVE_GMAIL_KEY);
       } catch {}
       updateGmailAuthUI();
+      if (acc) syncSupabaseProjects(false);
     }
 
     function updateGmailAuthUI() {
@@ -4419,7 +4538,8 @@
         activeCategories: JSON.parse(JSON.stringify(activeCategories)),
         selectedOrder: JSON.parse(JSON.stringify(selectedOrder)),
         autoFootingExc: JSON.parse(JSON.stringify(autoFootingExc)),
-        savedAt: new Date().toLocaleDateString('bn-BD')
+        savedAt: new Date().toLocaleDateString('bn-BD'),
+        updatedAt: Date.now()
       };
       try {
         const duplicates = existingList.filter((item) => isSameProj(item) && (!existingMatch || item.id !== existingMatch.id));
@@ -4428,6 +4548,7 @@
         list.unshift(entry);
         persistProjectsList(list);
         saveProjectToCloud(entry);
+        upsertSupabaseProject(entry);
         if (existingMatch) {
           showToast(activeGmail ? `Project "${projName || activeGmail.email}" updated!` : 'Project updated!');
         } else {
@@ -4500,7 +4621,7 @@
       showToast(`"${p.name}" Loaded`);
     }
 
-    function openProjectsModal() {
+    function renderProjectsModalList() {
       const listEl = el('savedProjectsList');
       listEl.innerHTML = '';
       const userSaved = getSavedProjects();
@@ -4522,8 +4643,13 @@
         listEl.appendChild(card);
       });
 
+    }
+
+    function openProjectsModal() {
+      renderProjectsModalList();
       el('projectsModal').classList.remove('hidden');
       el('projectsModal').classList.add('flex');
+      syncSupabaseProjects(false);
     }
 
     function closeProjectsModal() {
@@ -5577,6 +5703,7 @@
       // Initialize Easy Gmail Account Chooser
       activeGmail = getActiveGmail();
       updateGmailAuthUI();
+      if (activeGmail) syncSupabaseProjects(false);
 
       el('gmailQuickLoginForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -5614,7 +5741,7 @@
         el('firebaseModal').classList.add('hidden');
         el('firebaseModal').classList.remove('flex');
       });
-      el('btnSaveFbAndLogin').addEventListener('click', async () => {
+      if (el('btnSaveFbAndLogin')) el('btnSaveFbAndLogin').addEventListener('click', async () => {
         const apiKey = el('fbApiKey').value.trim();
         const authDomain = el('fbAuthDomain').value.trim();
         const projectId = el('fbProjectId').value.trim();
@@ -5633,11 +5760,94 @@
           el('firebaseModal').classList.remove('flex');
           showToast('Google Sign-In successful!');
         } catch (err) {
-          showToast('Sign-In failed: ' + (err && err.message ? err.message : 'Please try from a hosted domain'), 'error');
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            try {
+              const provider = new window.firebase.auth.GoogleAuthProvider();
+              await fbAuth.signInWithRedirect(provider);
+              return;
+            } catch {}
+          }
+          showToast('Sign-In failed: ' + (err && err.message ? err.message : 'Please check Firebase Authorized Domains'), 'error');
         }
       });
-      el('btnSyncCloudNow').addEventListener('click', syncProjectsFromCloud);
-      el('btnGoogleSignOut').addEventListener('click', async () => {
+      if (el('btnSyncCloudNow')) el('btnSyncCloudNow').addEventListener('click', syncProjectsFromCloud);
+      if (el('btnCopyFbSyncLink')) {
+        el('btnCopyFbSyncLink').addEventListener('click', async () => {
+          const apiKey = el('fbApiKey').value.trim();
+          const authDomain = el('fbAuthDomain').value.trim();
+          const projectId = el('fbProjectId').value.trim();
+          if (!apiKey || !authDomain || !projectId) {
+            showToast('Enter API Key, Auth Domain, and Project ID first.', 'error');
+            return;
+          }
+          try {
+            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify({ apiKey, authDomain, projectId }));
+          } catch {}
+          const token = encodeURIComponent(btoa(JSON.stringify({ apiKey, authDomain, projectId })));
+          const syncUrl = `${window.location.origin}${window.location.pathname}?fb=${token}`;
+          try {
+            await navigator.clipboard.writeText(syncUrl);
+            showToast('Sync link copied! Open it on your phone.');
+          } catch {
+            showToast('Clipboard permission denied. Please copy manually.', 'error');
+          }
+        });
+      }
+      if (el('btnExportProjectsJson')) {
+        el('btnExportProjectsJson').addEventListener('click', () => {
+          const projects = getSavedProjects();
+          if (!projects.length) {
+            showToast('No saved projects to export.', 'error');
+            return;
+          }
+          const blob = new Blob([JSON.stringify({ version: 1, projects }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'engicore_projects_backup.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Exported ${projects.length} project(s)!`);
+        });
+      }
+      if (el('btnImportProjectsJson') && el('inpImportProjectsJson')) {
+        el('btnImportProjectsJson').addEventListener('click', () => el('inpImportProjectsJson').click());
+        el('inpImportProjectsJson').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.projects) ? parsed.projects : []);
+              if (!incoming.length) {
+                showToast('No projects found in backup file.', 'error');
+                return;
+              }
+              const existing = getSavedProjects();
+              const byKey = new Map();
+              const getKey = (p) => `${(p.name || '').trim().toLowerCase()}||${(p.clientName || '').trim().toLowerCase()}`;
+              [...existing, ...incoming].forEach((item) => {
+                const k = getKey(item);
+                const prev = byKey.get(k);
+                if (!prev || (item.updatedAt || 0) >= (prev.updatedAt || 0)) {
+                  byKey.set(k, item);
+                }
+              });
+              persistProjectsList(Array.from(byKey.values()));
+              openProjectsModal();
+              showToast(`Imported ${incoming.length} project(s)!`);
+            } catch {
+              showToast('Invalid backup JSON file.', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+      if (el('btnGoogleSignOut')) el('btnGoogleSignOut').addEventListener('click', async () => {
         if (!fbAuth) return;
         await fbAuth.signOut();
         showToast('Signed out successfully');
