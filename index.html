@@ -5916,9 +5916,10 @@
           if (!pages.length) throw new Error('Report content not found');
           const pdf = await window.html2pdf().set(baseOpt).from(document.createElement('div')).toPdf().get('pdf');
           const pageW = 210;
+          const pageH = 297;
           const marginMm = 7;
           const maxW = pageW - marginMm * 2;
-          const maxH = 297 - marginMm * 2;
+          const maxH = pageH - marginMm * 2;
 
           for (let i = 0; i < pages.length; i++) {
             const canvas = await window.html2pdf().set(baseOpt).from(pages[i]).toCanvas().get('canvas');
@@ -5926,8 +5927,10 @@
             const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
             const wMm = canvas.width * ratio;
             const hMm = canvas.height * ratio;
+            const xMm = (pageW - wMm) / 2;
+            const yMm = (pageH - hMm) / 2;
             if (i > 0) pdf.addPage('a4', 'portrait');
-            pdf.addImage(imgData, 'JPEG', (pageW - wMm) / 2, marginMm, wMm, hMm);
+            pdf.addImage(imgData, 'JPEG', xMm, yMm, wMm, hMm);
           }
           pdf.save(filename);
           showToast('A4 PDF Downloaded (1 section per page)!');
