@@ -1843,11 +1843,11 @@
       },
       { label: 'Stair Room (Mumty) & Roof', mode: 'rcc', item: { name: 'Mumty Slab & Columns', mode: 'rcc', nos: 1, l: 16, w: 10, h: 0.42, ratio: '1:1.5:3', mainDia: 10, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1 } },
       { label: 'Retaining Wall (RCC Wall)', mode: 'rcc', item: { name: 'Retaining Wall Casting & Rebar', mode: 'rcc', nos: 1, l: 40, w: 0.67, h: 8, ratio: '1:1.5:3', mainDia: 12, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 2 } },
-      { label: 'CC Casting / Blinding (Footing/Mat Auto SFT)', mode: 'cc_casting', item: { name: 'CC Casting under Footing/Mat', mode: 'cc_casting', hIn: 3, ratio: '1:3:6', autoSft: true, manualSft: 0 } },
+      { label: 'CC Casting / Blinding', mode: 'cc_casting', item: { name: 'CC Casting under Footing/Mat', mode: 'cc_casting', hIn: 3, ratio: '1:3:6', autoSft: true, manualSft: 0 } },
       { label: 'Ramp & Driveway Slab', mode: 'rcc', item: { name: 'Parking Ramp Casting & Rebar', mode: 'rcc', nos: 1, l: 25, w: 12, h: 0.5, ratio: '1:1.5:3', mainDia: 12, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 1 } },
       { label: 'Mat / Raft Foundation', mode: 'rcc', item: { name: 'Mat / Raft Slab (RCC)', mode: 'rcc', nos: 1, l: 45, w: 32, h: 1.5, ratio: '1:1.5:3', mainDia: 16, mainSpacing: 6, tieDia: 12, spacing: 6, mesh: 2 } },
       { label: 'Sand Pile (Sand Pile)', mode: 'sand_pile', item: { name: 'Sand Pile (12" Dia)', mode: 'sand_pile', nos: 60, diaIn: 12, lenFt: 20, compaction: 1.25 } },
-      { label: 'Macadam (Footing/Mat Auto SFT)', mode: 'macadam', item: { name: 'Sub-base Macadam (Khoa + Local Sand)', mode: 'macadam', hIn: 6, ratio: '2:1', autoSft: true, manualSft: 0 } }
+      { label: 'Macadam', mode: 'macadam', item: { name: 'Sub-base Macadam (Khoa + Local Sand)', mode: 'macadam', hIn: 6, ratio: '2:1', autoSft: true, manualSft: 0 } }
     ];
     let customStructuralItems = { excavation: [], pile: [], footing: [] };
     let customCategories = [];
@@ -3335,7 +3335,7 @@
                     <input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white" />
                   </div>
                   <div>
-                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Auto SFT (All Base)</label>
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Total Area (SFT)</label>
                     <input type="text" readonly value="${Math.round(res.areaSqft).toLocaleString('en-IN')} SFT" class="w-full px-2 py-1 text-xs font-bold text-emerald-800 rounded border border-emerald-300 bg-emerald-50 tabular-nums" />
                   </div>
                   <div>
@@ -3365,7 +3365,7 @@
                     <input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white" />
                   </div>
                   <div>
-                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Auto SFT (Footing + Mat)</label>
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Total Area (SFT)</label>
                     <input type="text" readonly value="${Math.round(res.areaSqft).toLocaleString('en-IN')} SFT" class="w-full px-2 py-1 text-xs font-bold text-emerald-800 rounded border border-emerald-300 bg-emerald-50 tabular-nums" />
                   </div>
                   <div>
