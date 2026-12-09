@@ -1816,7 +1816,7 @@
         ]
       },
       {
-        label: 'Room Masonry & Auto Plaster',
+        label: 'Room Masonry & Plaster',
         mode: 'masonry',
         perFloor: true,
         items: [
@@ -5384,14 +5384,17 @@
             ccSand += res.sandCft * mult;
             names.push(r.name || 'Sand Pile');
           } else if (res.mode === 'masonry' && res.masonrySqft > 0) {
-            ccMasSqft += res.masonrySqft * mult;
-            ccPlSqft += res.plasterSqft * mult;
-            ccBricks += res.bricks * mult;
-            ccMasCem += res.masonryCem * mult;
-            ccMasSand += res.masonrySand * mult;
             names.push(r.name || 'Masonry');
           }
         });
+        if ((cc.items || []).some((it) => it.mode === 'masonry')) {
+          const mSum = computeMasonryCategorySummary(cc);
+          ccMasSqft = mSum.masonrySqft * mult;
+          ccPlSqft = mSum.plasterSqft * mult;
+          ccBricks = Math.round(mSum.bricks * mult);
+          ccMasCem = mSum.masonryCem * mult;
+          ccMasSand = mSum.masonrySand * mult;
+        }
         if (ccWet > 0 || ccRod > 0) {
           const diaStr = Object.keys(ccRodDia).sort((a,b)=>Number(a)-Number(b)).map(d=>`${d}mm: ${Math.round(ccRodDia[d])}kg`).join(', ');
           const labelDetail = names.length > 0 ? ` (${names.join(', ')})` : '';
@@ -5480,7 +5483,7 @@
       const rccSandMat = calcMode === 'detailed' ? (st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) : Math.max(0, Math.round(area * qSand) - masSandMat);
       const selSandMat = Math.ceil(rccSandMat * 0.5);
       const locSandMat = Math.ceil(rccSandMat * 0.5) + (calcMode === 'detailed' ? ((st.sandPileSand || 0) + (st.macadamSand || 0)) : 0) + masSandMat;
-      const brickQty = (calcMode === 'detailed' && (st.customMasonrySqft || 0) > 0) ? st.customMasonryBricks : Math.round(area * 28);
+      const brickQty = (st.customMasonrySqft || 0) > 0 ? st.customMasonryBricks : Math.round(area * 28);
       const excQty = calcMode === 'detailed' ? Math.round(st.totalExcCft) : 0;
 
       if (d.rates.aggType === 'khoa') {
