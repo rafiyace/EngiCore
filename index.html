@@ -2664,6 +2664,7 @@
         const rows = structuralData[cat.key] || [];
         const mult = getCategoryMultiplier(cat.key);
         let cExc = 0, cWet = 0, cCem = 0, cSand = 0, cAgg = 0, cRod = 0;
+        const cRodByDia = {};
         rows.forEach((r) => {
           const res = computeRowResult(cat.key, r);
           cExc += res.excCft * mult;
@@ -2671,10 +2672,16 @@
           cCem += res.cementBags * mult;
           cSand += res.sandCft * mult;
           cAgg += res.aggCft * mult;
-          cRod += res.totalRodKg * mult;
           Object.entries(res.rodByDia).forEach(([dia, kg]) => {
-            rodByDiaAll[dia] = (rodByDiaAll[dia] || 0) + (kg * mult);
+            if (kg > 0) cRodByDia[dia] = (cRodByDia[dia] || 0) + (kg * mult);
           });
+        });
+        Object.entries(cRodByDia).forEach(([dia, kg]) => {
+          const rk = Math.round(kg);
+          if (rk > 0) {
+            rodByDiaAll[dia] = (rodByDiaAll[dia] || 0) + rk;
+            cRod += rk;
+          }
         });
         const customRows = customStructuralItems[cat.key] || [];
         const cCustomCost = customRows.reduce((sum, item) => sum + Math.round((Number(item.qty) || 0) * (Number(item.rate) || 0)), 0);
@@ -2721,10 +2728,8 @@
             ccCem += res.cementBags * mult;
             ccSand += res.sandCft * mult;
             ccAgg += res.aggCft * mult;
-            ccRod += res.rodKg * mult;
             Object.entries(res.rodByDia || {}).forEach(([dia, kg]) => {
               if (kg > 0) {
-                rodByDiaAll[dia] = (rodByDiaAll[dia] || 0) + (kg * mult);
                 ccRodByDia[dia] = (ccRodByDia[dia] || 0) + (kg * mult);
               }
             });
@@ -2751,6 +2756,13 @@
           customMasonryCem += Math.ceil(mSum.masonryCem * mult);
           customMasonrySand += Math.ceil(mSum.masonrySand * mult);
         }
+        Object.entries(ccRodByDia).forEach(([dia, kg]) => {
+          const rk = Math.round(kg);
+          if (rk > 0) {
+            rodByDiaAll[dia] = (rodByDiaAll[dia] || 0) + rk;
+            ccRod += rk;
+          }
+        });
         const ccCemCeil = Math.ceil(ccCem);
         const ccSandCeil = Math.ceil(ccSand);
         const ccAggCeil = Math.ceil(ccAgg);
@@ -4212,7 +4224,7 @@
       let qtyRodKg, qtyCementBags, qtyBricks, qtySandCft, qtyAggCft, qtyExcCft;
       const rows = [];
 
-      if (calcMode === 'detailed') {
+      if (calcMode === 'detailed' || st.totalRodKg > 0) {
         qtyExcCft = Math.round(st.totalExcCft);
         qtyRodKg = st.totalRodKg;
         qtyCementBags = st.totalCement;
@@ -5392,7 +5404,7 @@
         const rowCem = cat.key === 'excavation' ? 0 : (Math.ceil(totalCem) + Math.ceil(stMasCem));
         const rowSand = cat.key === 'excavation' ? 0 : (Math.ceil(totalSand) + Math.ceil(stMasSand));
         const rowAgg = cat.key === 'excavation' ? 0 : Math.ceil(totalAgg);
-        const rowRod = cat.key === 'excavation' ? 0 : Math.round(totalRod);
+        const rowRod = cat.key === 'excavation' ? 0 : Object.values(rodDiaSum).reduce((s, kg) => s + Math.round(kg), 0);
         if (cat.key !== 'excavation') {
           grandSecWet += totalVol;
           grandSecCem += rowCem;
@@ -5464,7 +5476,7 @@
           const rowCem = Math.ceil(ccCem);
           const rowSand = Math.ceil(ccSand);
           const rowAgg = Math.ceil(ccAgg);
-          const rowRod = Math.round(ccRod);
+          const rowRod = Object.values(ccRodDia).reduce((s, kg) => s + Math.round(kg), 0);
           grandSecWet += ccWet;
           grandSecCem += rowCem;
           grandSecSand += rowSand;
