@@ -304,7 +304,7 @@
               <label for="rateFinishing" class="text-[11px] font-bold text-slate-700">Finishing Cost (৳ / Sq.Ft)</label>
               <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 cursor-pointer">
                 <input id="autoFinishing" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-600 rounded" />
-                <span>Auto (50% of Construction Cost)</span>
+                <span>Auto (Finishing + Contingency = 50% of Construction Cost)</span>
               </label>
             </div>
             <input id="rateFinishing" type="number" min="0" value="0" readonly class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 bg-slate-100 text-slate-700 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
@@ -2654,29 +2654,35 @@
         const cCustomCost = customRows.reduce((sum, item) => sum + Math.round((Number(item.qty) || 0) * (Number(item.rate) || 0)), 0);
         customStructCost += cCustomCost;
 
+        const cCemCeil = Math.ceil(cCem);
+        const cSandCeil = Math.ceil(cSand);
+        const cAggCeil = Math.ceil(cAgg);
         totalExcCft += cExc;
         totalWetCft += cWet;
-        totalCement += cCem;
-        totalSand += cSand;
-        totalRccSand += cSand;
-        totalAgg += cAgg;
-        byCategory[cat.key] = { excCft: cExc, wetCft: cWet, cementBags: cCem, sandCft: cSand, aggCft: cAgg, rodKg: cRod, customCost: cCustomCost };
+        totalCement += cCemCeil;
+        totalSand += cSandCeil;
+        totalRccSand += cSandCeil;
+        totalAgg += cAggCeil;
+        byCategory[cat.key] = { excCft: cExc, wetCft: cWet, cementBags: cCemCeil, sandCft: cSandCeil, aggCft: cAggCeil, rodKg: cRod, customCost: cCustomCost };
       });
 
       const byCustomCategory = [];
       let customMasonryBricks = 0, customMasonryCem = 0, customMasonrySand = 0, customMasonrySqft = 0, customPlasterSqft = 0;
       if (activeCategories.septicTank !== false) {
         const stMult = getCategoryMultiplier('septicTank');
+        let stMasCemRaw = 0, stMasSandRaw = 0;
         (structuralData.septicTank || []).forEach((r) => {
           const res = computeRowResult('septicTank', r);
           if (res.masonrySqft > 0) {
             customMasonrySqft += res.masonrySqft * stMult;
             customPlasterSqft += res.plasterSqft * stMult;
-            customMasonryBricks += res.masonryBricks * stMult;
-            customMasonryCem += res.masonryCem * stMult;
-            customMasonrySand += res.masonrySand * stMult;
+            customMasonryBricks += Math.round(res.masonryBricks * stMult);
+            stMasCemRaw += res.masonryCem * stMult;
+            stMasSandRaw += res.masonrySand * stMult;
           }
         });
+        customMasonryCem += Math.ceil(stMasCemRaw);
+        customMasonrySand += Math.ceil(stMasSandRaw);
       }
       (customCategories || []).forEach((cc) => {
         const mult = cc.perFloor ? getCurrentFloorsCount() : 1;
@@ -2696,12 +2702,7 @@
                 ccRodByDia[dia] = (ccRodByDia[dia] || 0) + (kg * mult);
               }
             });
-          } else if (res.mode === 'cc_casting' && res.wetCft > 0) {
-            ccWet += res.wetCft * mult;
-            ccCem += res.cementBags * mult;
-            ccSand += res.sandCft * mult;
-            ccAgg += res.aggCft * mult;
-            names.push(r.name || 'CC Casting');
+
           } else if (res.mode === 'macadam') {
             ccSand += res.sandCft * mult;
             ccAgg += res.aggCft * mult;
@@ -2720,15 +2721,19 @@
           const mSum = computeMasonryCategorySummary(cc);
           customMasonrySqft += mSum.masonrySqft * mult;
           customPlasterSqft += mSum.plasterSqft * mult;
-          customMasonryBricks += mSum.bricks * mult;
-          customMasonryCem += mSum.masonryCem * mult;
-          customMasonrySand += mSum.masonrySand * mult;
+          customMasonryBricks += Math.round(mSum.bricks * mult);
+          customMasonryCem += Math.ceil(mSum.masonryCem * mult);
+          customMasonrySand += Math.ceil(mSum.masonrySand * mult);
         }
+        const ccCemCeil = Math.ceil(ccCem);
+        const ccSandCeil = Math.ceil(ccSand);
+        const ccAggCeil = Math.ceil(ccAgg);
+        const nonRccSand = Math.ceil((cc.items || []).reduce((s, r) => s + ((r.mode === 'sand_pile' || r.mode === 'macadam') ? computeCustomCatRow(r).sandCft * mult : 0), 0));
         totalWetCft += ccWet;
-        totalCement += ccCem;
-        totalSand += ccSand;
-        totalRccSand += Math.max(0, ccSand - (cc.items || []).reduce((s, r) => s + ((r.mode === 'sand_pile' || r.mode === 'macadam') ? computeCustomCatRow(r).sandCft * (cc.perFloor ? (parseInt(el('floors').value, 10) || 1) : 1) : 0), 0));
-        totalAgg += ccAgg;
+        totalCement += ccCemCeil;
+        totalSand += ccSandCeil;
+        totalRccSand += Math.max(0, ccSandCeil - nonRccSand);
+        totalAgg += ccAggCeil;
         customStructCost += ccCost;
         byCustomCategory.push({ id: cc.id, name: cc.name, wetCft: ccWet, cementBags: ccCem, sandCft: ccSand, aggCft: ccAgg, rodKg: ccRod, rodByDia: ccRodByDia, customCost: ccCost });
       });
@@ -2891,7 +2896,7 @@
           id: newId,
           name: 'New Item (' + toBnNum(nextSl) + ')',
           items: [
-            { id: 'ccr-' + Date.now(), name: 'Work Description', mode: 'rcc', nos: 1, l: 10, w: 8, h: 0.5, ratio: mode === 'cc_casting' ? '1:3:6' : (mode === 'macadam' ? '2:1' : '1:1.5:3'), rodPerCft: 2.5, rodDia: 12, qty: 1, unit: 'Lump Sum', rate: 0 }
+            { id: 'ccr-' + Date.now(), name: 'Work Description', mode: 'rcc', nos: 1, l: 10, w: 8, h: 0.5, ratio: '1:1.5:3', rodPerCft: 2.5, rodDia: 12, qty: 1, unit: 'Lump Sum', rate: 0 }
           ]
         });
         selectedOrder.push(newId);
@@ -4226,7 +4231,7 @@
         }
         rows.push({ id: 'bricks', name: '1st Class Red Bricks (Wall Masonry & Others)', unit: 'Pcs', qty: qtyBricks, rate: d.rates.brick, cost: qtyBricks * d.rates.brick, cat: 'masonry', custom: false });
         const rccSelSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5);
-        const rccLocSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5);
+        const rccLocSand = Math.max(0, (st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) - rccSelSand);
         const localSandTotal = rccLocSand + (st.sandPileSand || 0) + (st.macadamSand || 0) + masSandVal;
         if (rccSelSand > 0) {
           rows.push({ id: 'sand_selection', name: 'Selection / Sylhet Sand (RCC Only — 50%)', unit: 'CFT', qty: rccSelSand, rate: d.rates.selectionSand, cost: rccSelSand * d.rates.selectionSand, cat: 'structure', custom: false });
@@ -4283,7 +4288,9 @@
 
         const greyCostDet = rows.reduce((sum, r) => sum + r.cost, 0);
         const isAutoFinDet = el('autoFinishing').checked;
-        const finCostDet = isAutoFinDet ? Math.round(greyCostDet * 0.5) : Math.round(area * d.rates.finishing);
+        const contFracDet = Math.max(0, Number(d.contingencyPct) || 0) / 100;
+        const finFracDet = contFracDet < 0.5 ? (0.5 - contFracDet) / (1 + contFracDet) : 0;
+        const finCostDet = isAutoFinDet ? Math.round(greyCostDet * finFracDet) : Math.round(area * d.rates.finishing);
         const finRateDet = area > 0 ? Math.round(finCostDet / area) : 0;
         if (isAutoFinDet) el('rateFinishing').value = finRateDet;
         rows.push({ id: 'finishing', name: 'Finishing (Tiles, Paint, Sanitary, Electrical & Doors/Windows)', unit: 'Sq.Ft', qty: Math.round(area), rate: finRateDet, cost: finCostDet, cat: 'finishing', custom: false });
@@ -4330,7 +4337,9 @@
 
         const greyCostQuick = rows.reduce((sum, r) => sum + r.cost, 0);
         const isAutoFinQuick = el('autoFinishing').checked;
-        const finCostQuick = isAutoFinQuick ? Math.round(greyCostQuick * 0.5) : Math.round(area * d.rates.finishing);
+        const contFracQk = Math.max(0, Number(d.contingencyPct) || 0) / 100;
+        const finFracQk = contFracQk < 0.5 ? (0.5 - contFracQk) / (1 + contFracQk) : 0;
+        const finCostQuick = isAutoFinQuick ? Math.round(greyCostQuick * finFracQk) : Math.round(area * d.rates.finishing);
         const finRateQuick = area > 0 ? Math.round(finCostQuick / area) : 0;
         if (isAutoFinQuick) el('rateFinishing').value = finRateQuick;
         rows.push({ id: 'finishing', name: 'Finishing (Tiles, Paint, Sanitary, Electrical & Doors/Windows)', unit: 'Sq.Ft', qty: Math.round(area), rate: finRateQuick, cost: finCostQuick, cat: 'finishing', custom: false });
@@ -5256,6 +5265,9 @@
 
       return `
         <div class="space-y-5">
+          <div class="text-center pb-2 border-b border-emerald-200">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-emerald-600 text-white text-xs sm:text-sm font-bold tracking-wide uppercase">Construction Estimate &amp; BOQ</span>
+          </div>
           <div class="flex items-center justify-between border-b-2 border-slate-900 pb-6 gap-4">
             <div class="flex items-center gap-4">
               ${logoHtml}
@@ -5271,7 +5283,6 @@
           </div>
 
           <div class="py-6 text-center space-y-2 bg-slate-50 rounded-2xl border border-slate-200 px-6">
-            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Construction Estimate & BOQ</span>
             <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">${d.projectName}</h1>
             <p class="text-sm text-slate-600">Complete Building Construction Material & Cost Estimate Report</p>
           </div>
@@ -5302,7 +5313,10 @@
     function buildDetailedMaterialRowsHTML() {
       let sl = 1;
       const rows = [];
-      const autoExc = computeAutoFootingExc();
+      const autoExc = (activeCategories.excavation !== false && activeCategories.footing !== false)
+        ? computeAutoFootingExc()
+        : { totalCft: 0, items: [] };
+      let grandSecWet = 0, grandSecCem = 0, grandSecSand = 0, grandSecAgg = 0, grandSecRod = 0;
 
       STRUCTURAL_CATEGORIES.forEach((cat) => {
         if (activeCategories[cat.key] === false) return;
@@ -5314,25 +5328,29 @@
         let totalRod = 0;
         let totalNos = 0;
         let totalBricks = 0;
+        let stMasCem = 0;
+        let stMasSand = 0;
         const rodDiaSum = {};
         const names = [];
 
         if (cat.key === 'excavation' && autoFootingExc.enabled && autoExc.totalCft > 0) {
           totalVol += autoExc.totalCft;
-          names.push('Footing Auto');
+          names.push('Auto');
         }
 
         const mult = getCategoryMultiplier(cat.key);
         list.forEach((r) => {
           const res = computeRowResult(cat.key, r);
           const vol = (cat.key === 'excavation' ? res.excCft : res.wetCft) * mult;
-          if (vol <= 0 && res.totalRodKg <= 0) return;
+          if (vol <= 0 && res.totalRodKg <= 0 && !(res.masonryBricks > 0)) return;
           totalVol += vol;
-          totalCem += (res.cementBags + (res.masonryCem || 0)) * mult;
-          totalSand += (res.sandCft + (res.masonrySand || 0)) * mult;
+          totalCem += res.cementBags * mult;
+          totalSand += res.sandCft * mult;
           totalAgg += res.aggCft * mult;
           totalRod += res.totalRodKg * mult;
-          totalBricks += (res.masonryBricks || 0) * mult;
+          stMasCem += (res.masonryCem || 0) * mult;
+          stMasSand += (res.masonrySand || 0) * mult;
+          totalBricks += Math.round((res.masonryBricks || 0) * mult);
           totalNos += (Number(r.nos) || 0) * mult;
           names.push(r.name);
           Object.entries(res.rodByDia).forEach(([dia, kg]) => {
@@ -5340,24 +5358,36 @@
           });
         });
 
-        if (totalVol <= 0 && totalRod <= 0) return;
+        if (totalVol <= 0 && totalRod <= 0 && totalBricks <= 0) return;
+
+        const rowCem = cat.key === 'excavation' ? 0 : (Math.ceil(totalCem) + Math.ceil(stMasCem));
+        const rowSand = cat.key === 'excavation' ? 0 : (Math.ceil(totalSand) + Math.ceil(stMasSand));
+        const rowAgg = cat.key === 'excavation' ? 0 : Math.ceil(totalAgg);
+        const rowRod = cat.key === 'excavation' ? 0 : Math.round(totalRod);
+        if (cat.key !== 'excavation') {
+          grandSecWet += totalVol;
+          grandSecCem += rowCem;
+          grandSecSand += rowSand;
+          grandSecAgg += rowAgg;
+          grandSecRod += rowRod;
+        }
 
         const diaStr = Object.keys(rodDiaSum)
           .sort((a, b) => Number(a) - Number(b))
           .map((dia) => `${dia}mm: ${Math.round(rodDiaSum[dia])}kg`)
           .join(', ');
 
-        const brickTag = totalBricks > 0 ? ` | Bricks: ${Math.round(totalBricks).toLocaleString('en-IN')} Pcs` : '';
+        const brickTag = totalBricks > 0 ? ` | Bricks: ${totalBricks.toLocaleString('en-IN')} Pcs` : '';
         const labelDetail = names.length > 0 ? ` (${names.join(', ')}${totalNos > 0 ? ' — ' + totalNos + 'Nos' : ''}${brickTag})` : '';
         rows.push(`
           <tr class="border-b border-slate-200">
             <td class="py-2 px-2 text-center text-slate-500 font-semibold">${sl++}</td>
             <td class="py-2 px-2 font-medium text-slate-800">${cat.title.split('(')[0].replace(/^[0-90-9]+\.\s*/, '').trim()}<span class="text-[11px] text-slate-500 font-normal">${labelDetail}</span></td>
             <td class="py-2 px-2 text-right tabular-nums">${totalVol.toFixed(1)} CFT ${cat.key === 'excavation' ? '(Soil)' : ''}</td>
-            <td class="py-2 px-2 text-right tabular-nums">${cat.key === 'excavation' ? '—' : Math.ceil(totalCem) + ' Bags'}</td>
-            <td class="py-2 px-2 text-right tabular-nums">${cat.key === 'excavation' ? '—' : Math.ceil(totalSand) + ' CFT'}</td>
-            <td class="py-2 px-2 text-right tabular-nums">${cat.key === 'excavation' ? '—' : Math.ceil(totalAgg) + ' CFT'}</td>
-            <td class="py-2 px-2 text-right tabular-nums font-semibold text-indigo-800">${cat.key === 'excavation' ? '—' : Math.round(totalRod).toLocaleString('en-IN') + ' kg'}${diaStr ? '<br><span class="text-[10px] font-normal text-slate-500">(' + diaStr + ')</span>' : ''}</td>
+            <td class="py-2 px-2 text-right tabular-nums">${cat.key === 'excavation' ? '—' : rowCem + ' Bags'}</td>
+            <td class="py-2 px-2 text-right tabular-nums">${cat.key === 'excavation' ? '—' : rowSand + ' CFT'}</td>
+            <td class="py-2 px-2 text-right tabular-nums">${cat.key === 'excavation' ? '—' : rowAgg + ' CFT'}</td>
+            <td class="py-2 px-2 text-right tabular-nums font-semibold text-indigo-800">${cat.key === 'excavation' ? '—' : rowRod.toLocaleString('en-IN') + ' kg'}${diaStr ? '<br><span class="text-[10px] font-normal text-slate-500">(' + diaStr + ')</span>' : ''}</td>
           </tr>
         `);
       });
@@ -5370,29 +5400,20 @@
         const names = [];
         (cc.items || []).forEach((r) => {
           const res = computeCustomCatRow(r);
-          if (res.mode === 'rcc' && (res.wetCft > 0 || res.rodKg > 0)) {
+          if ((res.mode === 'rcc' || res.mode === 'col_rcc' || res.mode === 'cc_casting') && (res.wetCft > 0 || res.rodKg > 0)) {
             ccWet += res.wetCft * mult;
             ccCem += res.cementBags * mult;
             ccSand += res.sandCft * mult;
             ccAgg += res.aggCft * mult;
             ccRod += res.rodKg * mult;
-            names.push(r.name || 'RCC');
+            names.push(r.name || (res.mode === 'col_rcc' ? 'Column' : (res.mode === 'cc_casting' ? 'CC Casting' : 'RCC')));
             Object.entries(res.rodByDia || {}).forEach(([d, kg]) => {
               if (kg > 0) ccRodDia[d] = (ccRodDia[d] || 0) + (kg * mult);
             });
-          } else if (res.mode === 'col_rcc' && (res.wetCft > 0 || res.rodKg > 0)) {
-            ccWet += res.wetCft * mult;
-            ccCem += res.cementBags * mult;
+          } else if (res.mode === 'macadam' && (res.sandCft > 0 || res.aggCft > 0)) {
             ccSand += res.sandCft * mult;
             ccAgg += res.aggCft * mult;
-            ccRod += res.rodKg * mult;
-            names.push(r.name || 'Column');
-            Object.entries(res.rodByDia || {}).forEach(([d, kg]) => {
-              if (kg > 0) ccRodDia[d] = (ccRodDia[d] || 0) + (kg * mult);
-            });
-          } else if (res.mode === 'macadam') {
-            ccSand += res.sandCft * mult;
-            ccAgg += res.aggCft * mult;
+            names.push(r.name || 'Macadam');
           } else if (res.mode === 'sand_pile' && res.sandCft > 0) {
             ccSand += res.sandCft * mult;
             names.push(r.name || 'Sand Pile');
@@ -5408,34 +5429,58 @@
           ccMasCem = mSum.masonryCem * mult;
           ccMasSand = mSum.masonrySand * mult;
         }
-        if (ccWet > 0 || ccRod > 0) {
+        if (ccWet > 0 || ccRod > 0 || ccSand > 0 || ccAgg > 0) {
+          const rowCem = Math.ceil(ccCem);
+          const rowSand = Math.ceil(ccSand);
+          const rowAgg = Math.ceil(ccAgg);
+          const rowRod = Math.round(ccRod);
+          grandSecWet += ccWet;
+          grandSecCem += rowCem;
+          grandSecSand += rowSand;
+          grandSecAgg += rowAgg;
+          grandSecRod += rowRod;
           const diaStr = Object.keys(ccRodDia).sort((a,b)=>Number(a)-Number(b)).map(d=>`${d}mm: ${Math.round(ccRodDia[d])}kg`).join(', ');
           const labelDetail = names.length > 0 ? ` (${names.join(', ')})` : '';
           rows.push(`
             <tr class="border-b border-slate-200">
               <td class="py-2 px-2 text-center text-slate-500 font-semibold">${sl++}</td>
               <td class="py-2 px-2 font-medium text-slate-800">${escapeHtml(cc.name || 'Custom Category')}<span class="text-[11px] text-slate-500 font-normal">${labelDetail}</span></td>
-              <td class="py-2 px-2 text-right tabular-nums">${ccWet.toFixed(1)} CFT</td>
-              <td class="py-2 px-2 text-right tabular-nums">${Math.ceil(ccCem)} Bags</td>
-              <td class="py-2 px-2 text-right tabular-nums">${Math.ceil(ccSand)} CFT</td>
-              <td class="py-2 px-2 text-right tabular-nums">${Math.ceil(ccAgg)} CFT</td>
-              <td class="py-2 px-2 text-right tabular-nums font-semibold text-indigo-800">${Math.round(ccRod).toLocaleString('en-IN')} kg${diaStr ? '<br><span class="text-[10px] font-normal text-slate-500">(' + diaStr + ')</span>' : ''}</td>
+              <td class="py-2 px-2 text-right tabular-nums">${ccWet > 0 ? ccWet.toFixed(1) + ' CFT' : '—'}</td>
+              <td class="py-2 px-2 text-right tabular-nums">${rowCem > 0 ? rowCem + ' Bags' : '—'}</td>
+              <td class="py-2 px-2 text-right tabular-nums">${rowSand > 0 ? rowSand + ' CFT' : '—'}</td>
+              <td class="py-2 px-2 text-right tabular-nums">${rowAgg > 0 ? rowAgg + ' CFT' : '—'}</td>
+              <td class="py-2 px-2 text-right tabular-nums font-semibold text-indigo-800">${rowRod > 0 ? rowRod.toLocaleString('en-IN') + ' kg' : '—'}${diaStr ? '<br><span class="text-[10px] font-normal text-slate-500">(' + diaStr + ')</span>' : ''}</td>
             </tr>
           `);
         } else if (ccMasSqft > 0) {
+          const rowCem = Math.ceil(ccMasCem);
+          const rowSand = Math.ceil(ccMasSand);
+          grandSecCem += rowCem;
+          grandSecSand += rowSand;
           rows.push(`
             <tr class="border-b border-slate-200">
               <td class="py-2 px-2 text-center text-slate-500 font-semibold">${sl++}</td>
               <td class="py-2 px-2 font-medium text-slate-800">${escapeHtml(cc.name || 'Masonry & Plaster')}<span class="text-[11px] text-slate-500 font-normal"> (Masonry: ${Math.round(ccMasSqft)} Sq.Ft | Plaster: ${Math.round(ccPlSqft)} Sq.Ft | Bricks: ${ccBricks.toLocaleString('en-IN')} Pcs)</span></td>
               <td class="py-2 px-2 text-right tabular-nums">${Math.round(ccMasSqft)} Sq.Ft</td>
-              <td class="py-2 px-2 text-right tabular-nums">${Math.ceil(ccMasCem)} Bags</td>
-              <td class="py-2 px-2 text-right tabular-nums">${Math.ceil(ccMasSand)} CFT</td>
+              <td class="py-2 px-2 text-right tabular-nums">${rowCem} Bags</td>
+              <td class="py-2 px-2 text-right tabular-nums">${rowSand} CFT</td>
               <td class="py-2 px-2 text-right tabular-nums">—</td>
               <td class="py-2 px-2 text-right tabular-nums">—</td>
             </tr>
           `);
         }
       });
+
+      rows.push(`
+        <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-400">
+          <td colspan="2" class="py-2.5 px-2 text-right">Total (All Sections):</td>
+          <td class="py-2.5 px-2 text-right tabular-nums">${Math.round(grandSecWet).toLocaleString('en-IN')} CFT</td>
+          <td class="py-2.5 px-2 text-right tabular-nums">${grandSecCem.toLocaleString('en-IN')} Bags</td>
+          <td class="py-2.5 px-2 text-right tabular-nums">${grandSecSand.toLocaleString('en-IN')} CFT</td>
+          <td class="py-2.5 px-2 text-right tabular-nums">${grandSecAgg.toLocaleString('en-IN')} CFT</td>
+          <td class="py-2.5 px-2 text-right tabular-nums text-indigo-800">${grandSecRod.toLocaleString('en-IN')} kg</td>
+        </tr>
+      `);
 
       return rows.join('');
     }
@@ -5485,7 +5530,7 @@
       if (d.buildingType === 'commercial') { qCem += 0.05; qAgg += 0.15; }
 
       const rccCement = calcMode === 'detailed' ? st.totalCement : Math.round(area * qCem);
-      const masonryCement = calcMode === 'detailed' ? ((st.customMasonrySqft || 0) > 0 ? st.customMasonryCem : Math.round(area * 0.14)) : 0;
+      const masonryCement = (st.customMasonrySqft || 0) > 0 ? st.customMasonryCem : (calcMode === 'detailed' ? Math.round(area * 0.14) : 0);
       matRows.push({ sl: sl++, name: 'Cement (RCC Concrete — 50 kg Bag)', qty: rccCement, unit: 'Bags', rate: d.rates.cement, cost: rccCement * d.rates.cement });
       if (masonryCement > 0) {
         matRows.push({ sl: sl++, name: 'Cement (Masonry & Plaster — 50 kg Bag)', qty: masonryCement, unit: 'Bags', rate: d.rates.cement, cost: masonryCement * d.rates.cement });
@@ -5495,7 +5540,7 @@
       const masSandMat = (st.customMasonrySqft || 0) > 0 ? st.customMasonrySand : Math.round(area * 0.45);
       const rccSandMat = calcMode === 'detailed' ? (st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) : Math.max(0, Math.round(area * qSand) - masSandMat);
       const selSandMat = Math.ceil(rccSandMat * 0.5);
-      const locSandMat = Math.ceil(rccSandMat * 0.5) + (calcMode === 'detailed' ? ((st.sandPileSand || 0) + (st.macadamSand || 0)) : 0) + masSandMat;
+      const locSandMat = Math.max(0, rccSandMat - selSandMat) + (calcMode === 'detailed' ? ((st.sandPileSand || 0) + (st.macadamSand || 0)) : 0) + masSandMat;
       const brickQty = (st.customMasonrySqft || 0) > 0 ? st.customMasonryBricks : Math.round(area * 28);
       const excQty = calcMode === 'detailed' ? Math.round(st.totalExcCft) : 0;
 
@@ -5549,7 +5594,7 @@
     function buildFullReportInnerHTML() {
       const d = getInputs();
       const st = computeAllStructural();
-      const masonryCem = calcMode === 'detailed' ? ((st.customMasonrySqft || 0) > 0 ? st.customMasonryCem : Math.round(d.totalArea * 0.14)) : 0;
+      const masonryCem = (st.customMasonrySqft || 0) > 0 ? st.customMasonryCem : (calcMode === 'detailed' ? Math.round(d.totalArea * 0.14) : 0);
       const totalCemAll = st.totalCement + masonryCem;
       const coverHtml = buildCoverPageHTML(d, currentTotalCost);
       const boqRowsHtml = currentBoqRows.map((r, idx) => {
@@ -5730,7 +5775,7 @@
         const totalBricks = Math.round(st.customMasonryBricks || 0);
         const totalCem = (st.totalCement || 0) + (st.customMasonryCem || 0);
         const xlsSelSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5);
-        const xlsLocSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5) + (st.sandPileSand || 0) + (st.macadamSand || 0) + (st.customMasonrySand || 0);
+        const xlsLocSand = Math.max(0, (st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) - xlsSelSand) + (st.sandPileSand || 0) + (st.macadamSand || 0) + (st.customMasonrySand || 0);
         const matSheetData = [
           [compName + ' — Material Summary'],
           ['Project:', d.projectName],
