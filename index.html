@@ -30,7 +30,7 @@
     }
     @page {
       size: A4 portrait;
-      margin: 10mm;
+      margin: 7mm;
     }
     @media print {
       .no-print { display: none !important; }
@@ -38,15 +38,17 @@
       .print-full { width: 100% !important; max-width: 100% !important; grid-column: span 12 / span 12 !important; }
       .card-shadow { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
       .cover-page { display: flex !important; page-break-after: always; min-height: 92vh; }
-      .pdf-page { width: 100% !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; page-break-after: always !important; break-after: page !important; }
+      .pdf-page { width: 100% !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; padding: 10px 12px !important; margin: 0 !important; page-break-inside: avoid !important; break-inside: avoid !important; page-break-after: always !important; break-after: page !important; }
       .pdf-page:last-child { page-break-after: auto !important; break-after: auto !important; }
-      .pdf-table { font-size: 11px !important; }
+      .pdf-page h3 { font-size: 13px !important; padding-bottom: 4px !important; margin-bottom: 6px !important; }
+      .pdf-table { font-size: 9.5px !important; line-height: 1.25 !important; }
+      .pdf-table th, .pdf-table td { padding: 3px 6px !important; }
       .pdf-table tr { page-break-inside: avoid !important; break-inside: avoid !important; }
       body.printing-report > *:not(#reportModal) { display: none !important; }
       body.printing-report #reportModal { display: block !important; position: static !important; inset: auto !important; background: #ffffff !important; padding: 0 !important; max-height: none !important; overflow: visible !important; }
       body.printing-report #reportModal > div { max-width: 100% !important; max-height: none !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; }
       body.printing-report #reportModal > div > div:first-child { display: none !important; }
-      body.printing-report #reportPreviewContent { padding: 0 !important; background: #ffffff !important; overflow: visible !important; }
+      body.printing-report #reportPreviewContent { padding: 0 !important; background: #ffffff !important; overflow: visible !important; display: block !important; }
     }
     .pdf-page {
       page-break-after: always;
@@ -1473,12 +1475,6 @@
           <h3 class="text-sm sm:text-base font-bold">Cover Page & Full PDF Report Preview</h3>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <a id="linkOpenPdfTab" href="#" target="_blank" download="estimate-report.pdf" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
-            PDF Save / Open
-          </a>
-          <button id="btnModalPrintA4" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition">
-            Print (A4)
-          </button>
           <button id="btnModalDownloadPdf" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition">
             PDF Download
           </button>
@@ -5890,33 +5886,36 @@
       }
       showToast('PDF Generating, please wait 2-3 seconds...');
 
-      const target = el('reportPreviewContent');
-      const opt = {
-        margin: [6, 6, 6, 6],
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.92 },
-        html2canvas: { scale: 1.5, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollY: 0 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'], after: '.pdf-page', avoid: ['tr', '.avoid-break'] }
+      const pages = Array.from(document.querySelectorAll('#reportPreviewContent .pdf-page'));
+      const baseOpt = {
+        margin: 0,
+        html2canvas: { scale: 1.6, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
-      // Use visible modal content without allowTaint so canvas.toDataURL never throws SecurityError
-      setTimeout(() => {
-        window.html2pdf().set(opt).from(target).toPdf().get('pdf').then((pdf) => {
-          const dataUri = pdf.output('datauristring');
-          const link = el('linkOpenPdfTab');
-          if (link) {
-            link.href = dataUri;
-            link.download = filename;
-            link.classList.remove('hidden');
+      setTimeout(async () => {
+        try {
+          if (!pages.length) throw new Error('Report content not found');
+          const pdf = await window.html2pdf().set(baseOpt).from(document.createElement('div')).toPdf().get('pdf');
+          const pageW = 210;
+          const marginMm = 7;
+          const maxW = pageW - marginMm * 2;
+          const maxH = 297 - marginMm * 2;
+
+          for (let i = 0; i < pages.length; i++) {
+            const canvas = await window.html2pdf().set(baseOpt).from(pages[i]).toCanvas().get('canvas');
+            const imgData = canvas.toDataURL('image/jpeg', 0.94);
+            const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+            const wMm = canvas.width * ratio;
+            const hMm = canvas.height * ratio;
+            if (i > 0) pdf.addPage('a4', 'portrait');
+            pdf.addImage(imgData, 'JPEG', (pageW - wMm) / 2, marginMm, wMm, hMm);
           }
-          try {
-            pdf.save(filename);
-          } catch {}
-          showToast('PDF Generated! If download did not start, use the "PDF Save / Open" Click button।');
-        }).catch((err) => {
+          pdf.save(filename);
+          showToast('A4 PDF Downloaded (1 section per page)!');
+        } catch (err) {
           showToast('PDF Error generating: ' + (err && err.message ? err.message : 'Try Again'), 'error');
-        });
+        }
       }, 150);
     }
 
@@ -6290,15 +6289,6 @@
         el('reportModal').classList.add('hidden');
         el('reportModal').classList.remove('flex');
       });
-      if (el('btnModalPrintA4')) {
-        el('btnModalPrintA4').addEventListener('click', () => {
-          document.body.classList.add('printing-report');
-          const cleanup = () => document.body.classList.remove('printing-report');
-          window.addEventListener('afterprint', cleanup, { once: true });
-          setTimeout(() => { window.print(); }, 80);
-          setTimeout(cleanup, 3000);
-        });
-      }
       el('btnModalDownloadPdf').addEventListener('click', downloadDirectPdf);
       el('btnModalDownloadExcel').addEventListener('click', downloadExcelReport);
 
