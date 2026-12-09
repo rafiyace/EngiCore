@@ -4224,7 +4224,7 @@
       let qtyRodKg, qtyCementBags, qtyBricks, qtySandCft, qtyAggCft, qtyExcCft;
       const rows = [];
 
-      if (calcMode === 'detailed' || st.totalRodKg > 0) {
+      if (calcMode === 'detailed') {
         qtyExcCft = Math.round(st.totalExcCft);
         qtyRodKg = st.totalRodKg;
         qtyCementBags = st.totalCement;
@@ -4270,7 +4270,7 @@
         rows.push({ id: 'bricks', name: '1st Class Red Bricks (Wall Masonry & Others)', unit: 'Pcs', qty: qtyBricks, rate: d.rates.brick, cost: qtyBricks * d.rates.brick, cat: 'masonry', custom: false });
         const rccSelSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5);
         const rccLocSand = Math.max(0, (st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) - rccSelSand);
-        const localSandTotal = rccLocSand + (st.sandPileSand || 0) + (st.macadamSand || 0) + masSandVal;
+        const localSandTotal = Math.max(0, st.totalSand - rccSelSand) + masSandVal;
         if (rccSelSand > 0) {
           rows.push({ id: 'sand_selection', name: 'Selection / Sylhet Sand (RCC Only — 50%)', unit: 'CFT', qty: rccSelSand, rate: d.rates.selectionSand, cost: rccSelSand * d.rates.selectionSand, cat: 'structure', custom: false });
         }
@@ -5495,7 +5495,8 @@
               <td class="py-2 px-2 text-right tabular-nums font-semibold text-indigo-800">${rowRod > 0 ? rowRod.toLocaleString('en-IN') + ' kg' : '—'}${diaStr ? '<br><span class="text-[10px] font-normal text-slate-500">(' + diaStr + ')</span>' : ''}</td>
             </tr>
           `);
-        } else if (ccMasSqft > 0) {
+        }
+        if (ccMasSqft > 0) {
           const rowCem = Math.ceil(ccMasCem);
           const rowSand = Math.ceil(ccMasSand);
           grandSecCem += rowCem;
@@ -5583,7 +5584,7 @@
       const masSandMat = (st.customMasonrySqft || 0) > 0 ? st.customMasonrySand : Math.round(area * 0.45);
       const rccSandMat = calcMode === 'detailed' ? (st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) : Math.max(0, Math.round(area * qSand) - masSandMat);
       const selSandMat = Math.ceil(rccSandMat * 0.5);
-      const locSandMat = Math.max(0, rccSandMat - selSandMat) + (calcMode === 'detailed' ? ((st.sandPileSand || 0) + (st.macadamSand || 0)) : 0) + masSandMat;
+      const locSandMat = calcMode === 'detailed' ? (Math.max(0, st.totalSand - selSandMat) + masSandMat) : (Math.max(0, rccSandMat - selSandMat) + masSandMat);
       const brickQty = (st.customMasonrySqft || 0) > 0 ? st.customMasonryBricks : Math.round(area * 28);
       const excQty = calcMode === 'detailed' ? Math.round(st.totalExcCft) : 0;
 
@@ -5818,7 +5819,7 @@
         const totalBricks = Math.round(st.customMasonryBricks || 0);
         const totalCem = (st.totalCement || 0) + (st.customMasonryCem || 0);
         const xlsSelSand = Math.ceil((st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) * 0.5);
-        const xlsLocSand = Math.max(0, (st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) - xlsSelSand) + (st.sandPileSand || 0) + (st.macadamSand || 0) + (st.customMasonrySand || 0);
+        const xlsLocSand = Math.max(0, st.totalSand - xlsSelSand) + (st.customMasonrySand || 0);
         const matSheetData = [
           [compName + ' — Material Summary'],
           ['Project:', d.projectName],
