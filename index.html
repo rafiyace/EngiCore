@@ -5337,6 +5337,7 @@
     }
 
     function buildDetailedMaterialRowsHTML() {
+      syncSelectedOrder();
       let sl = 1;
       const rows = [];
       const autoExc = (activeCategories.excavation !== false && activeCategories.footing !== false)
@@ -5344,7 +5345,9 @@
         : { totalCft: 0, items: [] };
       let grandSecWet = 0, grandSecCem = 0, grandSecSand = 0, grandSecAgg = 0, grandSecRod = 0;
 
-      STRUCTURAL_CATEGORIES.forEach((cat) => {
+      selectedOrder.forEach((key) => {
+        const cat = STRUCTURAL_CATEGORIES.find((c) => c.key === key);
+        if (cat) {
         if (activeCategories[cat.key] === false) return;
         const list = structuralData[cat.key] || [];
         let totalVol = 0;
@@ -5416,9 +5419,11 @@
             <td class="py-2 px-2 text-right tabular-nums font-semibold text-indigo-800">${cat.key === 'excavation' ? '—' : rowRod.toLocaleString('en-IN') + ' kg'}${diaStr ? '<br><span class="text-[10px] font-normal text-slate-500">(' + diaStr + ')</span>' : ''}</td>
           </tr>
         `);
-      });
-
-      (customCategories || []).forEach((cc, ccIdx) => {
+        return;
+        }
+        const cc = (customCategories || []).find((c) => c.id === key);
+        if (!cc) return;
+        const ccIdx = (customCategories || []).indexOf(cc);
         const mult = cc.perFloor ? getCurrentFloorsCount() : 1;
         let ccWet = 0, ccCem = 0, ccSand = 0, ccAgg = 0, ccRod = 0;
         let ccMasSqft = 0, ccPlSqft = 0, ccBricks = 0, ccMasCem = 0, ccMasSand = 0;
