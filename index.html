@@ -28,12 +28,25 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
     @media print {
       .no-print { display: none !important; }
-      body { background: #ffffff !important; color: #0f172a !important; }
+      body { background: #ffffff !important; color: #0f172a !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .print-full { width: 100% !important; max-width: 100% !important; grid-column: span 12 / span 12 !important; }
       .card-shadow { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
       .cover-page { display: flex !important; page-break-after: always; min-height: 92vh; }
+      .pdf-page { width: 100% !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; page-break-after: always !important; break-after: page !important; }
+      .pdf-page:last-child { page-break-after: auto !important; break-after: auto !important; }
+      .pdf-table { font-size: 11px !important; }
+      .pdf-table tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+      body.printing-report > *:not(#reportModal) { display: none !important; }
+      body.printing-report #reportModal { display: block !important; position: static !important; inset: auto !important; background: #ffffff !important; padding: 0 !important; max-height: none !important; overflow: visible !important; }
+      body.printing-report #reportModal > div { max-width: 100% !important; max-height: none !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; }
+      body.printing-report #reportModal > div > div:first-child { display: none !important; }
+      body.printing-report #reportPreviewContent { padding: 0 !important; background: #ffffff !important; overflow: visible !important; }
     }
     .pdf-page {
       page-break-after: always;
@@ -1463,6 +1476,9 @@
           <a id="linkOpenPdfTab" href="#" target="_blank" download="estimate-report.pdf" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
             PDF Save / Open
           </a>
+          <button id="btnModalPrintA4" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition">
+            Print (A4)
+          </button>
           <button id="btnModalDownloadPdf" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition">
             PDF Download
           </button>
@@ -5910,7 +5926,7 @@
       const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${d.projectName} — Print Report</title>
         <script src="https://cdn.tailwindcss.com/3.4.17"><\/script>
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
-        <style>body{font-family:'Noto Sans Bengali',sans-serif;background:#f8fafc;padding:24px;}@media print{.no-print{display:none!important;}body{background:#fff;padding:0;}.page-break{page-break-after:always;}}</style>
+        <style>@page{size:A4 portrait;margin:10mm;}body{font-family:'Noto Sans Bengali',sans-serif;background:#f8fafc;padding:24px;}@media print{.no-print{display:none!important;}body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.pdf-page{page-break-after:always;break-after:page;}.pdf-page:last-child{page-break-after:auto;break-after:auto;}}</style>
         </head><body>
         <div class="max-w-4xl mx-auto space-y-6">
           <div class="no-print flex justify-end gap-2"><button onclick="window.print()" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-bold">Print / Save as PDF</button></div>
@@ -6274,6 +6290,15 @@
         el('reportModal').classList.add('hidden');
         el('reportModal').classList.remove('flex');
       });
+      if (el('btnModalPrintA4')) {
+        el('btnModalPrintA4').addEventListener('click', () => {
+          document.body.classList.add('printing-report');
+          const cleanup = () => document.body.classList.remove('printing-report');
+          window.addEventListener('afterprint', cleanup, { once: true });
+          setTimeout(() => { window.print(); }, 80);
+          setTimeout(cleanup, 3000);
+        });
+      }
       el('btnModalDownloadPdf').addEventListener('click', downloadDirectPdf);
       el('btnModalDownloadExcel').addEventListener('click', downloadExcelReport);
 
