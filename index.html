@@ -2774,7 +2774,7 @@
         if (activeCategories[c.key] !== false) validKeys.add(c.key);
       });
       (customCategories || []).forEach((cc) => validKeys.add(cc.id));
-      selectedOrder = (selectedOrder || []).filter((k) => validKeys.has(k));
+      selectedOrder = [...new Set((selectedOrder || []).filter((k) => validKeys.has(k)))];
       validKeys.forEach((k) => {
         if (!selectedOrder.includes(k)) selectedOrder.push(k);
       });
@@ -3092,7 +3092,11 @@
               const tdVol = document.createElement('td');
               tdVol.className = 'py-1.5 px-2 text-right font-semibold tabular-nums text-slate-800 whitespace-nowrap';
               tdVol.dataset.cell = 'vol';
-              tdVol.textContent = (cat.key === 'excavation' ? res.excCft : res.wetCft).toFixed(1);
+              if (cat.key === 'septicTank' && res.masonryBricks > 0) {
+                tdVol.innerHTML = `${res.wetCft.toFixed(1)}<div class="text-[10px] text-amber-700 font-semibold">Bricks: ${res.masonryBricks.toLocaleString('en-IN')} Nos</div>`;
+              } else {
+                tdVol.textContent = (cat.key === 'excavation' ? res.excCft : res.wetCft).toFixed(1);
+              }
               tr.appendChild(tdVol);
 
               const tdRod = document.createElement('td');
@@ -3999,7 +4003,13 @@
     function updateRowSummaryCells(catKey, row, tr) {
       const res = computeRowResult(catKey, row);
       const volCell = tr.querySelector('[data-cell="vol"], .vol-cell');
-      if (volCell) volCell.textContent = (catKey === 'excavation' ? res.excCft : res.wetCft).toFixed(1);
+      if (volCell) {
+        if (catKey === 'septicTank' && res.masonryBricks > 0) {
+          volCell.innerHTML = `${res.wetCft.toFixed(1)}<div class="text-[10px] text-amber-700 font-semibold">Bricks: ${res.masonryBricks.toLocaleString('en-IN')} Nos</div>`;
+        } else {
+          volCell.textContent = (catKey === 'excavation' ? res.excCft : res.wetCft).toFixed(1);
+        }
+      }
       const rodCell = tr.querySelector('[data-cell="rod"], .rod-cell');
       if (rodCell) rodCell.textContent = catKey === 'excavation' ? '—' : Math.round(res.totalRodKg).toLocaleString('en-IN');
     }
@@ -5303,6 +5313,7 @@
         let totalAgg = 0;
         let totalRod = 0;
         let totalNos = 0;
+        let totalBricks = 0;
         const rodDiaSum = {};
         const names = [];
 
@@ -5317,10 +5328,11 @@
           const vol = (cat.key === 'excavation' ? res.excCft : res.wetCft) * mult;
           if (vol <= 0 && res.totalRodKg <= 0) return;
           totalVol += vol;
-          totalCem += res.cementBags * mult;
-          totalSand += res.sandCft * mult;
+          totalCem += (res.cementBags + (res.masonryCem || 0)) * mult;
+          totalSand += (res.sandCft + (res.masonrySand || 0)) * mult;
           totalAgg += res.aggCft * mult;
           totalRod += res.totalRodKg * mult;
+          totalBricks += (res.masonryBricks || 0) * mult;
           totalNos += (Number(r.nos) || 0) * mult;
           names.push(r.name);
           Object.entries(res.rodByDia).forEach(([dia, kg]) => {
@@ -5335,7 +5347,8 @@
           .map((dia) => `${dia}mm: ${Math.round(rodDiaSum[dia])}kg`)
           .join(', ');
 
-        const labelDetail = names.length > 0 ? ` (${names.join(', ')}${totalNos > 0 ? ' — ' + totalNos + 'Nos' : ''})` : '';
+        const brickTag = totalBricks > 0 ? ` | Bricks: ${Math.round(totalBricks).toLocaleString('en-IN')} Pcs` : '';
+        const labelDetail = names.length > 0 ? ` (${names.join(', ')}${totalNos > 0 ? ' — ' + totalNos + 'Nos' : ''}${brickTag})` : '';
         rows.push(`
           <tr class="border-b border-slate-200">
             <td class="py-2 px-2 text-center text-slate-500 font-semibold">${sl++}</td>
