@@ -114,10 +114,14 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 Active Project Workspace
               </div>
-              <h2 id="dashActiveProjName" class="text-lg sm:text-xl font-bold tracking-tight mt-1">New Building Project</h2>
+              <h2 class="text-lg sm:text-xl font-bold tracking-tight mt-1 flex flex-wrap items-center gap-2"><span id="dashActiveProjIdBadge" class="hidden text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"></span><span id="dashActiveProjName">New Building Project</span></h2>
               <p id="dashActiveMeta" class="text-xs text-slate-300">Client: — | Location: — | Area: 1,450 Sq.Ft (4 Floors)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 no-print">
+              <button id="btnDashSaveProject" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold transition shadow-sm">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Save / Update</span>
+              </button>
               <button id="btnToggleDashCreate" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition shadow-sm">
                 <i data-lucide="plus-circle" class="w-4 h-4"></i>
                 <span>+ New Project</span>
@@ -132,7 +136,11 @@
           <!-- Collapsible Quick Create Drawer -->
           <div id="dashNewProjPanel" class="hidden mt-4 pt-4 border-t border-white/15 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5 items-end">
-              <div class="sm:col-span-2">
+              <div>
+                <label for="dashNewProjId" class="block text-[11px] font-semibold text-slate-300 mb-1">Project ID</label>
+                <input id="dashNewProjId" type="text" placeholder="e.g., RCE-001" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-400 outline-none font-mono" />
+              </div>
+              <div>
                 <label for="dashNewProjName" class="block text-[11px] font-semibold text-slate-300 mb-1">Project Name</label>
                 <input id="dashNewProjName" type="text" placeholder="e.g., Mirpur 5-Story Building" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-400 outline-none" />
               </div>
@@ -171,12 +179,24 @@
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
             Project Info & Dimensions
           </h2>
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Auto-Update</span>
+          <div class="flex items-center gap-2">
+            <button id="btnSaveProject" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition shadow-sm">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Save / Update</span>
+            </button>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Auto-Update</span>
+          </div>
         </div>
 
-        <div>
-          <label for="projectName" class="block text-xs font-semibold text-slate-600 mb-1">Project Name</label>
-          <input id="projectName" type="text" value="My Dream Home (G+3)" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="projectCodeInput" class="block text-xs font-semibold text-slate-600 mb-1">Project ID</label>
+            <input id="projectCodeInput" type="text" placeholder="e.g., RCE-001" class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="projectName" class="block text-xs font-semibold text-slate-600 mb-1">Project Name</label>
+            <input id="projectName" type="text" value="My Dream Home (G+3)" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -5160,6 +5180,7 @@
       }
 
       return {
+        projectCode: (el('projectCodeInput') && el('projectCodeInput').value.trim()) || '',
         projectName: el('projectName').value.trim() || 'Untitled Project',
         buildingType: el('buildingType').value,
         finishTier: el('finishTier').value,
@@ -5506,6 +5527,14 @@
       el('coverPagePrint').innerHTML = buildCoverPageHTML(d, grandTotal);
       renderExtraTabs(d, grandTotal);
       // Sync Dashboard Active Project Banner & Quick Rates
+      if (el('dashActiveProjIdBadge')) {
+        if (d.projectCode) {
+          el('dashActiveProjIdBadge').textContent = d.projectCode;
+          el('dashActiveProjIdBadge').classList.remove('hidden');
+        } else {
+          el('dashActiveProjIdBadge').classList.add('hidden');
+        }
+      }
       if (el('dashActiveProjName')) el('dashActiveProjName').textContent = d.projectName || 'New Building Project';
       if (el('dashActiveMeta')) {
         el('dashActiveMeta').textContent = `Client: ${d.clientName || '—'} | Location: ${d.projectLocation || '—'} | Area: ${Math.round(area).toLocaleString('en-IN')} Sq.Ft (${d.floors} Floors)`;
@@ -6104,6 +6133,8 @@
       try {
         const d = getInputs();
         const draft = {
+          projectCode: d.projectCode || '',
+          activeProjectId: window.activeProjectId || '',
           name: d.projectName,
           buildingType: d.buildingType,
           finishTier: d.finishTier,
@@ -6152,6 +6183,8 @@
         if (!raw) return;
         const p = JSON.parse(raw);
         if (!p) return;
+        if (p.projectCode !== undefined && el('projectCodeInput')) el('projectCodeInput').value = p.projectCode;
+        if (p.activeProjectId) window.activeProjectId = p.activeProjectId;
         if (p.name) el('projectName').value = p.name;
         if (p.buildingType) el('buildingType').value = p.buildingType;
         if (p.finishTier) el('finishTier').value = p.finishTier;
@@ -6195,17 +6228,25 @@
     function saveCurrentProject() {
       const d = getInputs();
       const existingList = getSavedProjects();
+      const rawCode = (d.projectCode || '').trim();
+      const codeNorm = rawCode.toLowerCase();
       const projName = (d.projectName || '').trim();
       const clientName = (el('clientName') && el('clientName').value.trim()) || '';
       const projNameNorm = projName.toLowerCase();
       const clientNameNorm = clientName.toLowerCase();
-      const isSameProj = (item) =>
-        ((item.name || '').trim().toLowerCase() === projNameNorm) &&
-        ((item.clientName || '').trim().toLowerCase() === clientNameNorm);
+      const isSameProj = (item) => {
+        if (codeNorm) {
+          return ((item.projectCode || '').trim().toLowerCase() === codeNorm) || (item.id === rawCode);
+        }
+        if (window.activeProjectId && item.id === window.activeProjectId) return true;
+        return ((item.name || '').trim().toLowerCase() === projNameNorm) &&
+               ((item.clientName || '').trim().toLowerCase() === clientNameNorm);
+      };
       const existingMatch = existingList.find(isSameProj);
-      const nextCode = (existingMatch && existingMatch.projectCode)
-        ? existingMatch.projectCode
-        : ('RCE-' + String(existingList.length + 1).padStart(3, '0'));
+      const nextCode = rawCode
+        || (existingMatch && existingMatch.projectCode)
+        || ('RCE-' + String(existingList.length + 1).padStart(3, '0'));
+      if (el('projectCodeInput') && !rawCode) el('projectCodeInput').value = nextCode;
       const entry = {
         id: existingMatch ? existingMatch.id : ('proj-' + Date.now()),
         projectCode: nextCode,
@@ -6256,12 +6297,19 @@
         const list = existingList.filter((item) => !isSameProj(item));
         list.unshift(entry);
         persistProjectsList(list);
+        window.activeProjectId = entry.id;
+        if (el('dashActiveProjIdBadge')) {
+          el('dashActiveProjIdBadge').textContent = entry.projectCode;
+          el('dashActiveProjIdBadge').classList.remove('hidden');
+        }
+        saveDraftState();
+        updateDashboardSavedCount();
         saveProjectToCloud(entry);
         upsertSupabaseProject(entry);
         if (existingMatch) {
-          showToast(activeGmail ? `Project "${projName || activeGmail.email}" updated!` : 'Project updated!');
+          showToast(`Project [${entry.projectCode}] "${projName}" updated!`);
         } else {
-          showToast(activeGmail ? `Project "${activeGmail.email}" saved to account!` : 'Project saved!');
+          showToast(`Project [${entry.projectCode}] "${projName}" saved!`);
         }
       } catch {
         showToast('Could not save to browser storage.', 'error');
@@ -6269,6 +6317,8 @@
     }
 
     function applyProject(p) {
+      window.activeProjectId = p.id || '';
+      if (el('projectCodeInput')) el('projectCodeInput').value = p.projectCode || '';
       el('projectName').value = p.name;
       if (el('clientName') && p.clientName !== undefined) el('clientName').value = p.clientName;
       if (el('projectLocation') && p.projectLocation !== undefined) el('projectLocation').value = p.projectLocation;
@@ -6341,7 +6391,7 @@
         card.className = 'p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50 flex items-center justify-between gap-3';
         card.innerHTML = `
           <div>
-            <div class="text-sm font-bold text-slate-800">${p.name}</div>
+            <div class="text-sm font-bold text-slate-800">${p.projectCode ? `<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 mr-1.5">${escapeHtml(p.projectCode)}</span>` : ''}${escapeHtml(p.name)}</div>
             <div class="text-xs text-slate-500">${p.floors} Floor • ${p.builtin ? 'Ready Templates' : 'Saved: ' + p.savedAt}</div>
           </div>
           <div class="flex items-center gap-2">
@@ -7426,11 +7476,14 @@
       // Dashboard Create Project -> Save with ID & open BBS tab
       if (el('btnDashCreateProject')) {
         el('btnDashCreateProject').addEventListener('click', () => {
+          const pCode = (el('dashNewProjId') && el('dashNewProjId').value.trim()) || '';
           const pName = (el('dashNewProjName') && el('dashNewProjName').value.trim()) || 'New Building Project';
           const cName = (el('dashNewClientName') && el('dashNewClientName').value.trim()) || 'Project Owner';
           const loc = (el('dashNewLocation') && el('dashNewLocation').value.trim()) || 'Kashinathpur, Pabna';
           const areaVal = Math.max(100, Number(el('dashNewArea') && el('dashNewArea').value) || 1450);
           const fl = Math.max(1, Math.min(40, parseInt(el('dashNewFloors') && el('dashNewFloors').value, 10) || 4));
+          window.activeProjectId = '';
+          if (el('projectCodeInput')) el('projectCodeInput').value = pCode;
           if (el('projectName')) el('projectName').value = pName;
           if (el('clientName')) el('clientName').value = cName;
           if (el('projectLocation')) el('projectLocation').value = loc;
@@ -7526,6 +7579,8 @@
 
       // Header Actions & Modal
       if (el('btnSaveProject')) el('btnSaveProject').addEventListener('click', saveCurrentProject);
+      if (el('btnDashSaveProject')) el('btnDashSaveProject').addEventListener('click', saveCurrentProject);
+      if (el('projectCodeInput')) el('projectCodeInput').addEventListener('input', () => { saveDraftState(); });
       el('btnPresets').addEventListener('click', openProjectsModal);
       el('btnCloseModal').addEventListener('click', closeProjectsModal);
       if (el('btnDownloadPdf')) el('btnDownloadPdf').addEventListener('click', downloadDirectPdf);
