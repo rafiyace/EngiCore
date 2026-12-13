@@ -6833,7 +6833,7 @@
           const startSl = cIdx * CHUNK_SIZE;
           bbsPagesHtml += `
             <div class="bg-white rounded-2xl border border-slate-300 p-5 space-y-3 pdf-page">
-              <h3 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-2">${isFirst ? '4. Automatic Bar Bending Schedule (BBS) & Cutting Length' : '4 (Cont.). Bar Bending Schedule (BBS) & Cutting Length'}</h3>
+              ${isFirst ? '<h3 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-2">4. Automatic Bar Bending Schedule (BBS) &amp; Cutting Length</h3>' : ''}
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[9.5px] pdf-table">
                   <thead>
