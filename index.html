@@ -150,7 +150,7 @@
               </div>
               <div>
                 <label for="dashNewFloors" class="block text-[11px] font-semibold text-slate-300 mb-1">Floor</label>
-                <input id="dashNewFloors" type="number" min="1" max="15" value="4" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white/10 border border-white/20 text-white focus:ring-2 focus:ring-emerald-400 outline-none tabular-nums" />
+                <input id="dashNewFloors" type="number" min="1" max="40" value="4" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white/10 border border-white/20 text-white focus:ring-2 focus:ring-emerald-400 outline-none tabular-nums" />
               </div>
             </div>
             <div class="flex justify-end gap-2">
@@ -235,7 +235,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="floors" class="block text-xs font-semibold text-slate-600 mb-1">Total Floors</label>
-            <input id="floors" type="number" min="1" max="15" value="4" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
+            <input id="floors" type="number" min="1" max="40" value="4" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
           </div>
           <div>
             <label for="foundationType" class="block text-xs font-semibold text-slate-600 mb-1">Foundation Type</label>
@@ -428,6 +428,69 @@
 
           <!-- Dia-wise Rod Breakdown -->
           <div id="rodDiaBreakdown" class="flex flex-wrap items-center gap-2 pt-1 text-xs"></div>
+
+          <!-- Compact BBS & Cutting Settings (BNBC 2020) -->
+          <details class="pt-1 border-t border-slate-100 no-print">
+            <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none text-xs font-bold text-indigo-900 py-1">
+              <span>BBS Cover, L-Bend &amp; 40 ft Cutting Settings (BNBC 2020)</span>
+              <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+                <select id="bbsStockLenSelect" class="px-2 py-1 text-[11px] font-semibold rounded border border-slate-300 bg-white outline-none">
+                  <option value="40" selected>Stock: 40 ft (BD)</option>
+                  <option value="39.37">Stock: 39.37 ft (12m)</option>
+                </select>
+                <button id="btnExportBbsCsv" type="button" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Export BBS CSV</button>
+              </div>
+            </summary>
+            <div class="mt-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+              <div>
+                <label for="bbsFootingCover" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Footing/Pile (in)</label>
+                <input id="bbsFootingCover" type="number" min="1" max="5" step="0.25" value="3" class="w-full px-2 py-1 rounded border border-slate-300 bg-white tabular-nums font-semibold" />
+              </div>
+              <div>
+                <label for="bbsShortColCover" class="block text-[10px] font-semibold text-slate-600 mb-0.5" title="Short Col 15x18 uses Main Col 12x15 ring (3 in total side offset)">Short Col Ring Off. (in)</label>
+                <input id="bbsShortColCover" type="number" min="1.5" max="5" step="0.25" value="3" class="w-full px-2 py-1 rounded border border-slate-300 bg-white tabular-nums font-semibold" />
+              </div>
+              <div>
+                <label for="bbsColCover" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Col. Above GL (in)</label>
+                <input id="bbsColCover" type="number" min="0.5" max="4" step="0.25" value="1.5" class="w-full px-2 py-1 rounded border border-slate-300 bg-white tabular-nums font-semibold" />
+              </div>
+              <div>
+                <label for="bbsGradeBeamCover" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Grade Beam (in)</label>
+                <input id="bbsGradeBeamCover" type="number" min="0.5" max="4" step="0.25" value="2" class="w-full px-2 py-1 rounded border border-slate-300 bg-white tabular-nums font-semibold" />
+              </div>
+              <div>
+                <label for="bbsBeamCover" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Floor Beam (in)</label>
+                <input id="bbsBeamCover" type="number" min="0.5" max="4" step="0.25" value="1.5" class="w-full px-2 py-1 rounded border border-slate-300 bg-white tabular-nums font-semibold" />
+              </div>
+              <div>
+                <label for="bbsSlabCover" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Slab/Stair (in)</label>
+                <input id="bbsSlabCover" type="number" min="0.5" max="3" step="0.25" value="0.75" class="w-full px-2 py-1 rounded border border-slate-300 bg-white tabular-nums font-semibold" />
+              </div>
+              <div>
+                <label for="bbsColLBend" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Col. L-Bend (in)</label>
+                <input id="bbsColLBend" type="number" min="6" max="36" step="1" value="15" class="w-full px-2 py-1 rounded border border-slate-300 bg-white tabular-nums font-semibold" />
+              </div>
+              <div>
+                <label for="bbsSlabLBend" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Slab L-Bend (in)</label>
+                <input id="bbsSlabLBend" type="number" min="1" max="12" step="0.5" value="2" class="w-full px-2 py-1 rounded border border-slate-300 bg-white tabular-nums font-semibold" />
+              </div>
+              <div class="flex flex-col justify-between">
+                <label for="bbsLapMode" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Lap &amp; 90° Bend</label>
+                <div class="flex items-center gap-1">
+                  <select id="bbsLapMode" class="w-full px-1 py-1 rounded border border-slate-300 bg-white text-[10px] font-semibold">
+                    <option value="table9" selected>BNBC Tbl 9</option>
+                    <option value="40d">40d Std</option>
+                    <option value="50d">50d Std</option>
+                  </select>
+                  <label class="inline-flex items-center gap-0.5 text-[10px] font-semibold text-slate-700 cursor-pointer shrink-0" title="Deduct 2d per 90° bend">
+                    <input id="bbsDeductBend" type="checkbox" checked class="accent-indigo-600 rounded" />
+                    <span>-2d</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div id="bbsMasterSummaryBox" class="mt-2.5 overflow-x-auto"></div>
+          </details>
         </div>
 
         <!-- Category Quick Jump Pills -->
@@ -435,7 +498,7 @@
 
         <!-- Dynamic 10 Structural Sections Container -->
         <div id="structuralSectionsContainer" class="space-y-4"></div>
-      
+
         </div>
 
         <div id="boq-sub-boq" class="boq-sub-panel hidden space-y-5">
@@ -729,28 +792,28 @@
                                     <input type="checkbox" id="soil-chk-isolated" onchange="soilToggleFoundation('isolated')" class="mt-0.5 w-4 h-4 text-emerald-600 border-slate-300 rounded">
                                     <div>
                                         <span class="block font-bold text-slate-950">Isolated Spread Footing (Isolated Footing)</span>
-                                        <span class="text-slate-500 text-[11px]">Shallow bearing calculations within 7 ft depth।</span>
+                                        <span class="text-slate-500 text-[11px]">Shallow bearing calculations within 7 ft depth.</span>
                                     </div>
                                 </label>
                                 <label class="flex items-start gap-3 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all">
                                     <input type="checkbox" id="soil-chk-combined" onchange="soilToggleFoundation('combined')" class="mt-0.5 w-4 h-4 text-emerald-600 border-slate-300 rounded">
                                     <div>
                                         <span class="block font-bold text-slate-950">Combined / Strap Beam Footing (Combined Footing)</span>
-                                        <span class="text-slate-500 text-[11px]">Boundary column tie-locking at 7 ft stratum।</span>
+                                        <span class="text-slate-500 text-[11px]">Boundary column tie-locking at 7 ft stratum.</span>
                                     </div>
                                 </label>
                                 <label class="flex items-start gap-3 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all">
                                     <input type="checkbox" id="soil-chk-raft" onchange="soilToggleFoundation('raft')" class="mt-0.5 w-4 h-4 text-emerald-600 border-slate-300 rounded">
                                     <div>
                                         <span class="block font-bold text-slate-950">Mat or Raft Foundation (Mat/Raft Foundation)</span>
-                                        <span class="text-slate-500 text-[11px]">Full RCC common mat slab within 7 ft excavation।</span>
+                                        <span class="text-slate-500 text-[11px]">Full RCC common mat slab within 7 ft excavation.</span>
                                     </div>
                                 </label>
                                 <label class="flex items-start gap-3 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all">
                                     <input type="checkbox" id="soil-chk-pile" onchange="soilToggleFoundation('pile')" class="mt-0.5 w-4 h-4 text-emerald-600 border-slate-300 rounded">
                                     <div>
                                         <span class="block font-bold text-slate-950">Cast-in-Situ Bored Pile (Deep Bored Pile)</span>
-                                        <span class="text-slate-500 text-[11px]">Deep load transfer method into dense bearing stratum।</span>
+                                        <span class="text-slate-500 text-[11px]">Deep load transfer method into dense bearing stratum.</span>
                                     </div>
                                 </label>
                             </div>
@@ -1687,9 +1750,14 @@
           { k: 'mainDia2', label: 'Main2 (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-20' },
           { k: 'tieDia', label: 'Tie (mm)', type: 'select', opts: [8, 10], w: 'w-16' },
           { k: 'spacing', label: 'Tie Gap (in)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
+          { k: 'extraTieType', label: 'Extra Tie', type: 'extraTieType', w: 'w-24' },
+          { k: 'extraTieB', label: 'T2 W (in)', type: 'number', step: '0.5', min: '0', w: 'w-16' },
+          { k: 'extraTieD', label: 'T2 L (in)', type: 'number', step: '0.5', min: '0', w: 'w-16' },
+          { k: 'extraTieDia', label: 'T2 (mm)', type: 'select', opts: [8, 10], w: 'w-16' },
+          { k: 'extraTieGap', label: 'T2 Gap', type: 'number', step: '0.5', min: '0', w: 'w-16' },
           { k: 'ratio', label: 'Ratio', type: 'ratio', w: 'w-20' }
         ],
-        defaultRow: { name: 'SC1 (12x15)', shape: 'rect', nos: 8, bIn: 12, dIn: 15, hFt: 6, mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1, ratio: '1:1.5:3' }
+        defaultRow: { name: 'SC1 (12x15)', shape: 'rect', nos: 8, bIn: 12, dIn: 15, hFt: 6, mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, mainSpacing: 6, tieDia: 8, spacing: 6, extraTieType: 'none', extraTieB: 6, extraTieD: 9, extraTieDia: 8, extraTieGap: 0, mesh: 1, ratio: '1:1.5:3' }
       },
       {
         key: 'gradeBeam',
@@ -2095,6 +2163,428 @@
       };
     }
 
+    // BNBC 2020 General Notes Table 9 (fy = 60 ksi / 400W) Lap & Development Lengths (in inches)
+    const BNBC_LAP_TABLE9 = {
+      8:  { ld: 13, beamTop: 17, beamBot: 13, comp60: 10, col: 13, ldh: 7 },
+      10: { ld: 16, beamTop: 21, beamBot: 16, comp60: 12, col: 16, ldh: 8 },
+      12: { ld: 20, beamTop: 25, beamBot: 20, comp60: 15, col: 20, ldh: 10 },
+      16: { ld: 26, beamTop: 34, beamBot: 26, comp60: 20, col: 26, ldh: 13 },
+      20: { ld: 40, beamTop: 52, beamBot: 40, comp60: 24, col: 40, ldh: 16 },
+      25: { ld: 50, beamTop: 66, beamBot: 50, comp60: 30, col: 50, ldh: 20 },
+      32: { ld: 64, beamTop: 84, beamBot: 64, comp60: 38, col: 64, ldh: 26 }
+    };
+
+    function getBnbcLapIn(diaMm, type = 'col', mode = 'table9') {
+      const d = Number(diaMm) || 16;
+      if (mode === '40d') return (40 * d) / 25.4;
+      if (mode === '50d') return (50 * d) / 25.4;
+      const row = BNBC_LAP_TABLE9[d];
+      if (row) return row[type] || row.col;
+      return (40 * d) / 25.4;
+    }
+
+    function getBbsSettings() {
+      return {
+        footingCoverIn: Math.max(0.5, Number(el('bbsFootingCover') && el('bbsFootingCover').value) || 3),
+        shortColCoverIn: Math.max(0.5, Number(el('bbsShortColCover') && el('bbsShortColCover').value) || 3),
+        colCoverIn: Math.max(0.5, Number(el('bbsColCover') && el('bbsColCover').value) || 1.5),
+        gradeBeamCoverIn: Math.max(0.5, Number(el('bbsGradeBeamCover') && el('bbsGradeBeamCover').value) || 2),
+        beamCoverIn: Math.max(0.5, Number(el('bbsBeamCover') && el('bbsBeamCover').value) || 1.5),
+        slabCoverIn: Math.max(0.5, Number(el('bbsSlabCover') && el('bbsSlabCover').value) || 0.75),
+        colLBendIn: Math.max(0, Number(el('bbsColLBend') && el('bbsColLBend').value) || 15),
+        slabLBendIn: Math.max(0, Number(el('bbsSlabLBend') && el('bbsSlabLBend').value) ?? 2),
+        lapMode: (el('bbsLapMode') && el('bbsLapMode').value) || 'table9',
+        deductBend: el('bbsDeductBend') ? !!el('bbsDeductBend').checked : true
+      };
+    }
+
+    function pushExtraColumnTieBBS(pushBarFn, r, h, netB, netD, defaultTieDia, defaultSp, bend90In, stirrupHooksIn) {
+      const etType = r.extraTieType || 'none';
+      if (etType === 'none') return;
+      const etDia = Number(r.extraTieDia) || defaultTieDia || 8;
+      const etGap = Number(r.extraTieGap) > 0 ? Math.max(2, Number(r.extraTieGap)) : Math.max(2, defaultSp || 6);
+      const hookIn = stirrupHooksIn(etDia);
+      const ties = (h * 12) / etGap + 1;
+
+      if (etType === 'diamond') {
+        const side = Math.hypot(netB / 2, netD / 2);
+        const dedIn = bend90In(etDia, 3);
+        const cutFt = Math.max(0.4, (4 * side + hookIn - dedIn) / 12);
+        pushBarFn('Extra Diamond Tie', 'Closed Rect + 135° Hook', etDia, ties, cutFt,
+          `4×${side.toFixed(1)}" + ${hookIn.toFixed(1)}" Hook${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (6d)` : ''} @${etGap}"`);
+      } else if (etType === 'sub_rect') {
+        const subB = Math.max(3, netB / 2);
+        const dedIn = bend90In(etDia, 3);
+        const cutFt = Math.max(0.4, (2 * (subB + netD) + hookIn - dedIn) / 12);
+        pushBarFn('Extra Inner Sub-Tie', 'Closed Rect + 135° Hook', etDia, ties, cutFt,
+          `2×(${subB.toFixed(1)}"+${netD.toFixed(1)}") + ${hookIn.toFixed(1)}" Hook${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (6d)` : ''} @${etGap}"`);
+      } else if (etType === 'cross') {
+        const span = Math.min(netB, netD);
+        const dedIn = bend90In(etDia, 2);
+        const cutFt = Math.max(0.4, (span + hookIn - dedIn) / 12);
+        pushBarFn('Extra Cross-Tie (1-Leg)', '1× L-Bend + 135° Hook', etDia, ties, cutFt,
+          `${span.toFixed(1)}" + ${hookIn.toFixed(1)}" Hook${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''} @${etGap}"`);
+      } else if (etType === 'custom') {
+        const cB = Math.max(3, Number(r.extraTieB) || 6);
+        const cD = Math.max(3, Number(r.extraTieD) || 9);
+        const dedIn = bend90In(etDia, 3);
+        const cutFt = Math.max(0.4, (2 * (cB + cD) + hookIn - dedIn) / 12);
+        pushBarFn(`Extra Inner Tie (${cB}"×${cD}")`, 'Closed Rect + 135° Hook', etDia, ties, cutFt,
+          `2×(${cB}"+${cD}") + ${hookIn.toFixed(1)}" Hook${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (6d)` : ''} @${etGap}"`);
+      }
+    }
+
+    function computeBuiltInRowBBS(catKey, r, mult = 1, multLabel = '', catName = '') {
+      const cfg = getBbsSettings();
+      const items = [];
+      const nos = Math.max(0, Number(r.nos) || 0) * mult;
+      if (nos <= 0 || catKey === 'excavation') return items;
+
+      const bend90In = (diaMm, bends) => (cfg.deductBend ? bends * 2 * (diaMm / 25.4) : 0);
+      const stirrupHooksIn = (tieDiaMm) => 2 * Math.max(75 / 25.4, 6 * (tieDiaMm / 25.4));
+      const hook12dbIn = (diaMm) => 12 * (diaMm / 25.4);
+      const elName = catName ? `${catName} — ${r.name || 'Item'}` : (r.name || 'Item');
+
+      const pushBar = (barMark, shape, dia, barsPerMember, cutLenFt, formulaNote) => {
+        const totalBars = Math.round(nos * barsPerMember);
+        const len = Math.max(0.1, Number(cutLenFt) || 0);
+        if (totalBars <= 0 || len <= 0) return;
+        const totalLenFt = nos * barsPerMember * len;
+        const weightKg = totalLenFt * rodKgPerFt(dia);
+        items.push({
+          catKey,
+          element: elName,
+          barMark,
+          shape,
+          dia: Number(dia) || 12,
+          memberNos: nos,
+          barsPerMember,
+          totalBars,
+          cutLenFt: len,
+          totalLenFt,
+          weightKg,
+          multLabel: multLabel || '',
+          formulaNote: formulaNote || ''
+        });
+      };
+
+      if (catKey === 'pile') {
+        const lenFt = Number(r.lenFt) || 0;
+        const mainNos = Number(r.mainNos) || 0;
+        const mainDia = Number(r.mainDia) || 16;
+        const lapIn = getBnbcLapIn(mainDia, 'col', cfg.lapMode);
+        const lapFt = lapIn / 12;
+        const cutMainFt = Math.max(0.5, lenFt - (cfg.footingCoverIn / 12) + lapFt);
+        pushBar('Main Vertical Bar', `Straight + ${lapIn.toFixed(0)}" Lap`, mainDia, mainNos, cutMainFt,
+          `${lenFt}' - ${cfg.footingCoverIn}" Cov + ${lapIn.toFixed(0)}" Lap`);
+        const spIn = Math.max(2, Number(r.spacing) || 6);
+        const ringDia = Number(r.ringDia) || 8;
+        const ringDiaIn = Math.max(4, (Number(r.diaIn) || 18) - 2 * cfg.footingCoverIn);
+        const hookIn = stirrupHooksIn(ringDia);
+        const ringCutFt = (Math.PI * ringDiaIn + hookIn) / 12;
+        const rings = (lenFt * 12) / spIn;
+        pushBar('Spiral / Ring Tie', 'Circular + 6db (≥3") Hook', ringDia, rings, ringCutFt,
+          `π×(${Number(r.diaIn)||18}"-2×${cfg.footingCoverIn}") + ${hookIn.toFixed(1)}" Hook`);
+      } else if (catKey === 'footing') {
+        const l = Number(r.l) || 0;
+        const w = Number(r.w) || 0;
+        const tIn = Number(r.tIn) || 12;
+        const sp = Math.max(2, Number(r.spacing) || 6);
+        const mesh = Number(r.mesh) || 1;
+        const dia = Number(r.barDia) || 12;
+        const cov = cfg.footingCoverIn;
+        const netXIn = Math.max(6, l * 12 - 2 * cov);
+        const netYIn = Math.max(6, w * 12 - 2 * cov);
+        const lBendIn = Math.max(hook12dbIn(dia), tIn - 2 * cov);
+        const dedIn = bend90In(dia, 2);
+        const cutXFt = Math.max(0.5, (netXIn + 2 * lBendIn - dedIn) / 12);
+        const cutYFt = Math.max(0.5, (netYIn + 2 * lBendIn - dedIn) / 12);
+        const barsX = (Math.floor(netYIn / sp) + 1) * mesh;
+        const barsY = (Math.floor(netXIn / sp) + 1) * mesh;
+        pushBar('Bottom Mesh (X-Dir)', '90° L-Bend (2 Ends)', dia, barsX, cutXFt,
+          `${l}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
+        pushBar('Bottom Mesh (Y-Dir)', '90° L-Bend (2 Ends)', dia, barsY, cutYFt,
+          `${w}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
+      } else if (catKey === 'shortColumn') {
+        const isRound = r.shape === 'round';
+        const bIn = Math.max(0, Number(r.bIn) || 0);
+        const dIn = Math.max(0, Number(r.dIn) || 0);
+        const h = Number(r.hFt) || 0;
+        const mainDia = Number(r.mainDia) || 16;
+        const cov = cfg.shortColCoverIn;
+        const lapIn1 = getBnbcLapIn(mainDia, 'col', cfg.lapMode);
+        const ded1 = bend90In(mainDia, 1);
+        const cutMain1 = Math.max(0.5, h + (lapIn1 + cfg.colLBendIn - ded1) / 12);
+        pushBar('Main Vertical Bar', `${cfg.colLBendIn}" L-Bend + ${lapIn1.toFixed(0)}" Lap`, mainDia, Number(r.mainNos) || 0, cutMain1,
+          `${h}' + ${lapIn1.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend${ded1 > 0 ? ` - ${ded1.toFixed(1)}" (2d)` : ''}`);
+        const mainNos2 = Math.max(0, Number(r.mainNos2) || 0);
+        if (mainNos2 > 0) {
+          const mainDia2 = Number(r.mainDia2) || 20;
+          const lapIn2 = getBnbcLapIn(mainDia2, 'col', cfg.lapMode);
+          const ded2 = bend90In(mainDia2, 1);
+          const cutMain2 = Math.max(0.5, h + (lapIn2 + cfg.colLBendIn - ded2) / 12);
+          pushBar('Main Vertical Bar (Type 2)', `${cfg.colLBendIn}" L-Bend + ${lapIn2.toFixed(0)}" Lap`, mainDia2, mainNos2, cutMain2,
+            `${h}' + ${lapIn2.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend${ded2 > 0 ? ` - ${ded2.toFixed(1)}" (2d)` : ''}`);
+        }
+        const sp = Math.max(2, Number(r.spacing) || 6);
+        const tieDia = Number(r.tieDia) || 8;
+        const hookIn = stirrupHooksIn(tieDia);
+        const tieDedIn = bend90In(tieDia, 3);
+        const netB = Math.max(4, (bIn || 12) - 2 * cov);
+        const netD = Math.max(4, (dIn || 12) - 2 * cov);
+        const tiePerimFt = isRound
+          ? (Math.PI * netB + hookIn) / 12
+          : (2 * (netB + netD) + hookIn - tieDedIn) / 12;
+        const ties = (h * 12) / sp + 1;
+        pushBar('Lateral Tie / Stirrup', isRound ? 'Circular + 6db (≥3") Hook' : 'Closed Rect + 135° Hook', tieDia, ties, Math.max(0.5, tiePerimFt),
+          isRound ? `π×(${bIn}-2×${cov}") + ${hookIn.toFixed(1)}" Hook` : `2×(${netB.toFixed(1)}"+${netD.toFixed(1)}") + ${hookIn.toFixed(1)}" Hook${tieDedIn > 0 ? ` - ${tieDedIn.toFixed(1)}" (6d)` : ''}`);
+        pushExtraColumnTieBBS(pushBar, r, h, netB, netD, tieDia, sp, bend90In, stirrupHooksIn);
+      } else if (catKey === 'gradeBeam' || catKey === 'roofBeam') {
+        const len = Number(r.lenFt) || 0;
+        const bIn = Number(r.bIn) || 10;
+        const dIn = Number(r.dIn) || 18;
+        const cov = catKey === 'gradeBeam' ? cfg.gradeBeamCoverIn : cfg.beamCoverIn;
+        const mainDia = Number(r.mainDia) || 16;
+        const netLenIn = Math.max(12, len * 12 - 2 * cov);
+        const lBendIn = Math.max(hook12dbIn(mainDia), dIn - 2 * cov);
+        const dedIn = bend90In(mainDia, 2);
+        const cutMainFt = Math.max(0.5, (netLenIn + 2 * lBendIn - dedIn) / 12);
+        pushBar('Main Continuous Bar', '2× 90° L-Bend (12db/d-2c)', mainDia, Number(r.mainNos) || 0, cutMainFt,
+          `${len}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
+        const exTopNos = Math.max(0, Number(r.extraTopNos) || 0);
+        if (exTopNos > 0) {
+          const exTopDia = Number(r.extraTopDia) || 16;
+          const ldhIn = getBnbcLapIn(exTopDia, 'ldh', cfg.lapMode);
+          const topLBend = Math.max(hook12dbIn(exTopDia), ldhIn);
+          const dedTop = bend90In(exTopDia, 1);
+          const cutTopFt = Math.max(0.5, (len * 0.4 * 12 - cov + topLBend - dedTop) / 12);
+          pushBar('Extra Top Bar (Support)', '0.40L + 1× L-Bend', exTopDia, exTopNos, cutTopFt,
+            `0.4L - ${cov}" Cov + ${topLBend.toFixed(1)}" L-Bend${dedTop > 0 ? ` - ${dedTop.toFixed(1)}" (2d)` : ''}`);
+        }
+        const exBotNos = Math.max(0, Number(r.extraBotNos) || 0);
+        if (exBotNos > 0) {
+          pushBar('Extra Bot Bar (Mid-Span)', 'Straight (0.60L)', Number(r.extraBotDia) || 16, exBotNos, len * 0.6,
+            `0.60 × ${len}' Straight`);
+        }
+        const sp = Math.max(2, Number(r.spacing) || 6);
+        const tieDia = Number(r.tieDia) || 8;
+        const netB = Math.max(4, bIn - 2 * cov);
+        const netD = Math.max(4, dIn - 2 * cov);
+        const hookIn = stirrupHooksIn(tieDia);
+        const tieDedIn = bend90In(tieDia, 3);
+        const tiePerimFt = Math.max(0.5, (2 * (netB + netD) + hookIn - tieDedIn) / 12);
+        const ties = (len * 12) / sp + 1;
+        pushBar('Beam Stirrup', 'Closed Rect + 135° Hook', tieDia, ties, tiePerimFt,
+          `2×(${netB.toFixed(1)}"+${netD.toFixed(1)}") + ${hookIn.toFixed(1)}" Hook${tieDedIn > 0 ? ` - ${tieDedIn.toFixed(1)}" (6d)` : ''}`);
+      } else if (catKey === 'floorSlab' || catKey === 'roofSlab') {
+        const l = Number(r.l) || 0;
+        const w = Number(r.w) || 0;
+        const sp = Math.max(2, Number(r.spacing) || 6);
+        const mesh = Number(r.mesh) || 1;
+        const dia = Number(r.barDia) || 10;
+        const cov = cfg.slabCoverIn;
+        const netXIn = Math.max(6, l * 12 - 2 * cov);
+        const netYIn = Math.max(6, w * 12 - 2 * cov);
+        const lBendIn = cfg.slabLBendIn;
+        const dedIn = bend90In(dia, 2);
+        const cutXFt = Math.max(0.5, (netXIn + 2 * lBendIn - dedIn) / 12);
+        const cutYFt = Math.max(0.5, (netYIn + 2 * lBendIn - dedIn) / 12);
+        const barsX = (Math.floor(netYIn / sp) + 1) * mesh;
+        const barsY = (Math.floor(netXIn / sp) + 1) * mesh;
+        pushBar('Slab Main Bar (X-Dir)', `2× End L-Bend (${lBendIn}")`, dia, barsX, cutXFt,
+          `${l}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
+        pushBar('Slab Dist. Bar (Y-Dir)', `2× End L-Bend (${lBendIn}")`, dia, barsY, cutYFt,
+          `${w}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
+      } else if (catKey === 'staircase') {
+        const len = Number(r.lenFt) || 0;
+        const w = Number(r.wFt) || 0;
+        const tIn = Number(r.tIn) || 6;
+        const cov = cfg.slabCoverIn;
+        const lBendIn = Math.max(cfg.slabLBendIn, tIn - 2 * cov);
+        const mainDia = Number(r.mainDia || r.barDia) || 12;
+        const mainSp = Math.max(2, Number(r.mainSpacing || r.spacing) || 6);
+        const binderDia = Number(r.binderDia) || 10;
+        const binderSp = Math.max(2, Number(r.binderSpacing || r.spacing) || 6);
+        const mainDed = bend90In(mainDia, 2);
+        const bindDed = bend90In(binderDia, 2);
+        const cutMainFt = Math.max(0.5, (len * 1.35 * 12 - 2 * cov + 2 * lBendIn - mainDed) / 12);
+        const cutBindFt = Math.max(0.5, (w * 1.35 * 12 - 2 * cov + 2 * lBendIn - bindDed) / 12);
+        const mainBars = Math.floor((w * 12 - 2 * cov) / mainSp) + 1;
+        const binderBars = Math.floor((len * 12 - 2 * cov) / binderSp) + 1;
+        pushBar('Waist Main Bar', 'Inclined + 2× L-Bend', mainDia, mainBars, cutMainFt,
+          `1.35×${len}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${mainDed > 0 ? ` - ${mainDed.toFixed(1)}" (4d)` : ''}`);
+        pushBar('Binder / Dist. Bar', 'Transverse + 2× L-Bend', binderDia, binderBars, cutBindFt,
+          `1.35×${w}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${bindDed > 0 ? ` - ${bindDed.toFixed(1)}" (4d)` : ''}`);
+      } else if (catKey === 'septicTank') {
+        const l = Number(r.l) || 0;
+        const w = Number(r.w) || 0;
+        const h = Number(r.h) || 0;
+        const tIn = Number(r.tIn) || 6;
+        const t = tIn / 12;
+        const outL = l + 2 * t;
+        const outW = w + 2 * t;
+        const sp = Math.max(2, Number(r.spacing) || 6);
+        const dia = Number(r.barDia) || 10;
+        const cov = cfg.gradeBeamCoverIn;
+        const lBendIn = Math.max(6, tIn - 2 * cov);
+        const dedIn = bend90In(dia, 2);
+        const netCutFt = Math.max(0.5, (outL * 12 - 2 * cov + 2 * lBendIn - dedIn) / 12);
+        if (r.wallType === 'brick') {
+          const slabSurfaceSqft = 2 * outL * outW;
+          const totalLenPerTank = slabSurfaceSqft * ((12 / sp) * 2);
+          pushBar('Top & Bot Slab Mesh', '2-Way + L-Bend', dia, totalLenPerTank / netCutFt, netCutFt,
+            `${outL.toFixed(1)}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend`);
+        } else {
+          const surfaceSqft = 2 * outL * outW + 2 * (l + w) * h;
+          const totalLenPerTank = surfaceSqft * ((12 / sp) * 2);
+          pushBar('RCC Wall & Slab Mesh', '2-Way + L-Bend', dia, totalLenPerTank / netCutFt, netCutFt,
+            `${outL.toFixed(1)}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend`);
+        }
+      }
+      return items;
+    }
+
+    function computeCustomRowBBS(cc, r, mult = 1, multLabel = '') {
+      const cfg = getBbsSettings();
+      const items = [];
+      const nos = Math.max(0, Number(r.nos) || 0) * mult;
+      if (nos <= 0 || (r.mode !== 'col_rcc' && r.mode !== 'rcc')) return items;
+
+      const bend90In = (diaMm, bends) => (cfg.deductBend ? bends * 2 * (diaMm / 25.4) : 0);
+      const stirrupHooksIn = (tieDiaMm) => 2 * Math.max(75 / 25.4, 6 * (tieDiaMm / 25.4));
+      const elName = cc && cc.name ? `${cc.name} — ${r.name || 'Item'}` : (r.name || 'Item');
+      const catKey = (cc && cc.id) || '';
+
+      const pushBar = (barMark, shape, dia, barsPerMember, cutLenFt, formulaNote) => {
+        const totalBars = Math.round(nos * barsPerMember);
+        const len = Math.max(0.1, Number(cutLenFt) || 0);
+        if (totalBars <= 0 || len <= 0) return;
+        const totalLenFt = nos * barsPerMember * len;
+        const weightKg = totalLenFt * rodKgPerFt(dia);
+        items.push({
+          catKey,
+          element: elName,
+          barMark,
+          shape,
+          dia: Number(dia) || 12,
+          memberNos: nos,
+          barsPerMember,
+          totalBars,
+          cutLenFt: len,
+          totalLenFt,
+          weightKg,
+          multLabel: multLabel || '',
+          formulaNote: formulaNote || ''
+        });
+      };
+
+      if (r.mode === 'col_rcc') {
+        const isRound = r.shape === 'round';
+        const bIn = Math.max(0, Number(r.bIn) || 0);
+        const dIn = Math.max(0, Number(r.dIn) || 0);
+        const h = Math.max(0, Number(r.hFt) || 0);
+        const cov = cfg.colCoverIn;
+        const mainDia = Number(r.mainDia) || 16;
+        const lapIn1 = getBnbcLapIn(mainDia, 'col', cfg.lapMode);
+        const ded1 = bend90In(mainDia, 1);
+        const cutMain1 = Math.max(0.5, h + (lapIn1 + cfg.colLBendIn - ded1) / 12);
+        pushBar('Main Vertical Bar', `${cfg.colLBendIn}" L-Bend + ${lapIn1.toFixed(0)}" Lap`, mainDia, Math.max(0, Number(r.mainNos) ?? 6), cutMain1,
+          `${h}' + ${lapIn1.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`);
+        const mainNos2 = Math.max(0, Number(r.mainNos2) || 0);
+        if (mainNos2 > 0) {
+          const mainDia2 = Number(r.mainDia2) || 20;
+          const lapIn2 = getBnbcLapIn(mainDia2, 'col', cfg.lapMode);
+          const ded2 = bend90In(mainDia2, 1);
+          const cutMain2 = Math.max(0.5, h + (lapIn2 + cfg.colLBendIn - ded2) / 12);
+          pushBar('Main Vertical Bar (Type 2)', `${cfg.colLBendIn}" L-Bend + ${lapIn2.toFixed(0)}" Lap`, mainDia2, mainNos2, cutMain2,
+            `${h}' + ${lapIn2.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`);
+        }
+        const sp = Math.max(2, Number(r.spacing) || 6);
+        const tieDia = Number(r.tieDia) || 8;
+        const hookIn = stirrupHooksIn(tieDia);
+        const tieDedIn = bend90In(tieDia, 3);
+        const netB = Math.max(4, (bIn || 10) - 2 * cov);
+        const netD = Math.max(4, (dIn || 12) - 2 * cov);
+        const tiePerimFt = isRound
+          ? (Math.PI * netB + hookIn) / 12
+          : (2 * (netB + netD) + hookIn - tieDedIn) / 12;
+        const ties = (h * 12) / sp + 1;
+        pushBar('Lateral Tie / Stirrup', isRound ? 'Circular + 6db (≥3") Hook' : 'Closed Rect + 135° Hook', tieDia, ties, Math.max(0.5, tiePerimFt),
+          `Cover ${cov}" + ${hookIn.toFixed(1)}" Hook`);
+        pushExtraColumnTieBBS(pushBar, r, h, netB, netD, tieDia, sp, bend90In, stirrupHooksIn);
+      } else if (r.mode === 'rcc') {
+        let l = Math.max(0, Number(r.l) || 0);
+        if ((r.autoFromVoids || /lintel/i.test(r.name || '')) && r.autoFromVoids !== false) {
+          const voidLen = getAutoLintelLengthFromVoids();
+          if (voidLen > 0) l = voidLen;
+        } else if ((r.autoFromToiletsKitchen || /false slab/i.test(r.name || '')) && r.autoFromToiletsKitchen !== false) {
+          const fsInfo = getAutoFalseSlabFromMasonry();
+          if (fsInfo.totalSqft > 0) l = Number((fsInfo.totalSqft / Math.max(1, Number(r.w) || 4)).toFixed(1));
+        }
+        const w = Math.max(0, Number(r.w) || 0);
+        const h = Math.max(0, Number(r.h) || 0);
+        const mainDia = Number(r.mainDia) || 12;
+        const tieDia = Number(r.tieDia) || 10;
+        const mainSp = r.mainSpacing !== undefined ? Math.max(0, Number(r.mainSpacing) || 0) : (r.mainNos === 0 ? 0 : (Number(r.spacing) || 6));
+        const sp = Math.max(0, Number(r.spacing) || 0);
+        const mesh = Math.max(1, Number(r.mesh) || 1);
+        const dims = [l, w, h].sort((a, b) => b - a);
+        const dim1 = dims[0];
+        const dim2 = dims[1];
+        const thickIn = Math.max(3, dims[2] * 12);
+        const isWaterTank = /tank|ohwt|ugwt|water/i.test(elName);
+        const isMat = /\bmat\b|raft/i.test(elName);
+        const cov = isMat ? cfg.footingCoverIn : (isWaterTank ? cfg.gradeBeamCoverIn : (dims[2] >= 0.75 ? cfg.beamCoverIn : cfg.slabCoverIn));
+        const lBendIn = (!isMat && !isWaterTank && dims[2] < 0.75) ? cfg.slabLBendIn : Math.max(6, thickIn - 2 * cov);
+        if (mainSp >= 2 && dim1 > 0 && dim2 > 0) {
+          const dedM = bend90In(mainDia, 2);
+          const cut1 = Math.max(0.5, (dim1 * 12 - 2 * cov + 2 * lBendIn - dedM) / 12);
+          const mainCount = (Math.floor((dim2 * 12 - 2 * cov) / mainSp) + 1) * mesh;
+          pushBar('Main Bar', '2× 90° L-Bend', mainDia, mainCount, cut1,
+            `${dim1}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend`);
+        }
+        if (sp >= 2 && dim1 > 0 && dim2 > 0) {
+          const dedT = bend90In(tieDia, 2);
+          const cut2 = Math.max(0.5, (dim2 * 12 - 2 * cov + 2 * lBendIn - dedT) / 12);
+          const tieCount = (Math.floor((dim1 * 12 - 2 * cov) / sp) + 1) * mesh;
+          pushBar('Dist. / Tie Bar', '2× 90° L-Bend', tieDia, tieCount, cut2,
+            `${dim2}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend`);
+        }
+      }
+      return items;
+    }
+
+    function computeDetailedBBS() {
+      const items = [];
+      const catTitleMap = {};
+      STRUCTURAL_CATEGORIES.forEach((c) => {
+        catTitleMap[c.key] = c.title.split('(')[0].replace(/^\d+\.\s*/, '').trim();
+      });
+      syncSelectedOrder();
+      const floorsCount = getCurrentFloorsCount();
+      selectedOrder.forEach((key) => {
+        const builtInCat = STRUCTURAL_CATEGORIES.find((c) => c.key === key);
+        if (builtInCat) {
+          if (activeCategories[key] === false) return;
+          const mult = getCategoryMultiplier(key);
+          const multNote = mult > 1 ? `×${mult} Flr` : '';
+          const catName = catTitleMap[key] || key;
+          (structuralData[key] || []).forEach((r) => {
+            items.push(...computeBuiltInRowBBS(key, r, mult, multNote, catName));
+          });
+          return;
+        }
+        const cc = (customCategories || []).find((c) => c.id === key);
+        if (!cc) return;
+        const mult = cc.perFloor ? floorsCount : 1;
+        const multNote = mult > 1 ? `×${mult} Flr` : '';
+        (cc.items || []).forEach((r) => {
+          items.push(...computeCustomRowBBS(cc, r, mult, multNote));
+        });
+      });
+      return items;
+    }
+
     function computeCustomCatRow(r) {
       if (r.mode === 'cc_casting') {
         const areaSqft = r.autoSft !== false ? getAutoMacadamSft() : Math.max(0, Number(r.manualSft) || 0);
@@ -2191,32 +2681,20 @@
           ? nos * Math.PI * Math.pow(bIn / 24, 2) * h
           : nos * (bIn / 12) * (dIn / 12) * h;
         const mix = concreteMaterials(wetCft, r.ratio || '1:1.5:3');
-        const mainDia = Number(r.mainDia) || 16;
-        const mainDia2 = Number(r.mainDia2) || 20;
-        const tieDia = Number(r.tieDia) || 8;
-        const mainNos1 = Math.max(0, Number(r.mainNos) ?? 6);
-        const mainNos2 = Math.max(0, Number(r.mainNos2) || 0);
-        const mainLen1 = nos * mainNos1 * (h + 2.5);
-        const mainLen2 = nos * mainNos2 * (h + 2.5);
-        const mainKg1 = mainLen1 * rodKgPerFt(mainDia);
-        const mainKg2 = mainLen2 * rodKgPerFt(mainDia2);
-        const sp = Math.max(2, Number(r.spacing) || 6);
-        const tiePerim = isRound
-          ? (Math.PI * Math.max(0.4, (Math.max(6, bIn) - 3) / 12) + 0.5)
-          : (2 * (Math.max(0.4, ((bIn || 10) - 3) / 12) + Math.max(0.4, ((dIn || 12) - 3) / 12)) + 0.5);
-        const ties = ((h * 12) / sp + 1) * nos;
-        const tieKg = ties * tiePerim * rodKgPerFt(tieDia);
+        const bbsBars = computeCustomRowBBS(null, r, 1, '');
         const rodByDia = {};
-        if (mainKg1 > 0) rodByDia[mainDia] = (rodByDia[mainDia] || 0) + mainKg1;
-        if (mainKg2 > 0) rodByDia[mainDia2] = (rodByDia[mainDia2] || 0) + mainKg2;
-        if (tieKg > 0) rodByDia[tieDia] = (rodByDia[tieDia] || 0) + tieKg;
+        let totalRodKg = 0;
+        bbsBars.forEach((b) => {
+          rodByDia[b.dia] = (rodByDia[b.dia] || 0) + b.weightKg;
+          totalRodKg += b.weightKg;
+        });
         return {
           mode: 'col_rcc',
           wetCft,
           cementBags: mix.cementBags,
           sandCft: mix.sandCft,
           aggCft: mix.aggCft,
-          rodKg: mainKg1 + mainKg2 + tieKg,
+          rodKg: totalRodKg,
           rodByDia,
           cost: 0
         };
@@ -2235,32 +2713,21 @@
         const h = Math.max(0, Number(r.h) || 0);
         const wetCft = nos * l * w * h;
         const mix = concreteMaterials(wetCft, r.ratio || '1:1.5:3');
-        const mainDia = Number(r.mainDia) || 12;
-        const tieDia = Number(r.tieDia) || 10;
-        const mainSp = r.mainSpacing !== undefined ? Math.max(0, Number(r.mainSpacing) || 0) : (r.mainNos === 0 ? 0 : (Number(r.spacing) || 6));
-        const sp = Math.max(0, Number(r.spacing) || 0);
-        const mesh = Math.max(1, Number(r.mesh) || 1);
-        const dims = [l, w, h].sort((a, b) => b - a);
-        const dim1 = dims[0];
-        const dim2 = dims[1];
-        let mainKg = 0;
-        if (mainSp >= 2 && dim1 > 0 && dim2 > 0) {
-          const mainCount = Math.floor((dim2 * 12) / mainSp) + 1;
-          mainKg = nos * mesh * mainCount * dim1 * rodKgPerFt(mainDia);
-        }
-        let tieKg = 0;
-        if (sp >= 2 && dim1 > 0 && dim2 > 0) {
-          const tieCount = Math.floor((dim1 * 12) / sp) + 1;
-          tieKg = nos * mesh * tieCount * dim2 * rodKgPerFt(tieDia);
-        }
+        const bbsBars = computeCustomRowBBS(null, r, 1, '');
+        const rodByDia = {};
+        let totalRodKg = 0;
+        bbsBars.forEach((b) => {
+          rodByDia[b.dia] = (rodByDia[b.dia] || 0) + b.weightKg;
+          totalRodKg += b.weightKg;
+        });
         return {
           mode: 'rcc',
           wetCft,
           cementBags: mix.cementBags,
           sandCft: mix.sandCft,
           aggCft: mix.aggCft,
-          rodKg: mainKg + tieKg,
-          rodByDia: { [mainDia]: mainKg, [tieDia]: tieKg },
+          rodKg: totalRodKg,
+          rodByDia,
           cost: 0
         };
       }
@@ -2412,8 +2879,8 @@
         }
         const sp = Math.max(2, Number(r.spacing) || 6);
         const tiePerim = isRound
-          ? (Math.PI * Math.max(0.4, (Math.max(6, bIn) - 3) / 12) + 0.5)
-          : (2 * (Math.max(0.4, ((bIn || 12) - 3) / 12) + Math.max(0.4, ((dIn || 12) - 3) / 12)) + 0.5);
+          ? (Math.PI * Math.max(0.35, (Math.max(6, bIn) - 6) / 12) + 0.5)
+          : (2 * (Math.max(0.35, ((bIn || 12) - 6) / 12) + Math.max(0.35, ((dIn || 12) - 6) / 12)) + 0.5);
         const ties = ((h * 12) / sp + 1) * nos;
         addRod(Number(r.tieDia) || 8, ties * tiePerim * rodKgPerFt(Number(r.tieDia) || 8));
       } else if (catKey === 'gradeBeam' || catKey === 'roofBeam') {
@@ -2496,6 +2963,12 @@
         }
       }
 
+      if (catKey !== 'excavation') {
+        Object.keys(rodByDia).forEach((k) => delete rodByDia[k]);
+        computeBuiltInRowBBS(catKey, r, 1, '').forEach((b) => {
+          addRod(b.dia, b.weightKg);
+        });
+      }
       const mats = concreteMaterials(wetCft, ratio);
       const totalRodKg = Object.values(rodByDia).reduce((a, b) => a + b, 0);
 
@@ -2563,7 +3036,7 @@
 
     function getCurrentFloorsCount() {
       const fEl = el('floors');
-      return Math.max(1, Math.min(15, parseInt(fEl ? fEl.value : 1, 10) || 1));
+      return Math.max(1, Math.min(40, parseInt(fEl ? fEl.value : 1, 10) || 1));
     }
 
     function getCategoryMultiplier(catKey) {
@@ -2625,7 +3098,12 @@
           mainNos2: Number(sc.mainNos2) || 0,
           mainDia2: Number(sc.mainDia2) || 20,
           tieDia: Number(sc.tieDia) || 8,
-          spacing: Number(sc.spacing) || 6
+          spacing: Number(sc.spacing) || 6,
+          extraTieType: (prev && prev.extraTieType !== undefined) ? prev.extraTieType : (sc.extraTieType || 'none'),
+          extraTieB: (prev && prev.extraTieB !== undefined) ? prev.extraTieB : (sc.extraTieB ?? 6),
+          extraTieD: (prev && prev.extraTieD !== undefined) ? prev.extraTieD : (sc.extraTieD ?? 9),
+          extraTieDia: (prev && prev.extraTieDia !== undefined) ? prev.extraTieDia : (Number(sc.extraTieDia) || 8),
+          extraTieGap: (prev && prev.extraTieGap !== undefined) ? prev.extraTieGap : (Number(sc.extraTieGap) || 0)
         };
       });
     }
@@ -2637,6 +3115,372 @@
         const kept = (cc.items || []).filter((it) => !it.fromShortCol);
         cc.items = [...getAutoColumnsFromShortColumn(cc.items, cc), ...kept];
       });
+    }
+
+    function getBarShapeSvg(shapeStr, barMark = '') {
+      const s = (String(shapeStr || '') + ' ' + String(barMark || '')).toLowerCase();
+      if (s.includes('diamond')) {
+        return `<svg viewBox="0 0 64 26" class="w-14 h-6 mx-auto text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 3 L47 13 L32 23 L17 13 Z"/><path d="M32 3 L35 8 M32 3 L29 8"/></svg>`;
+      }
+      if (s.includes('cross-tie') || s.includes('1-leg')) {
+        return `<svg viewBox="0 0 64 26" class="w-14 h-6 mx-auto text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19 L12 11 L52 11 L47 17"/></svg>`;
+      }
+      if (s.includes('sub-tie') || s.includes('inner tie')) {
+        return `<svg viewBox="0 0 64 26" class="w-14 h-6 mx-auto text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="4" width="40" height="18" rx="2" stroke-dasharray="2.5 2.5" opacity="0.35"/><rect x="22" y="5" width="20" height="16" rx="1.5"/><path d="M22 8 L27 12 M25 5 L30 9"/></svg>`;
+      }
+      if (s.includes('circular') || s.includes('spiral')) {
+        return `<svg viewBox="0 0 64 26" class="w-14 h-6 mx-auto text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="32" cy="13" r="9"/><path d="M38 6 L43 10 M38 6 L34 11"/></svg>`;
+      }
+      if (s.includes('closed rect') || s.includes('135°') || s.includes('stirrup')) {
+        return `<svg viewBox="0 0 64 26" class="w-14 h-6 mx-auto text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="4" width="32" height="18" rx="2"/><path d="M16 7 L22 11 M19 4 L25 8"/></svg>`;
+      }
+      if (s.includes('l-bend') && s.includes('lap')) {
+        return `<svg viewBox="0 0 64 26" class="w-14 h-6 mx-auto text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 L8 19 L56 19"/><path d="M40 15 L56 15" stroke-dasharray="3 2"/></svg>`;
+      }
+      if (s.includes('2×') || s.includes('u-shape') || s.includes('2 ends') || s.includes('2-way')) {
+        return `<svg viewBox="0 0 64 26" class="w-14 h-6 mx-auto text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 L8 20 L56 20 L56 6"/></svg>`;
+      }
+      if (s.includes('1×')) {
+        return `<svg viewBox="0 0 64 26" class="w-14 h-6 mx-auto text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 L8 19 L56 19"/></svg>`;
+      }
+      return `<svg viewBox="0 0 64 26" class="w-14 h-6 mx-auto text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 13 L58 13"/></svg>`;
+    }
+
+    function formatFtInLabel(ftVal) {
+      const v = Math.max(0, Number(ftVal) || 0);
+      const wholeFt = Math.floor(v);
+      const remIn = Math.round((v - wholeFt) * 12);
+      if (remIn >= 12) return `${wholeFt + 1}'-0"`;
+      return `${wholeFt}'-${remIn}"`;
+    }
+
+    function optimizeBarCuttingByDia(bbsItems, stockLenFt = 40) {
+      const stockLen = Math.max(10, Number(stockLenFt) || 40);
+      const byDia = {};
+      bbsItems.forEach((it) => {
+        if (!byDia[it.dia]) byDia[it.dia] = [];
+        byDia[it.dia].push({ cutLenFt: it.cutLenFt, qty: it.totalBars });
+      });
+
+      const results = [];
+      Object.keys(byDia).sort((a, b) => Number(a) - Number(b)).forEach((diaStr) => {
+        const dia = Number(diaStr);
+        const groups = byDia[diaStr];
+        let fullBarsFromLong = 0;
+        let netLenFt = 0;
+        let hasLongSplit = false;
+
+        // Aggregate pieces <= stockLen by rounded 0.1 ft length for fast FFD bin packing
+        const lenCounts = {};
+        groups.forEach((g) => {
+          const cLen = Math.max(0.1, Number(g.cutLenFt) || 0);
+          const qty = Math.max(0, Math.round(g.qty));
+          if (qty <= 0) return;
+          netLenFt += cLen * qty;
+          if (cLen > stockLen) {
+            hasLongSplit = true;
+            const fullPerPiece = Math.floor(cLen / stockLen);
+            const rem = Number((cLen - fullPerPiece * stockLen).toFixed(2));
+            fullBarsFromLong += fullPerPiece * qty;
+            if (rem > 0.05) {
+              const key = rem.toFixed(2);
+              lenCounts[key] = (lenCounts[key] || 0) + qty;
+            }
+          } else {
+            const key = cLen.toFixed(2);
+            lenCounts[key] = (lenCounts[key] || 0) + qty;
+          }
+        });
+
+        // Sort unique lengths descending for First-Fit Decreasing
+        const sortedLens = Object.keys(lenCounts)
+          .map((k) => ({ len: Number(k), count: lenCounts[k] }))
+          .sort((a, b) => b.len - a.len);
+
+        // Bins: track { rem, cuts: [len...] }
+        // For huge 40-floor counts, cap explicit bin objects at 4000 and batch identical full-bar patterns first
+        const patternMap = {};
+        const bins = [];
+
+        sortedLens.forEach((item) => {
+          let remainingCount = item.count;
+          // Fast-path: if piece > stockLen/2 or many identical pieces, pack homogeneous bars first when >= 1 bar
+          const perBar = Math.floor((stockLen + 0.001) / item.len);
+          if (perBar >= 1 && remainingCount >= perBar * 2) {
+            const fullHomogBars = Math.floor(remainingCount / perBar);
+            const used = Number((perBar * item.len).toFixed(2));
+            const rem = Number((stockLen - used).toFixed(2));
+            if (rem <= 1.5 || perBar === 1) {
+              const patCuts = Array(perBar).fill(item.len.toFixed(2));
+              const patKey = patCuts.join('+');
+              if (!patternMap[patKey]) patternMap[patKey] = { cuts: patCuts, used, rem, count: 0 };
+              patternMap[patKey].count += fullHomogBars;
+              remainingCount -= fullHomogBars * perBar;
+            }
+          }
+
+          for (let i = 0; i < remainingCount; i++) {
+            let placed = false;
+            for (let b = 0; b < bins.length; b++) {
+              if (bins[b].rem + 0.001 >= item.len) {
+                bins[b].cuts.push(item.len.toFixed(2));
+                bins[b].rem = Number((bins[b].rem - item.len).toFixed(2));
+                placed = true;
+                break;
+              }
+            }
+            if (!placed) {
+              bins.push({
+                cuts: [item.len.toFixed(2)],
+                rem: Number((stockLen - item.len).toFixed(2))
+              });
+            }
+          }
+        });
+
+        bins.forEach((b) => {
+          const patKey = b.cuts.join('+');
+          const used = Number((stockLen - b.rem).toFixed(2));
+          if (!patternMap[patKey]) patternMap[patKey] = { cuts: b.cuts, used, rem: b.rem, count: 0 };
+          patternMap[patKey].count += 1;
+        });
+
+        if (fullBarsFromLong > 0) {
+          const patKey = `${stockLen.toFixed(2)} (Full/Lap)`;
+          patternMap[patKey] = { cuts: [`${stockLen.toFixed(2)} (Continuous)`], used: stockLen, rem: 0, count: fullBarsFromLong };
+        }
+
+        const patterns = Object.values(patternMap).sort((a, b) => b.count - a.count);
+        const totalStockBars = patterns.reduce((s, p) => s + p.count, 0);
+        const totalStockLenFt = totalStockBars * stockLen;
+        const scrapFt = Math.max(0, totalStockLenFt - netLenFt);
+        const scrapPct = totalStockLenFt > 0 ? (scrapFt / totalStockLenFt) * 100 : 0;
+
+        results.push({
+          dia,
+          totalStockBars,
+          netLenFt,
+          totalStockLenFt,
+          scrapFt,
+          scrapPct,
+          hasLongSplit,
+          patterns
+        });
+      });
+
+      return results;
+    }
+
+    function renderBbsCuttingSchedule() {
+      const stockLen = el('bbsStockLenSelect') ? (Number(el('bbsStockLenSelect').value) || 40) : 40;
+      const allItems = computeDetailedBBS();
+
+      const buildBbsTableHTML = (rowsList, footerLabel) => {
+        if (!rowsList || rowsList.length === 0) return '';
+        const tBars = rowsList.reduce((s, it) => s + it.totalBars, 0);
+        const tLen = rowsList.reduce((s, it) => s + it.totalLenFt, 0);
+        const tWt = rowsList.reduce((s, it) => s + it.weightKg, 0);
+        return `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px] sm:text-xs border border-slate-200">
+              <thead>
+                <tr class="bg-indigo-50/70 text-slate-700 border-b border-slate-200">
+                  <th class="py-1.5 px-2 font-semibold text-center w-8">SL</th>
+                  <th class="py-1.5 px-2 font-semibold">Element &amp; Bar Mark</th>
+                  <th class="py-1.5 px-2 font-semibold text-center">Bar Shape</th>
+                  <th class="py-1.5 px-2 font-semibold text-center">Dia</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Nos × Bars = Total</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Cutting Length / Bar</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Total Len (ft)</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Unit Wt</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Weight (kg, +5%)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${rowsList.map((it, idx) => {
+                  const unitWt = rodKgPerFt(it.dia);
+                  const barsPerMemTxt = Number.isInteger(it.barsPerMember) ? it.barsPerMember : it.barsPerMember.toFixed(1);
+                  return `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="py-1.5 px-2 text-center text-slate-500 tabular-nums">${idx + 1}</td>
+                    <td class="py-1.5 px-2">
+                      <div class="font-semibold text-slate-800">${it.element}${it.multLabel ? ` <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">${it.multLabel}</span>` : ''}</div>
+                      <div class="text-[11px] text-slate-600">${it.barMark} <span class="text-slate-400">(${it.shape})</span></div>
+                    </td>
+                    <td class="py-1 px-1.5 text-center align-middle">${getBarShapeSvg(it.shape, it.barMark)}</td>
+                    <td class="py-1.5 px-2 text-center"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 font-semibold tabular-nums">${it.dia}mm</span></td>
+                    <td class="py-1.5 px-2 text-right tabular-nums whitespace-nowrap">
+                      <span class="text-[10px] text-slate-500">${it.memberNos} × ${barsPerMemTxt} =</span>
+                      <span class="font-bold text-slate-900 ml-0.5">${it.totalBars.toLocaleString('en-IN')}</span>
+                    </td>
+                    <td class="py-1.5 px-2 text-right font-semibold text-slate-900 tabular-nums">
+                      <div>${it.cutLenFt.toFixed(2)} ft <span class="text-[11px] font-normal text-slate-500">(${formatFtInLabel(it.cutLenFt)})</span></div>
+                      ${it.formulaNote ? `<div class="text-[10px] font-normal text-indigo-700">${it.formulaNote}</div>` : ''}
+                    </td>
+                    <td class="py-1.5 px-2 text-right tabular-nums">${it.totalLenFt.toFixed(1)}</td>
+                    <td class="py-1.5 px-2 text-right text-[11px] text-slate-600 tabular-nums">${unitWt.toFixed(3)}</td>
+                    <td class="py-1.5 px-2 text-right font-semibold tabular-nums">${Math.round(it.weightKg).toLocaleString('en-IN')} kg</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-900">
+                  <td colspan="4" class="py-1.5 px-2 text-right">${footerLabel}:</td>
+                  <td class="py-1.5 px-2 text-right tabular-nums">${tBars.toLocaleString('en-IN')} Bars</td>
+                  <td class="py-1.5 px-2 text-right text-slate-500 font-normal">—</td>
+                  <td class="py-1.5 px-2 text-right tabular-nums">${tLen.toFixed(1)} ft</td>
+                  <td class="py-1.5 px-2 text-right text-slate-500 font-normal">—</td>
+                  <td class="py-1.5 px-2 text-right tabular-nums">${Math.round(tWt).toLocaleString('en-IN')} kg</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>`;
+      };
+
+      // Populate inline BBS & Cutting Optimizer inside each structural item card
+      document.querySelectorAll('[data-bbs-cat]').forEach((wrap) => {
+        const cKey = wrap.dataset.bbsCat;
+        const catRows = allItems.filter((it) => it.catKey === cKey);
+        if (catRows.length === 0) {
+          wrap.innerHTML = '';
+          return;
+        }
+        const catWt = Math.round(catRows.reduce((s, r) => s + r.weightKg, 0));
+        const optRows = optimizeBarCuttingByDia(catRows, stockLen);
+        const optBadges = optRows.map((r) => {
+          const allPats = r.patterns.map((p) => `${p.count}×[${p.cuts.map((c) => c + "'").join('+')}|Rem ${p.rem.toFixed(1)}']`);
+          const topPatsHtml = allPats.slice(0, 2).map((txt) => `<span class="font-mono text-[10px] bg-white px-1.5 py-0.5 rounded border border-emerald-200 text-slate-700">${txt}</span>`).join(' ');
+          const extraPats = allPats.length > 2 ? `<details class="inline-block ml-1"><summary class="cursor-pointer text-[10px] font-bold text-indigo-700">+${allPats.length - 2} patterns</summary><div class="mt-1 flex flex-wrap gap-1">${allPats.slice(2).map((txt) => `<span class="font-mono text-[10px] bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700">${txt}</span>`).join('')}</div></details>` : '';
+          return `<div class="flex flex-wrap items-center gap-1.5 px-2 py-1 rounded bg-emerald-50/80 border border-emerald-200 text-[11px] text-emerald-950 tabular-nums">
+            <strong>${r.dia}mm:</strong> <span>${r.totalStockBars.toLocaleString('en-IN')}×${stockLen}'</span>
+            <span class="${r.scrapPct <= 3 ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}">(Scrap ${r.scrapFt.toFixed(1)}' / ${r.scrapPct.toFixed(1)}%)</span>
+            ${topPatsHtml}${extraPats}
+          </div>`;
+        }).join('');
+
+        wrap.innerHTML = `
+          <details open class="group">
+            <summary class="flex items-center justify-between cursor-pointer select-none text-xs font-bold text-indigo-900 bg-indigo-50/50 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-100">
+              <span>Detailed BBS &amp; Cutting Length (${catRows.length} bar marks)</span>
+              <span class="tabular-nums text-indigo-700">BBS Wt: ${catWt.toLocaleString('en-IN')} kg</span>
+            </summary>
+            <div class="mt-2 space-y-2">
+              ${buildBbsTableHTML(catRows, 'Section BBS Total')}
+              <div class="space-y-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2">
+                <div class="font-bold text-slate-700">${stockLen} ft Stock Bar Cutting Plan (Section Optimizer):</div>
+                <div class="flex flex-wrap gap-1.5">${optBadges}</div>
+              </div>
+            </div>
+          </details>`;
+      });
+
+      // Populate Master Dia-Wise BBS & Bar Order Summary inside Settings panel
+      const masterBox = el('bbsMasterSummaryBox');
+      if (masterBox) {
+        if (allItems.length === 0) {
+          masterBox.innerHTML = '';
+        } else {
+          const masterOpt = optimizeBarCuttingByDia(allItems, stockLen);
+          const diaBarsMap = {};
+          const diaWtMap = {};
+          allItems.forEach((it) => {
+            diaBarsMap[it.dia] = (diaBarsMap[it.dia] || 0) + it.totalBars;
+            diaWtMap[it.dia] = (diaWtMap[it.dia] || 0) + it.weightKg;
+          });
+          const sumStockBars = masterOpt.reduce((s, r) => s + r.totalStockBars, 0);
+          const sumNetLen = masterOpt.reduce((s, r) => s + r.netLenFt, 0);
+          const sumStockLen = masterOpt.reduce((s, r) => s + r.totalStockLenFt, 0);
+          const sumScrapFt = Math.max(0, sumStockLen - sumNetLen);
+          const sumScrapPct = sumStockLen > 0 ? (sumScrapFt / sumStockLen) * 100 : 0;
+          const sumBbsWt = Math.round(Object.values(diaWtMap).reduce((a, b) => a + b, 0));
+
+          masterBox.innerHTML = `
+            <table class="w-full text-left border-collapse text-[11px] border border-slate-200 bg-white rounded-lg overflow-hidden">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-1.5 px-2 font-semibold">Dia</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Total Bars</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Net Cut Len</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Stock Bars (${stockLen}')</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Stock Len (ft)</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Off-Cut Scrap</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">BBS Wt (+5%)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${masterOpt.map((r) => `
+                  <tr>
+                    <td class="py-1 px-2 font-bold text-indigo-800">${r.dia} mm</td>
+                    <td class="py-1 px-2 text-right tabular-nums">${(diaBarsMap[r.dia] || 0).toLocaleString('en-IN')}</td>
+                    <td class="py-1 px-2 text-right tabular-nums">${r.netLenFt.toFixed(1)} ft (${(r.netLenFt * 0.3048).toFixed(1)} m)</td>
+                    <td class="py-1 px-2 text-right font-bold tabular-nums">${r.totalStockBars.toLocaleString('en-IN')} Nos</td>
+                    <td class="py-1 px-2 text-right tabular-nums">${r.totalStockLenFt.toFixed(1)}</td>
+                    <td class="py-1 px-2 text-right tabular-nums ${r.scrapPct <= 3 ? 'text-emerald-700 font-semibold' : 'text-amber-700'}">${r.scrapFt.toFixed(1)} ft (${r.scrapPct.toFixed(1)}%)</td>
+                    <td class="py-1 px-2 text-right font-semibold tabular-nums">${Math.round(diaWtMap[r.dia] || 0).toLocaleString('en-IN')} kg</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-100 border-t border-slate-300 font-bold text-slate-900">
+                  <td class="py-1.5 px-2">Total</td>
+                  <td class="py-1.5 px-2 text-right tabular-nums">${Object.values(diaBarsMap).reduce((a, b) => a + b, 0).toLocaleString('en-IN')}</td>
+                  <td class="py-1.5 px-2 text-right tabular-nums">${sumNetLen.toFixed(1)} ft</td>
+                  <td class="py-1.5 px-2 text-right tabular-nums">${sumStockBars.toLocaleString('en-IN')} Nos</td>
+                  <td class="py-1.5 px-2 text-right tabular-nums">${sumStockLen.toFixed(1)}</td>
+                  <td class="py-1.5 px-2 text-right tabular-nums text-emerald-700">${sumScrapFt.toFixed(1)} ft (${sumScrapPct.toFixed(2)}%)</td>
+                  <td class="py-1.5 px-2 text-right tabular-nums">${sumBbsWt.toLocaleString('en-IN')} kg</td>
+                </tr>
+              </tfoot>
+            </table>`;
+        }
+      }
+    }
+
+    function exportBbsCsv() {
+      const diaFilter = el('bbsDiaFilter') ? el('bbsDiaFilter').value : 'all';
+      const stockLen = el('bbsStockLenSelect') ? (Number(el('bbsStockLenSelect').value) || 40) : 40;
+      const allItems = computeDetailedBBS();
+      const filtered = diaFilter === 'all' ? allItems : allItems.filter((it) => String(it.dia) === String(diaFilter));
+      const optRows = optimizeBarCuttingByDia(filtered, stockLen);
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+      const lines = [
+        ['Automatic Bar Bending Schedule (BBS) & Cutting Length Report'],
+        ['SL', 'Element / Member', 'Bar Mark', 'Shape / Bend', 'Dia (mm)', 'Total Bars', 'Cutting Length (ft)', 'Cutting Length (ft-in)', 'Total Length (ft)', 'Weight (kg +5%)']
+      ];
+      filtered.forEach((it, idx) => {
+        lines.push([
+          idx + 1,
+          it.element + (it.multLabel ? ` (${it.multLabel})` : ''),
+          it.barMark,
+          it.shape,
+          it.dia,
+          it.totalBars,
+          it.cutLenFt.toFixed(2),
+          formatFtInLabel(it.cutLenFt),
+          it.totalLenFt.toFixed(1),
+          Math.round(it.weightKg)
+        ]);
+      });
+      lines.push([]);
+      lines.push([`Stock Bar Cutting Optimization (${stockLen} ft Stock Bar)`]);
+      lines.push(['Dia (mm)', 'Stock Bars Needed', 'Net Length (ft)', 'Total Stock Length (ft)', 'Scrap (ft)', 'Scrap (%)', 'Top Cutting Patterns']);
+      optRows.forEach((r) => {
+        const patStr = r.patterns.slice(0, 5).map((p) => `${p.count}x [${p.cuts.join('+')} | Rem ${p.rem.toFixed(1)}]`).join('; ');
+        lines.push([r.dia, r.totalStockBars, r.netLenFt.toFixed(1), r.totalStockLenFt.toFixed(1), r.scrapFt.toFixed(1), r.scrapPct.toFixed(2) + '%', patStr]);
+      });
+
+      const csv = '\uFEFF' + lines.map((row) => row.map(esc).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `EngiCore_BBS_Cutting_Schedule_${stockLen}ft.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('BBS & Cutting Schedule CSV downloaded', 'success');
     }
 
     function computeAllStructural() {
@@ -3009,7 +3853,7 @@
           if (rows.length === 0) {
             const emptyMsg = document.createElement('div');
             emptyMsg.className = 'text-xs text-slate-400 italic py-2';
-            emptyMsg.textContent = 'No dimensions added — "+ Add New Row" Click button।';
+            emptyMsg.textContent = 'No dimensions added — click "+ Add New Row" to begin.';
             card.appendChild(emptyMsg);
           } else {
             const tableWrap = document.createElement('div');
@@ -3055,6 +3899,21 @@
                     opt.value = rk;
                     opt.textContent = rk;
                     if (row[f.k] === rk) opt.selected = true;
+                    inp.appendChild(opt);
+                  });
+                } else if (f.type === 'extraTieType') {
+                  inp = document.createElement('select');
+                  [
+                    { v: 'none', t: 'None' },
+                    { v: 'diamond', t: 'Diamond' },
+                    { v: 'sub_rect', t: 'Inner Sub-Tie' },
+                    { v: 'cross', t: 'Cross-Tie (1-Leg)' },
+                    { v: 'custom', t: 'Custom W×L' }
+                  ].forEach((et) => {
+                    const opt = document.createElement('option');
+                    opt.value = et.v;
+                    opt.textContent = et.t;
+                    if ((row[f.k] || 'none') === et.v) opt.selected = true;
                     inp.appendChild(opt);
                   });
                 } else if (f.type === 'colShape') {
@@ -3103,6 +3962,13 @@
                   if (cat.key === 'shortColumn' && f.k === 'dIn' && row.shape === 'round') {
                     inp.disabled = true;
                     inp.placeholder = '—';
+                  }
+                  if (cat.key === 'shortColumn' && (f.k === 'extraTieB' || f.k === 'extraTieD') && (row.extraTieType || 'none') !== 'custom') {
+                    inp.disabled = true;
+                    inp.title = 'Select Extra Tie = Custom W×L to edit';
+                  }
+                  if (cat.key === 'shortColumn' && f.k === 'extraTieGap') {
+                    inp.title = '0 = Same as Tie Gap';
                   }
                 }
                 inp.className = `${f.w || 'w-20'} px-2 py-1 text-xs rounded border border-slate-300 ${inp.disabled ? 'bg-slate-100 text-slate-400' : 'bg-white'} tabular-nums focus:ring-1 focus:ring-emerald-500 outline-none`;
@@ -3168,6 +4034,13 @@
             table.appendChild(tbody);
             tableWrap.appendChild(table);
             card.appendChild(tableWrap);
+          }
+
+          if (cat.key !== 'excavation') {
+            const bbsWrap = document.createElement('div');
+            bbsWrap.className = 'section-bbs-wrap mt-2 pt-2 border-t border-slate-100';
+            bbsWrap.dataset.bbsCat = cat.key;
+            card.appendChild(bbsWrap);
           }
 
           container.appendChild(card);
@@ -3455,6 +4328,10 @@
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Main2 (mm)</th>
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Tie (mm)</th>
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Tie Gap (in)</th>
+                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Extra Tie</th>
+                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">T2 W×L (in)</th>
+                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">T2 (mm)</th>
+                      <th class="py-1.5 px-2 font-semibold whitespace-nowrap">T2 Gap</th>
                       <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Ratio</th>
                       <th class="py-1.5 px-2 font-semibold text-right whitespace-nowrap">Concrete (CFT)</th>
                       <th class="py-1.5 px-2 font-semibold text-right whitespace-nowrap">Rebar (kg)</th>
@@ -3492,6 +4369,28 @@
                         </select>
                       </td>
                       <td class="py-1.5 px-1.5"><input type="number" step="0.5" min="3" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="spacing" value="${r.spacing ?? 6}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
+                      <td class="py-1.5 px-1.5">
+                        <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="extraTieType" class="w-24 px-1.5 py-1 text-xs rounded border border-slate-300 bg-white">
+                          <option value="none" ${(r.extraTieType||'none')==='none'?'selected':''}>None</option>
+                          <option value="diamond" ${r.extraTieType==='diamond'?'selected':''}>Diamond</option>
+                          <option value="sub_rect" ${r.extraTieType==='sub_rect'?'selected':''}>Inner Sub-Tie</option>
+                          <option value="cross" ${r.extraTieType==='cross'?'selected':''}>Cross-Tie</option>
+                          <option value="custom" ${r.extraTieType==='custom'?'selected':''}>Custom W×L</option>
+                        </select>
+                      </td>
+                      <td class="py-1.5 px-1.5 whitespace-nowrap">
+                        <div class="flex items-center gap-1">
+                          <input type="number" step="0.5" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="extraTieB" value="${r.extraTieB ?? 6}" ${(r.extraTieType||'none')!=='custom'?'disabled':''} class="w-12 px-1.5 py-1 text-xs rounded border border-slate-300 ${(r.extraTieType||'none')!=='custom'?'bg-slate-100 text-slate-400':'bg-white'} tabular-nums" title="Inner Tie Width (in)" />
+                          <span class="text-slate-400">×</span>
+                          <input type="number" step="0.5" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="extraTieD" value="${r.extraTieD ?? 9}" ${(r.extraTieType||'none')!=='custom'?'disabled':''} class="w-12 px-1.5 py-1 text-xs rounded border border-slate-300 ${(r.extraTieType||'none')!=='custom'?'bg-slate-100 text-slate-400':'bg-white'} tabular-nums" title="Inner Tie Length (in)" />
+                        </div>
+                      </td>
+                      <td class="py-1.5 px-1.5">
+                        <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="extraTieDia" class="w-14 px-1.5 py-1 text-xs rounded border border-slate-300 bg-white">
+                          ${[8,10].map(d => `<option value="${d}" ${(Number(r.extraTieDia)||8)===d?'selected':''}>${d}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="py-1.5 px-1.5"><input type="number" step="0.5" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="extraTieGap" value="${r.extraTieGap ?? 0}" class="w-12 px-1.5 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" title="0 = same as Tie Gap" /></td>
                       <td class="py-1.5 px-1.5">
                         <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="ratio" class="w-18 px-1.5 py-1 text-xs rounded border border-slate-300 bg-white">
                           ${['1:1.5:3','1:2:4','1:3:6'].map(rt => `<option value="${rt}" ${(r.ratio||'1:1.5:3')===rt?'selected':''}>${rt}</option>`).join('')}
@@ -3596,6 +4495,14 @@
             }
             rowsHost.appendChild(rowEl);
           });
+
+          if ((cc.items || []).some((it) => it.mode === 'rcc' || it.mode === 'col_rcc')) {
+            const bbsWrap = document.createElement('div');
+            bbsWrap.className = 'section-bbs-wrap mt-2 pt-2 border-t border-slate-100';
+            bbsWrap.dataset.bbsCat = cc.id;
+            card.appendChild(bbsWrap);
+          }
+
           container.appendChild(card);
         }
       });
@@ -3655,28 +4562,6 @@
         chk.addEventListener('change', () => {
           const key = chk.getAttribute('data-per-floor-cat');
           perFloorCategories[key] = chk.checked;
-          if (r.mode === 'masonry') {
-            if (syncAutoFalseSlabFromMasonry()) {
-              (customCategories || []).forEach((c2, i2) => {
-                (c2.items || []).forEach((r2, ri2) => {
-                  if (r2.mode === 'rcc' && r2.autoFromToiletsKitchen) {
-                    const lInp = container.querySelector(`[data-cc-idx="${i2}"][data-cc-ridx="${ri2}"][data-cc-field="l"]`);
-                    if (lInp) lInp.value = r2.l;
-                    const res2 = computeCustomCatRow(r2);
-                    const volEl2 = container.querySelector(`[data-cc-vol="${i2}-${ri2}"]`);
-                    const resEl2 = container.querySelector(`[data-cc-res="${i2}-${ri2}"]`);
-                    if (volEl2) volEl2.textContent = res2.wetCft.toFixed(1);
-                    if (resEl2) resEl2.textContent = Math.round(res2.rodKg).toLocaleString('en-IN');
-                  }
-                });
-              });
-            }
-            const sumEl = container.querySelector(`#cc-mas-summary-${idx}`);
-            if (sumEl && customCategories[idx]) {
-              const mSum = computeMasonryCategorySummary(customCategories[idx]);
-              sumEl.innerHTML = `${mSum.outerPerim > 0 ? `<span>Outer Wall: ${mSum.outerPerim.toFixed(1)} ft</span><span>Internal Partition: ${mSum.internalLen.toFixed(1)} ft</span>` : ''}<span>Deduct: ${Math.round(mSum.openingsDeduct)} Sq.Ft</span><span class="text-emerald-700">Net Masonry: ${Math.round(mSum.masonrySqft).toLocaleString('en-IN')} Sq.Ft</span><span class="text-sky-700">Plaster: ${Math.round(mSum.plasterSqft).toLocaleString('en-IN')} Sq.Ft</span><span class="text-amber-800">Bricks: ${mSum.bricks.toLocaleString('en-IN')} Nos</span>`;
-            }
-          }
           calculateEstimate();
         });
       });
@@ -4015,8 +4900,8 @@
           const f = inp.dataset.ccField;
           const r = customCategories[idx] && customCategories[idx].items[rIdx];
           if (!r) return;
-          r[f] = (f === 'name' || f === 'unit' || f === 'ratio' || f === 'shape' || f === 'wallSides' || (r.mode === 'masonry' && (f === 'l' || f === 'w' || f === 'h'))) ? inp.value : (Number(inp.value) || 0);
-          if (f === 'shape') {
+          r[f] = (f === 'name' || f === 'unit' || f === 'ratio' || f === 'shape' || f === 'extraTieType' || f === 'wallSides' || (r.mode === 'masonry' && (f === 'l' || f === 'w' || f === 'h'))) ? inp.value : (Number(inp.value) || 0);
+          if (f === 'shape' || f === 'extraTieType') {
             renderStructuralSections();
             calculateEstimate();
             return;
@@ -4061,7 +4946,7 @@
       const areaUnit = el('areaUnit').value;
       const areaVal = Math.max(0.5, parseFloat(el('areaValue').value) || 0);
       const coverage = Math.min(90, Math.max(30, parseFloat(el('groundCoverage').value) || 65));
-      const floors = Math.max(1, Math.min(15, parseInt(el('floors').value, 10) || 1));
+      const floors = Math.max(1, Math.min(40, parseInt(el('floors').value, 10) || 1));
 
       let perFloorSqft = areaVal;
       if (areaUnit === 'katha') {
@@ -4179,9 +5064,9 @@
       if (autoExcSummaryEl) {
         const autoExc = computeAutoFootingExc();
         if (!autoFootingExc.enabled) {
-          autoExcSummaryEl.innerHTML = '<span class="text-slate-500">Auto footing excavation is OFF (only manual rows below will be calculated)।</span>';
+          autoExcSummaryEl.innerHTML = '<span class="text-slate-500">Auto footing excavation is OFF (only manual rows below will be calculated).</span>';
         } else if (autoExc.items.length === 0) {
-          autoExcSummaryEl.innerHTML = '<span class="text-slate-500">No Footing, Septic Tank, UGWT, or Mat/Raft added।</span>';
+          autoExcSummaryEl.innerHTML = '<span class="text-slate-500">No Footing, Septic Tank, UGWT, or Mat/Raft added.</span>';
         } else {
           const breakdown = autoExc.items
             .map((it) => `${it.name}: ${it.nos}×${it.l.toFixed(1)}'×${it.w.toFixed(1)}'×${it.depth}' = <strong>${it.cft.toFixed(1)} CFT</strong>`)
@@ -4220,6 +5105,11 @@
           span.textContent = `${dia}mm: ${kg.toLocaleString('en-IN')} kg`;
           diaEl.appendChild(span);
         });
+
+
+      if (typeof renderBbsCuttingSchedule === 'function') {
+        renderBbsCuttingSchedule();
+      }
 
       let qtyRodKg, qtyCementBags, qtyBricks, qtySandCft, qtyAggCft, qtyExcCft;
       const rows = [];
@@ -4428,7 +5318,7 @@
           const kb = Math.ceil(qtyAggCft * 9.5);
           el('dashAggStatus').textContent = `Active: Brick Khoa (${qtyAggCft.toLocaleString('en-IN')} CFT) — Bricks Required for Khoa: ${kb.toLocaleString('en-IN')}  pcs (9.5 pcs/CFT)`;
         } else {
-          el('dashAggStatus').textContent = `Active: Stone Chips / Stone Chips (${qtyAggCft.toLocaleString('en-IN')} CFT @ ৳${d.rates.stone}/CFT)`;
+          el('dashAggStatus').textContent = `Active: Stone Chips (${qtyAggCft.toLocaleString('en-IN')} CFT @ ৳${d.rates.stone}/CFT)`;
         }
       }
 
@@ -5658,6 +6548,94 @@
 
       const detailMatHtml = buildDetailedMaterialRowsHTML();
 
+
+      const bbsReportItems = typeof computeDetailedBBS === 'function' ? computeDetailedBBS() : [];
+      const bbsStockLen = el('bbsStockLenSelect') ? (Number(el('bbsStockLenSelect').value) || 40) : 40;
+      const bbsOptRows = (typeof optimizeBarCuttingByDia === 'function' && bbsReportItems.length > 0)
+        ? optimizeBarCuttingByDia(bbsReportItems, bbsStockLen)
+        : [];
+      let bbsPagesHtml = '';
+      if (bbsReportItems.length > 0) {
+        const CHUNK_SIZE = 24;
+        const chunks = [];
+        for (let i = 0; i < bbsReportItems.length; i += CHUNK_SIZE) {
+          chunks.push(bbsReportItems.slice(i, i + CHUNK_SIZE));
+        }
+        const totBarsAll = bbsReportItems.reduce((s, it) => s + it.totalBars, 0);
+        const totLenAll = bbsReportItems.reduce((s, it) => s + it.totalLenFt, 0);
+        const totWtAll = bbsReportItems.reduce((s, it) => s + it.weightKg, 0);
+
+        chunks.forEach((chunk, cIdx) => {
+          const isFirst = cIdx === 0;
+          const isLast = cIdx === chunks.length - 1;
+          const startSl = cIdx * CHUNK_SIZE;
+          bbsPagesHtml += `
+            <div class="bg-white rounded-2xl border border-slate-300 p-5 space-y-3 pdf-page">
+              <h3 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-2">${isFirst ? '4. Automatic Bar Bending Schedule (BBS) & Cutting Length' : '4 (Cont.). Bar Bending Schedule (BBS) & Cutting Length'}</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-[9.5px] pdf-table">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                      <th class="py-1 px-1 text-center w-7">SL</th>
+                      <th class="py-1 px-1.5">Element &amp; Bar Mark</th>
+                      <th class="py-1 px-1 text-center">Shape</th>
+                      <th class="py-1 px-1 text-center">Dia</th>
+                      <th class="py-1 px-1.5 text-right">Nos × Bars = Total</th>
+                      <th class="py-1 px-1.5 text-right">Cutting Length / Bar</th>
+                      <th class="py-1 px-1.5 text-right">Total Len (ft)</th>
+                      <th class="py-1 px-1.5 text-right">Weight (kg, +5%)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${chunk.map((it, idx) => {
+                      const barsPerMemTxt = Number.isInteger(it.barsPerMember) ? it.barsPerMember : it.barsPerMember.toFixed(1);
+                      return `
+                      <tr class="border-b border-slate-100">
+                        <td class="py-1 px-1 text-center text-slate-500 tabular-nums">${startSl + idx + 1}</td>
+                        <td class="py-1 px-1.5 text-slate-800">
+                          <div class="font-semibold">${it.element}${it.multLabel ? ` (${it.multLabel})` : ''}</div>
+                          <div class="text-[8.5px] text-slate-600">${it.barMark} (${it.shape})</div>
+                        </td>
+                        <td class="py-0.5 px-1 text-center">${getBarShapeSvg(it.shape, it.barMark)}</td>
+                        <td class="py-1 px-1 text-center font-semibold text-indigo-800 tabular-nums">${it.dia}mm</td>
+                        <td class="py-1 px-1.5 text-right tabular-nums whitespace-nowrap">${it.memberNos}×${barsPerMemTxt} = <strong>${it.totalBars.toLocaleString('en-IN')}</strong></td>
+                        <td class="py-1 px-1.5 text-right font-semibold tabular-nums">
+                          <div>${it.cutLenFt.toFixed(2)} ft (${formatFtInLabel(it.cutLenFt)})</div>
+                          ${it.formulaNote ? `<div class="text-[8.5px] font-normal text-indigo-700">${it.formulaNote}</div>` : ''}
+                        </td>
+                        <td class="py-1 px-1.5 text-right tabular-nums">${it.totalLenFt.toFixed(1)}</td>
+                        <td class="py-1 px-1.5 text-right font-semibold tabular-nums">${Math.round(it.weightKg).toLocaleString('en-IN')} kg</td>
+                      </tr>`;
+                    }).join('')}
+                  </tbody>
+                  ${isLast ? `
+                  <tfoot>
+                    <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-400">
+                      <td colspan="4" class="py-1.5 px-1.5 text-right">Total (All Diameters):</td>
+                      <td class="py-1.5 px-1.5 text-right tabular-nums">${totBarsAll.toLocaleString('en-IN')}</td>
+                      <td class="py-1.5 px-1.5 text-right text-slate-500">—</td>
+                      <td class="py-1.5 px-1.5 text-right tabular-nums">${totLenAll.toFixed(1)} ft</td>
+                      <td class="py-1.5 px-1.5 text-right tabular-nums">${Math.round(totWtAll).toLocaleString('en-IN')} kg</td>
+                    </tr>
+                  </tfoot>` : ''}
+                </table>
+              </div>
+              ${isLast && bbsOptRows.length > 0 ? `
+              <div class="pt-2 border-t border-slate-200">
+                <div class="text-[11px] font-bold text-slate-800 mb-1">Master Bar Order &amp; Cutting Summary (${bbsStockLen} ft Standard Bar):</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[9.5px]">
+                  ${bbsOptRows.map((r) => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+                      <div class="font-bold text-indigo-800">${r.dia}mm: ${r.totalStockBars.toLocaleString('en-IN')} Bars (×${bbsStockLen}')</div>
+                      <div class="text-slate-600 tabular-nums">Net: ${r.netLenFt.toFixed(0)}' | Scrap: ${r.scrapFt.toFixed(1)}' (${r.scrapPct.toFixed(1)}%)</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>` : ''}
+            </div>`;
+        });
+      }
+
       return `
         <div class="bg-white rounded-2xl border border-slate-300 p-6 space-y-5 pdf-page">
           ${coverHtml}
@@ -5719,6 +6697,7 @@
             ${buildMaterialsWithRatesHTML()}
           </div>
         </div>
+        ${bbsPagesHtml}
       `;
     }
 
@@ -5885,6 +6864,55 @@
         const wsWork = XLSX.utils.aoa_to_sheet(workSheetData);
         wsWork['!cols'] = [{ wch: 8 }, { wch: 32 }, { wch: 15 }, { wch: 15 }, { wch: 14 }, { wch: 16 }, { wch: 14 }];
         XLSX.utils.book_append_sheet(wb, wsWork, 'Work Breakdown');
+
+        if (typeof computeDetailedBBS === 'function') {
+          const bbsRows = computeDetailedBBS();
+          if (bbsRows.length > 0) {
+            const stockLenEx = el('bbsStockLenSelect') ? (Number(el('bbsStockLenSelect').value) || 40) : 40;
+            const bbsSheetData = [
+              [`${d.projectName} - Detailed Bar Bending Schedule (BBS) & Cutting Length`],
+              [`Client: ${d.clientName} | Location: ${d.projectLocation} | Stock Bar: ${stockLenEx} ft`],
+              [],
+              ['SL', 'Element / Member', 'Bar Mark', 'Bend Shape', 'Dia (mm)', 'Member Nos', 'Bars / Member', 'Total Bars', 'Cut Length (ft)', 'Cut Length (ft-in)', 'Formula Breakdown', 'Total Length (ft)', 'Unit Wt (kg/ft)', 'Weight (kg +5%)']
+            ];
+            bbsRows.forEach((it, idx) => {
+              bbsSheetData.push([
+                idx + 1,
+                it.element + (it.multLabel ? ` (${it.multLabel})` : ''),
+                it.barMark,
+                it.shape,
+                it.dia,
+                it.memberNos,
+                Number(it.barsPerMember.toFixed(2)),
+                it.totalBars,
+                Number(it.cutLenFt.toFixed(2)),
+                formatFtInLabel(it.cutLenFt),
+                it.formulaNote || '',
+                Number(it.totalLenFt.toFixed(1)),
+                Number(rodKgPerFt(it.dia).toFixed(4)),
+                Math.round(it.weightKg)
+              ]);
+            });
+            const optEx = optimizeBarCuttingByDia(bbsRows, stockLenEx);
+            bbsSheetData.push([]);
+            bbsSheetData.push([`Master Stock Bar Cutting Plan (${stockLenEx} ft)`]);
+            bbsSheetData.push(['Dia (mm)', 'Stock Bars (Nos)', 'Net Cut Length (ft)', 'Total Stock Length (ft)', 'Off-Cut Scrap (ft)', 'Scrap (%)', 'Top Cutting Patterns']);
+            optEx.forEach((r) => {
+              bbsSheetData.push([
+                r.dia,
+                r.totalStockBars,
+                Number(r.netLenFt.toFixed(1)),
+                Number(r.totalStockLenFt.toFixed(1)),
+                Number(r.scrapFt.toFixed(1)),
+                Number(r.scrapPct.toFixed(2)),
+                r.patterns.slice(0, 6).map((p) => `${p.count}x [${p.cuts.join('+')} | Rem ${p.rem.toFixed(1)}]`).join('; ')
+              ]);
+            });
+            const wsBbs = XLSX.utils.aoa_to_sheet(bbsSheetData);
+            wsBbs['!cols'] = [{ wch: 6 }, { wch: 28 }, { wch: 22 }, { wch: 22 }, { wch: 10 }, { wch: 11 }, { wch: 12 }, { wch: 11 }, { wch: 14 }, { wch: 14 }, { wch: 36 }, { wch: 15 }, { wch: 13 }, { wch: 15 }];
+            XLSX.utils.book_append_sheet(wb, wsBbs, 'Detailed BBS');
+          }
+        }
 
         const savedName = saveWorkbookRobust(wb, filename, 'Rafiya_Building_Estimate');
         showToast('Excel file downloaded: ' + savedName);
@@ -6198,7 +7226,7 @@
           const cName = (el('dashNewClientName') && el('dashNewClientName').value.trim()) || 'Project Owner';
           const loc = (el('dashNewLocation') && el('dashNewLocation').value.trim()) || 'Kashinathpur, Pabna';
           const areaVal = Math.max(100, Number(el('dashNewArea') && el('dashNewArea').value) || 1450);
-          const fl = Math.max(1, Math.min(15, parseInt(el('dashNewFloors') && el('dashNewFloors').value, 10) || 4));
+          const fl = Math.max(1, Math.min(40, parseInt(el('dashNewFloors') && el('dashNewFloors').value, 10) || 4));
           if (el('projectName')) el('projectName').value = pName;
           if (el('clientName')) el('clientName').value = cName;
           if (el('projectLocation')) el('projectLocation').value = loc;
@@ -6525,6 +7553,15 @@
       // Restore previous draft if available
       restoreDraftState();
 
+      if (el('bbsStockLenSelect')) el('bbsStockLenSelect').addEventListener('change', renderBbsCuttingSchedule);
+      if (el('btnExportBbsCsv')) el('btnExportBbsCsv').addEventListener('click', exportBbsCsv);
+      ['bbsFootingCover', 'bbsShortColCover', 'bbsColCover', 'bbsGradeBeamCover', 'bbsBeamCover', 'bbsSlabCover', 'bbsColLBend', 'bbsSlabLBend', 'bbsLapMode', 'bbsDeductBend'].forEach((id) => {
+        const node = el(id);
+        if (node) node.addEventListener((node.type === 'checkbox' || node.tagName === 'SELECT') ? 'change' : 'input', () => {
+          renderStructuralSections();
+          calculateEstimate();
+        });
+      });
       // Initial Render
       renderStructuralSections();
       syncAreaUI();
@@ -6821,8 +7858,8 @@ function soilProcessEngineeringLogic() {
     alertBox.classList.add('hidden');
 
     let technicalSpecsHtml = `<div class="mt-2 pt-2 border-t border-dashed border-slate-300 bg-slate-100/70 p-2 rounded text-[11px] font-semibold text-slate-900">
-        📊 <span class="text-rose-700">Individual Borehole Analysis Report:</span> of this borehole'-10' Zone Bearing Capacity <strong>${currentActiveMinBearingTsf.toFixed(2)} TSF</strong>। 
-        <br>⚠️ <span class="text-slate-800 font-bold">Overall Site Safety Remark:</span> Weakest soil stratum across the site was found at <strong>${criticalBoreholeName}</strong>-where bearing capacity is only <strong>${absoluteMinBearingTsf.toFixed(2)} TSF</strong>।
+        📊 <span class="text-rose-700">Individual Borehole Analysis Report:</span> 7'-10' Zone Bearing Capacity of this borehole is <strong>${currentActiveMinBearingTsf.toFixed(2)} TSF</strong>. 
+        <br>⚠️ <span class="text-slate-800 font-bold">Overall Site Safety Remark:</span> Weakest soil stratum across the site was found at <strong>${criticalBoreholeName}</strong>, where bearing capacity is only <strong>${absoluteMinBearingTsf.toFixed(2)} TSF</strong>.
     </div>`;
 
     if (soilState.selectedFoundations.includes('isolated')) {
@@ -6834,7 +7871,7 @@ function soilProcessEngineeringLogic() {
                     <h4 class="font-bold text-sm">◽ Isolated Spread Footing (Isolated Footing)</h4>
                     <span class="px-2 py-0.5 rounded text-[10px] font-black tracking-wide bg-rose-600 text-white uppercase">${unsafeCondition}</span>
                 </div>
-                <p class="leading-relaxed">Considering site minimum bearing (${absoluteMinBearingTsf.toFixed(2)} TSF), footing size approx. <strong>${footingWidth.toFixed(1)}' x ${footingWidth.toFixed(1)}' ft</strong> large।</p>
+                <p class="leading-relaxed">Considering site minimum bearing (${absoluteMinBearingTsf.toFixed(2)} TSF), recommended footing size is approx. <strong>${footingWidth.toFixed(1)}' × ${footingWidth.toFixed(1)}'</strong>.</p>
                 ${technicalSpecsHtml}
             </div>`;
     }
@@ -7274,7 +8311,7 @@ function masterCalculateAll() {
 
     let totalUsableFAR = Math.min(autoFAR + bonusFAR, maxFARLimit);
     let minRoad = (authority === 'Union') ? 8 : (authority === 'Upazila' ? 10 : 14);
-    let roadWarning = roadWidth < minRoad ? `<br><span class="text-red-600 text-[11px] font-bold">⚠️ Narrow road: 6.5 ft front setback recommended।</span>` : "";
+    let roadWarning = roadWidth < minRoad ? `<br><span class="text-red-600 text-[11px] font-bold">⚠️ Narrow road: 6.5 ft front setback recommended.</span>` : "";
 
     let totalAllowedArea = totalSft * totalUsableFAR;
     let maxGroundCoverageSft = totalSft * (autoMGC / 100);
