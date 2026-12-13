@@ -430,9 +430,9 @@
           <div id="rodDiaBreakdown" class="flex flex-wrap items-center gap-2 pt-1 text-xs"></div>
 
           <!-- Compact BBS & Cutting Settings (BNBC 2020) -->
-          <details class="pt-1 border-t border-slate-100 no-print">
+          <details open class="pt-1 border-t border-slate-100 no-print">
             <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none text-xs font-bold text-indigo-900 py-1">
-              <span>BBS Cover, L-Bend &amp; 40 ft Cutting Settings (BNBC 2020)</span>
+              <span class="flex items-center gap-2 flex-wrap">Whole-Building Master Cutting Plan (All Items Combined) &amp; BNBC Settings <span id="bbsMasterSavedBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold"></span></span>
               <div class="flex items-center gap-2" onclick="event.stopPropagation()">
                 <select id="bbsStockLenSelect" class="px-2 py-1 text-[11px] font-semibold rounded border border-slate-300 bg-white outline-none">
                   <option value="40" selected>Stock: 40 ft (BD)</option>
@@ -3162,6 +3162,234 @@
         byDia[it.dia].push({ cutLenFt: it.cutLenFt, qty: it.totalBars });
       });
 
+      const packWithStrategy = (sortedLens, fullBarsFromLong, strategy) => {
+        const patternMap = {};
+        const bins = [];
+
+        sortedLens.forEach((item) => {
+          let remainingCount = item.count;
+          const perBar = Math.floor((stockLen + 0.001) / item.len);
+          if (perBar >= 1 && remainingCount >= perBar * 2) {
+            const fullHomogBars = Math.floor(remainingCount / perBar);
+            const used = Number((perBar * item.len).toFixed(2));
+            const rem = Number((stockLen - used).toFixed(2));
+            if (rem <= 0.4 || perBar === 1) {
+              const patCuts = Array(perBar).fill(item.len.toFixed(2));
+              const patKey = patCuts.join('+');
+              if (!patternMap[patKey]) patternMap[patKey] = { cuts: patCuts, used, rem, count: 0 };
+              patternMap[patKey].count += fullHomogBars;
+              remainingCount -= fullHomogBars * perBar;
+            }
+          }
+
+          for (let i = 0; i < remainingCount; i++) {
+            let bestIdx = -1;
+            if (strategy === 'bfd') {
+              let minRemAfter = Infinity;
+              for (let b = 0; b < bins.length; b++) {
+                if (bins[b].rem + 0.001 >= item.len) {
+                  const remAfter = bins[b].rem - item.len;
+                  if (remAfter < minRemAfter) {
+                    minRemAfter = remAfter;
+                    bestIdx = b;
+                  }
+                }
+              }
+            } else {
+              for (let b = 0; b < bins.length; b++) {
+                if (bins[b].rem + 0.001 >= item.len) {
+                  bestIdx = b;
+                  break;
+                }
+              }
+            }
+            if (bestIdx !== -1) {
+              bins[bestIdx].cuts.push(item.len.toFixed(2));
+              bins[bestIdx].rem = Number(Math.max(0, bins[bestIdx].rem - item.len).toFixed(2));
+            } else {
+              bins.push({
+                cuts: [item.len.toFixed(2)],
+                rem: Number(Math.max(0, stockLen - item.len).toFixed(2))
+              });
+            }
+          }
+        });
+
+        bins.forEach((b) => {
+          const patKey = b.cuts.join('+');
+          const used = Number((stockLen - b.rem).toFixed(2));
+          if (!patternMap[patKey]) patternMap[patKey] = { cuts: b.cuts, used, rem: b.rem, count: 0 };
+          patternMap[patKey].count += 1;
+        });
+
+        if (fullBarsFromLong > 0) {
+          const patKey = `${stockLen.toFixed(2)} (Full/Lap)`;
+          patternMap[patKey] = { cuts: [`${stockLen.toFixed(2)} (Continuous)`], used: stockLen, rem: 0, count: fullBarsFromLong };
+        }
+
+        const patterns = Object.values(patternMap).sort((a, b) => b.count - a.count);
+        const totalStockBars = patterns.reduce((s, p) => s + p.count, 0);
+        return { patterns, totalStockBars };
+      };
+
+      const solveOptimalPatterns = (sortedLens, fullBarsFromLong) => {
+        if (sortedLens.length <= 1) return packWithStrategy(sortedLens, fullBarsFromLong, 'bfd');
+
+        let remainingMap = {};
+        sortedLens.forEach((x) => { remainingMap[x.len.toFixed(2)] = x.count; });
+
+        const chosenPatternMap = {};
+        const addToPatternMap = (cutsArr, used, rem, cnt) => {
+          const sortedCuts = [...cutsArr].sort((a, b) => Number(b) - Number(a));
+          const patKey = sortedCuts.join('+');
+          if (!chosenPatternMap[patKey]) {
+            chosenPatternMap[patKey] = { cuts: sortedCuts, used: Number(used.toFixed(2)), rem: Number(Math.max(0, rem).toFixed(2)), count: 0 };
+          }
+          chosenPatternMap[patKey].count += cnt;
+        };
+
+        const runPatternPass = (activeItems) => {
+          if (activeItems.length <= 1) return false;
+          const byImpact = [...activeItems].sort((a, b) => (b.len * b.count) - (a.len * a.count));
+          const pool = byImpact.slice(0, 8).sort((a, b) => b.len - a.len);
+          const n = pool.length;
+          const patterns = [];
+          const maxPatterns = 800;
+          const curCounts = new Array(n).fill(0);
+
+          const dfs = (idx, rem) => {
+            if (patterns.length >= maxPatterns) return;
+            if (idx === n) {
+              let hasAny = false;
+              for (let i = 0; i < n; i++) {
+                if (curCounts[i] > 0) { hasAny = true; break; }
+              }
+              if (!hasAny) return;
+              for (let i = 0; i < n; i++) {
+                if (pool[i].len <= rem + 0.001) return;
+              }
+              const used = Number((stockLen - rem).toFixed(2));
+              patterns.push({ counts: [...curCounts], used, rem: Number(Math.max(0, rem).toFixed(2)) });
+              return;
+            }
+            const itemLen = pool[idx].len;
+            const maxFit = Math.min(pool[idx].count, Math.floor((rem + 0.001) / itemLen));
+            for (let c = maxFit; c >= 0; c--) {
+              curCounts[idx] = c;
+              dfs(idx + 1, rem - c * itemLen);
+              if (patterns.length >= maxPatterns) break;
+            }
+            curCounts[idx] = 0;
+          };
+
+          dfs(0, stockLen);
+          patterns.sort((a, b) => {
+            if (Math.abs(a.rem - b.rem) > 0.05) return a.rem - b.rem;
+            const typesA = a.counts.filter((c) => c > 0).length;
+            const typesB = b.counts.filter((c) => c > 0).length;
+            if (typesA !== typesB) return typesA - typesB;
+            return b.used - a.used;
+          });
+
+          const remCounts = pool.map((p) => p.count);
+          let appliedAny = false;
+          for (let pIdx = 0; pIdx < patterns.length; pIdx++) {
+            const pat = patterns[pIdx];
+            let maxBatches = Infinity;
+            for (let i = 0; i < n; i++) {
+              if (pat.counts[i] > 0) {
+                maxBatches = Math.min(maxBatches, Math.floor(remCounts[i] / pat.counts[i]));
+              }
+            }
+            if (maxBatches > 0 && maxBatches < Infinity) {
+              appliedAny = true;
+              const cuts = [];
+              for (let i = 0; i < n; i++) {
+                remCounts[i] -= maxBatches * pat.counts[i];
+                remainingMap[pool[i].len.toFixed(2)] -= maxBatches * pat.counts[i];
+                for (let k = 0; k < pat.counts[i]; k++) cuts.push(pool[i].len.toFixed(2));
+              }
+              addToPatternMap(cuts, pat.used, pat.rem, maxBatches);
+            }
+          }
+          return appliedAny;
+        };
+
+        for (let pass = 0; pass < 3; pass++) {
+          const active = Object.keys(remainingMap)
+            .filter((k) => remainingMap[k] > 0)
+            .map((k) => ({ len: Number(k), count: remainingMap[k] }))
+            .sort((a, b) => b.len - a.len);
+          if (active.length <= 1) break;
+          if (!runPatternPass(active)) break;
+        }
+
+        const remKeysSorted = Object.keys(remainingMap)
+          .filter((k) => remainingMap[k] > 0)
+          .sort((a, b) => Number(b) - Number(a));
+
+        remKeysSorted.forEach((k) => {
+          const pieceLen = Number(k);
+          while (remainingMap[k] > 0) {
+            let bestPatKey = null;
+            let minRemAfter = Infinity;
+            Object.keys(chosenPatternMap).forEach((pk) => {
+              const p = chosenPatternMap[pk];
+              if (p.count > 0 && p.rem + 0.001 >= pieceLen) {
+                const remAfter = p.rem - pieceLen;
+                if (remAfter < minRemAfter) {
+                  minRemAfter = remAfter;
+                  bestPatKey = pk;
+                }
+              }
+            });
+            if (!bestPatKey) break;
+            const targetPat = chosenPatternMap[bestPatKey];
+            const canFitPerBar = Math.max(1, Math.floor((targetPat.rem + 0.001) / pieceLen));
+            const fullFillBars = Math.min(targetPat.count, Math.floor(remainingMap[k] / canFitPerBar));
+            if (fullFillBars > 0) {
+              targetPat.count -= fullFillBars;
+              if (targetPat.count === 0) delete chosenPatternMap[bestPatKey];
+              const newCuts = [...targetPat.cuts, ...Array(canFitPerBar).fill(k)];
+              const newUsed = targetPat.used + canFitPerBar * pieceLen;
+              const newRem = Math.max(0, stockLen - newUsed);
+              addToPatternMap(newCuts, newUsed, newRem, fullFillBars);
+              remainingMap[k] -= fullFillBars * canFitPerBar;
+            } else {
+              const take = Math.min(remainingMap[k], canFitPerBar);
+              targetPat.count -= 1;
+              if (targetPat.count === 0) delete chosenPatternMap[bestPatKey];
+              const newCuts = [...targetPat.cuts, ...Array(take).fill(k)];
+              const newUsed = targetPat.used + take * pieceLen;
+              const newRem = Math.max(0, stockLen - newUsed);
+              addToPatternMap(newCuts, newUsed, newRem, 1);
+              remainingMap[k] -= take;
+            }
+          }
+        });
+
+        const finalLeftover = Object.keys(remainingMap)
+          .filter((k) => remainingMap[k] > 0)
+          .map((k) => ({ len: Number(k), count: remainingMap[k] }))
+          .sort((a, b) => b.len - a.len);
+
+        if (finalLeftover.length > 0) {
+          const tailRes = packWithStrategy(finalLeftover, 0, 'bfd');
+          tailRes.patterns.forEach((tp) => {
+            addToPatternMap(tp.cuts, tp.used, tp.rem, tp.count);
+          });
+        }
+
+        if (fullBarsFromLong > 0) {
+          const patKey = `${stockLen.toFixed(2)} (Full/Lap)`;
+          chosenPatternMap[patKey] = { cuts: [`${stockLen.toFixed(2)} (Continuous)`], used: stockLen, rem: 0, count: fullBarsFromLong };
+        }
+
+        const finalPatterns = Object.values(chosenPatternMap).sort((a, b) => b.count - a.count);
+        const totalStockBars = finalPatterns.reduce((s, p) => s + p.count, 0);
+        return { patterns: finalPatterns, totalStockBars };
+      };
+
       const results = [];
       Object.keys(byDia).sort((a, b) => Number(a) - Number(b)).forEach((diaStr) => {
         const dia = Number(diaStr);
@@ -3170,7 +3398,6 @@
         let netLenFt = 0;
         let hasLongSplit = false;
 
-        // Aggregate pieces <= stockLen by rounded 0.1 ft length for fast FFD bin packing
         const lenCounts = {};
         groups.forEach((g) => {
           const cLen = Math.max(0.1, Number(g.cutLenFt) || 0);
@@ -3192,79 +3419,41 @@
           }
         });
 
-        // Sort unique lengths descending for First-Fit Decreasing
         const sortedLens = Object.keys(lenCounts)
           .map((k) => ({ len: Number(k), count: lenCounts[k] }))
+          .filter((x) => x.count > 0 && x.len > 0)
           .sort((a, b) => b.len - a.len);
 
-        // Bins: track { rem, cuts: [len...] }
-        // For huge 40-floor counts, cap explicit bin objects at 4000 and batch identical full-bar patterns first
-        const patternMap = {};
-        const bins = [];
+        const naiveStockBars = fullBarsFromLong + sortedLens.reduce((s, x) => {
+          const perBar = Math.max(1, Math.floor((stockLen + 0.001) / x.len));
+          return s + Math.ceil(x.count / perBar);
+        }, 0);
 
-        sortedLens.forEach((item) => {
-          let remainingCount = item.count;
-          // Fast-path: if piece > stockLen/2 or many identical pieces, pack homogeneous bars first when >= 1 bar
-          const perBar = Math.floor((stockLen + 0.001) / item.len);
-          if (perBar >= 1 && remainingCount >= perBar * 2) {
-            const fullHomogBars = Math.floor(remainingCount / perBar);
-            const used = Number((perBar * item.len).toFixed(2));
-            const rem = Number((stockLen - used).toFixed(2));
-            if (rem <= 1.5 || perBar === 1) {
-              const patCuts = Array(perBar).fill(item.len.toFixed(2));
-              const patKey = patCuts.join('+');
-              if (!patternMap[patKey]) patternMap[patKey] = { cuts: patCuts, used, rem, count: 0 };
-              patternMap[patKey].count += fullHomogBars;
-              remainingCount -= fullHomogBars * perBar;
-            }
-          }
+        const resOpt = solveOptimalPatterns(sortedLens, fullBarsFromLong);
+        const resFfd = packWithStrategy(sortedLens, fullBarsFromLong, 'ffd');
+        const resBfd = packWithStrategy(sortedLens, fullBarsFromLong, 'bfd');
 
-          for (let i = 0; i < remainingCount; i++) {
-            let placed = false;
-            for (let b = 0; b < bins.length; b++) {
-              if (bins[b].rem + 0.001 >= item.len) {
-                bins[b].cuts.push(item.len.toFixed(2));
-                bins[b].rem = Number((bins[b].rem - item.len).toFixed(2));
-                placed = true;
-                break;
-              }
-            }
-            if (!placed) {
-              bins.push({
-                cuts: [item.len.toFixed(2)],
-                rem: Number((stockLen - item.len).toFixed(2))
-              });
-            }
-          }
-        });
+        let best = resOpt;
+        if (resBfd.totalStockBars < best.totalStockBars) best = resBfd;
+        if (resFfd.totalStockBars < best.totalStockBars) best = resFfd;
 
-        bins.forEach((b) => {
-          const patKey = b.cuts.join('+');
-          const used = Number((stockLen - b.rem).toFixed(2));
-          if (!patternMap[patKey]) patternMap[patKey] = { cuts: b.cuts, used, rem: b.rem, count: 0 };
-          patternMap[patKey].count += 1;
-        });
-
-        if (fullBarsFromLong > 0) {
-          const patKey = `${stockLen.toFixed(2)} (Full/Lap)`;
-          patternMap[patKey] = { cuts: [`${stockLen.toFixed(2)} (Continuous)`], used: stockLen, rem: 0, count: fullBarsFromLong };
-        }
-
-        const patterns = Object.values(patternMap).sort((a, b) => b.count - a.count);
-        const totalStockBars = patterns.reduce((s, p) => s + p.count, 0);
+        const totalStockBars = best.totalStockBars;
         const totalStockLenFt = totalStockBars * stockLen;
         const scrapFt = Math.max(0, totalStockLenFt - netLenFt);
         const scrapPct = totalStockLenFt > 0 ? (scrapFt / totalStockLenFt) * 100 : 0;
+        const savedBars = Math.max(0, naiveStockBars - totalStockBars);
 
         results.push({
           dia,
           totalStockBars,
+          naiveStockBars,
+          savedBars,
           netLenFt,
           totalStockLenFt,
           scrapFt,
           scrapPct,
           hasLongSplit,
-          patterns
+          patterns: best.patterns
         });
       });
 
@@ -3354,6 +3543,7 @@
           return `<div class="flex flex-wrap items-center gap-1.5 px-2 py-1 rounded bg-emerald-50/80 border border-emerald-200 text-[11px] text-emerald-950 tabular-nums">
             <strong>${r.dia}mm:</strong> <span>${r.totalStockBars.toLocaleString('en-IN')}×${stockLen}'</span>
             <span class="${r.scrapPct <= 3 ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}">(Scrap ${r.scrapFt.toFixed(1)}' / ${r.scrapPct.toFixed(1)}%)</span>
+            ${r.savedBars > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Saved ${r.savedBars} bar${r.savedBars > 1 ? 's' : ''}</span>` : ''}
             ${topPatsHtml}${extraPats}
           </div>`;
         }).join('');
@@ -3392,7 +3582,17 @@
           const sumStockLen = masterOpt.reduce((s, r) => s + r.totalStockLenFt, 0);
           const sumScrapFt = Math.max(0, sumStockLen - sumNetLen);
           const sumScrapPct = sumStockLen > 0 ? (sumScrapFt / sumStockLen) * 100 : 0;
+          const sumSavedBars = masterOpt.reduce((s, r) => s + (r.savedBars || 0), 0);
           const sumBbsWt = Math.round(Object.values(diaWtMap).reduce((a, b) => a + b, 0));
+          const savedBadgeEl = el('bbsMasterSavedBadge');
+          if (savedBadgeEl) {
+            if (sumSavedBars > 0) {
+              savedBadgeEl.textContent = `Saved ${sumSavedBars} Stock Bar${sumSavedBars > 1 ? 's' : ''} vs Single-Size Cut`;
+              savedBadgeEl.classList.remove('hidden');
+            } else {
+              savedBadgeEl.classList.add('hidden');
+            }
+          }
 
           masterBox.innerHTML = `
             <table class="w-full text-left border-collapse text-[11px] border border-slate-200 bg-white rounded-lg overflow-hidden">
@@ -3402,23 +3602,27 @@
                   <th class="py-1.5 px-2 font-semibold text-right">Total Bars</th>
                   <th class="py-1.5 px-2 font-semibold text-right">Net Cut Len</th>
                   <th class="py-1.5 px-2 font-semibold text-right">Stock Bars (${stockLen}')</th>
-                  <th class="py-1.5 px-2 font-semibold text-right">Stock Len (ft)</th>
-                  <th class="py-1.5 px-2 font-semibold text-right">Off-Cut Scrap</th>
+                  <th class="py-1.5 px-2 font-semibold text-right">Combined Scrap</th>
                   <th class="py-1.5 px-2 font-semibold text-right">BBS Wt (+5%)</th>
+                  <th class="py-1.5 px-2 font-semibold">Cross-Section Optimized Cutting Plan (All Items Combined)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
-                ${masterOpt.map((r) => `
+                ${masterOpt.map((r) => {
+                  const allPats = r.patterns.map((p) => `${p.count}×[${p.cuts.map((c) => c + "'").join('+')}|Rem ${p.rem.toFixed(1)}']`);
+                  const top2 = allPats.slice(0, 2).map((t) => `<span class="inline-block mr-1 mb-0.5 font-mono text-[10px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 text-slate-800">${t}</span>`).join('');
+                  const extra = allPats.length > 2 ? `<details class="inline-block"><summary class="cursor-pointer text-[10px] font-bold text-indigo-700">+${allPats.length - 2} more</summary><div class="mt-1 flex flex-wrap gap-1">${allPats.slice(2).map((t) => `<span class="font-mono text-[10px] bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200 text-slate-700">${t}</span>`).join('')}</div></details>` : '';
+                  return `
                   <tr>
-                    <td class="py-1 px-2 font-bold text-indigo-800">${r.dia} mm</td>
-                    <td class="py-1 px-2 text-right tabular-nums">${(diaBarsMap[r.dia] || 0).toLocaleString('en-IN')}</td>
-                    <td class="py-1 px-2 text-right tabular-nums">${r.netLenFt.toFixed(1)} ft (${(r.netLenFt * 0.3048).toFixed(1)} m)</td>
-                    <td class="py-1 px-2 text-right font-bold tabular-nums">${r.totalStockBars.toLocaleString('en-IN')} Nos</td>
-                    <td class="py-1 px-2 text-right tabular-nums">${r.totalStockLenFt.toFixed(1)}</td>
-                    <td class="py-1 px-2 text-right tabular-nums ${r.scrapPct <= 3 ? 'text-emerald-700 font-semibold' : 'text-amber-700'}">${r.scrapFt.toFixed(1)} ft (${r.scrapPct.toFixed(1)}%)</td>
-                    <td class="py-1 px-2 text-right font-semibold tabular-nums">${Math.round(diaWtMap[r.dia] || 0).toLocaleString('en-IN')} kg</td>
-                  </tr>
-                `).join('')}
+                    <td class="py-1.5 px-2 font-bold text-indigo-800 whitespace-nowrap">${r.dia} mm</td>
+                    <td class="py-1.5 px-2 text-right tabular-nums">${(diaBarsMap[r.dia] || 0).toLocaleString('en-IN')}</td>
+                    <td class="py-1.5 px-2 text-right tabular-nums whitespace-nowrap">${r.netLenFt.toFixed(1)} ft</td>
+                    <td class="py-1.5 px-2 text-right font-bold tabular-nums whitespace-nowrap">${r.totalStockBars.toLocaleString('en-IN')} Nos${r.savedBars > 0 ? ` <span class="ml-1 text-[10px] px-1 py-0.5 rounded bg-emerald-100 text-emerald-800">-${r.savedBars}</span>` : ''}</td>
+                    <td class="py-1.5 px-2 text-right tabular-nums whitespace-nowrap ${r.scrapPct <= 3 ? 'text-emerald-700 font-semibold' : 'text-amber-700'}">${r.scrapFt.toFixed(1)}' (${r.scrapPct.toFixed(1)}%)</td>
+                    <td class="py-1.5 px-2 text-right font-semibold tabular-nums whitespace-nowrap">${Math.round(diaWtMap[r.dia] || 0).toLocaleString('en-IN')} kg</td>
+                    <td class="py-1.5 px-2">${top2}${extra}</td>
+                  </tr>`;
+                }).join('')}
               </tbody>
               <tfoot>
                 <tr class="bg-slate-100 border-t border-slate-300 font-bold text-slate-900">
@@ -3426,9 +3630,9 @@
                   <td class="py-1.5 px-2 text-right tabular-nums">${Object.values(diaBarsMap).reduce((a, b) => a + b, 0).toLocaleString('en-IN')}</td>
                   <td class="py-1.5 px-2 text-right tabular-nums">${sumNetLen.toFixed(1)} ft</td>
                   <td class="py-1.5 px-2 text-right tabular-nums">${sumStockBars.toLocaleString('en-IN')} Nos</td>
-                  <td class="py-1.5 px-2 text-right tabular-nums">${sumStockLen.toFixed(1)}</td>
-                  <td class="py-1.5 px-2 text-right tabular-nums text-emerald-700">${sumScrapFt.toFixed(1)} ft (${sumScrapPct.toFixed(2)}%)</td>
+                  <td class="py-1.5 px-2 text-right tabular-nums text-emerald-700">${sumScrapFt.toFixed(1)}' (${sumScrapPct.toFixed(2)}%)</td>
                   <td class="py-1.5 px-2 text-right tabular-nums">${sumBbsWt.toLocaleString('en-IN')} kg</td>
+                  <td class="py-1.5 px-2 text-[10px] font-normal text-emerald-800">Off-cuts automatically adjusted across all structural sections</td>
                 </tr>
               </tfoot>
             </table>`;
