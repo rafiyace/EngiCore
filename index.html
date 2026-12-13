@@ -327,7 +327,7 @@
             <input id="rateKhoa" type="number" min="0" value="0" placeholder="Rate activates Khoa" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div>
-            <label for="rateExcavation" class="block text-[11px] font-semibold text-slate-600 mb-1">Excavation (৳ / CFT)</label>
+            <label for="rateExcavation" class="block text-[11px] font-semibold text-slate-600 mb-1">Backfilling / Earth (৳ / CFT)</label>
             <input id="rateExcavation" type="number" min="5" value="18" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div>
@@ -425,8 +425,9 @@
 
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
-              <div class="text-[11px] text-slate-500">Total Excavation</div>
+              <div class="text-[11px] text-slate-500">Total Excavation (Dig)</div>
               <div id="stExcavationCft" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">0 CFT</div>
+              <div id="stBackfillCft" class="text-[10px] font-semibold text-emerald-700 tabular-nums mt-0.5">Backfill (Owner): 0 CFT</div>
             </div>
             <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
               <div class="text-[11px] text-slate-500">Total Concrete</div>
@@ -3857,6 +3858,20 @@
 
       return {
         totalExcCft,
+        netBackfillCft: (() => {
+          const footWet = (byCategory.footing && byCategory.footing.wetCft) || 0;
+          const scWet = (byCategory.shortColumn && byCategory.shortColumn.wetCft) || 0;
+          let septicOuter = 0;
+          if (activeCategories.septicTank !== false) {
+            const stMult2 = getCategoryMultiplier('septicTank');
+            (structuralData.septicTank || []).forEach((stItem) => {
+              const nos = Math.max(0, Number(stItem.nos) || 0) * stMult2;
+              const t = (Number(stItem.tIn) || 6) / 12;
+              septicOuter += nos * ((Number(stItem.l) || 0) + 2 * t) * ((Number(stItem.w) || 0) + 2 * t) * ((Number(stItem.h) || 0) + 2 * t);
+            });
+          }
+          return Math.max(0, Math.round(totalExcCft - (footWet + scWet + septicOuter)));
+        })(),
         totalWetCft,
         totalCement: Math.ceil(totalCement),
         totalSand: Math.ceil(totalSand),
@@ -5302,7 +5317,11 @@
       }
 
       // Update Structural Summary Banner
+      const netBackfill = Math.max(0, st.netBackfillCft !== undefined ? st.netBackfillCft : Math.round(st.totalExcCft));
       el('stExcavationCft').textContent = `${Math.round(st.totalExcCft).toLocaleString('en-IN')} CFT`;
+      if (el('stBackfillCft')) {
+        el('stBackfillCft').textContent = `Backfill (Owner): ${netBackfill.toLocaleString('en-IN')} CFT • ${formatBDT(netBackfill * d.rates.excavation)}`;
+      }
       el('stConcreteCft').textContent = `${Math.round(st.totalWetCft).toLocaleString('en-IN')} CFT`;
       const concreteMatCost =
         st.totalCement * d.rates.cement +
@@ -5320,7 +5339,7 @@
       el('stSandAgg').textContent = `${st.totalSand.toLocaleString('en-IN')} / ${st.totalAgg.toLocaleString('en-IN')} CFT`;
 
       const structOnlyCost =
-        Math.round(st.totalExcCft) * d.rates.excavation +
+        netBackfill * d.rates.excavation +
         st.totalRodKg * d.rates.rod +
         st.totalCement * d.rates.cement +
         Math.ceil((st.totalRccSand || 0) * 0.5) * d.rates.selectionSand +
@@ -5375,8 +5394,8 @@
         });
         const rodScopeText = selectedStructLabels.length > 0 ? selectedStructLabels.join(', ') : 'Selected RCC Items';
 
-        if (qtyExcCft > 0) {
-          rows.push({ id: 'excavation', name: 'Excavation / Earthwork (Selected Items)', unit: 'CFT', qty: qtyExcCft, rate: d.rates.excavation, cost: qtyExcCft * d.rates.excavation, cat: 'structure', custom: false });
+        if (netBackfill > 0 || qtyExcCft > 0) {
+          rows.push({ id: 'excavation', name: `Earth Backfilling (Owner — Net after Substructure, Total Exc: ${qtyExcCft.toLocaleString('en-IN')} CFT)`, unit: 'CFT', qty: netBackfill, rate: d.rates.excavation, cost: netBackfill * d.rates.excavation, cat: 'structure', custom: false });
         }
         if (qtyRodKg > 0) {
           rows.push({ id: 'rod', name: `MS Rebar (${rodScopeText})`, unit: 'kg', qty: qtyRodKg, rate: d.rates.rod, cost: qtyRodKg * d.rates.rod, cat: 'structure', custom: false });
@@ -6753,6 +6772,7 @@
       const locSandMat = calcMode === 'detailed' ? (Math.max(0, st.totalSand - selSandMat) + masSandMat) : (Math.max(0, rccSandMat - selSandMat) + masSandMat);
       const brickQty = (st.customMasonrySqft || 0) > 0 ? st.customMasonryBricks : Math.round(area * 28);
       const excQty = calcMode === 'detailed' ? Math.round(st.totalExcCft) : 0;
+      const backfillQty = calcMode === 'detailed' ? Math.max(0, st.netBackfillCft !== undefined ? st.netBackfillCft : excQty) : 0;
 
       if (d.rates.aggType === 'khoa') {
         const khoaBricksMat = Math.ceil(aggQty * 9.5);
@@ -6764,8 +6784,8 @@
       if (selSandMat > 0) matRows.push({ sl: sl++, name: 'Selection / Sylhet Sand (RCC Only — 50%)', qty: selSandMat, unit: 'CFT', rate: d.rates.selectionSand, cost: selSandMat * d.rates.selectionSand });
       matRows.push({ sl: sl++, name: 'Local Sand (50% RCC + 100% Masonry/Plaster)', qty: locSandMat, unit: 'CFT', rate: d.rates.sand, cost: locSandMat * d.rates.sand });
       matRows.push({ sl: sl++, name: '1st Class Red Bricks', qty: brickQty, unit: 'Pcs', rate: d.rates.brick, cost: brickQty * d.rates.brick });
-      if (excQty > 0) {
-        matRows.push({ sl: sl++, name: 'Excavation / Earthwork', qty: excQty, unit: 'CFT', rate: d.rates.excavation, cost: excQty * d.rates.excavation });
+      if (backfillQty > 0 || excQty > 0) {
+        matRows.push({ sl: sl++, name: `Earth Backfilling (Owner — Total Exc: ${excQty.toLocaleString('en-IN')} CFT)`, qty: backfillQty, unit: 'CFT', rate: d.rates.excavation, cost: backfillQty * d.rates.excavation });
       }
 
       const totalMatCost = matRows.reduce((s, r) => s + r.cost, 0);
@@ -6919,7 +6939,7 @@
         <div class="bg-white rounded-2xl border border-slate-300 p-5 space-y-3 pdf-page">
           <h3 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-2">1. Executive Summary & Bill of Quantities (BOQ)</h3>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">Excavation: <strong>${Math.round(st.totalExcCft).toLocaleString('en-IN')} CFT</strong></div>
+            <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">Excavation: <strong>${Math.round(st.totalExcCft).toLocaleString('en-IN')} CFT</strong><div class="text-[10px] text-emerald-700 font-semibold mt-0.5">Backfill (Owner): ${(st.netBackfillCft !== undefined ? st.netBackfillCft : Math.round(st.totalExcCft)).toLocaleString('en-IN')} CFT</div></div>
             <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">Total Concrete: <strong>${Math.round(st.totalWetCft).toLocaleString('en-IN')} CFT</strong>${(() => {
               const wc = Math.max(0, st.totalWetCft || 0);
               if (wc <= 0) return '';
