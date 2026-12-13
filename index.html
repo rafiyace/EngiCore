@@ -5217,7 +5217,7 @@
         const cntEl = el('dashSavedCount');
         const listEl = el('dashSavedList');
         if (!cntEl || !listEl || typeof getSavedProjects !== 'function') return;
-        const projects = getSavedProjects().slice().sort((a, b) => String(a.id || '').localeCompare(String(b.id || '')));
+        const projects = sortProjectsByCode(getSavedProjects());
         cntEl.textContent = `${toBnNum(projects.length)}`;
         if (projects.length === 0) {
           listEl.innerHTML = '<div class="text-xs text-slate-500 py-1">No saved projects yet. Use <strong>Profile → Save</strong> Save a project from Dashboard or Profile to see it listed here by ID.</div>';
@@ -5242,7 +5242,7 @@
                   const costTxt = p.totalCost ? formatBDT(p.totalCost) : '—';
                   return `
                     <tr class="hover:bg-slate-50">
-                      <td class="py-2 px-2.5 text-center font-bold text-slate-700">${toBnNum(idx + 1)}.</td>
+                      <td class="py-2 px-2.5 text-center font-bold text-slate-700">${idx + 1}.</td>
                       <td class="py-2 px-2.5 font-mono text-[11px] font-semibold text-indigo-700">${escapeHtml(code)}</td>
                       <td class="py-2 px-2.5 font-semibold text-slate-900">${escapeHtml(pTitle)}</td>
                       <td class="py-2 px-2.5 text-center text-slate-600">${p.floors || 1} Floor (${areaTxt})</td>
@@ -6096,6 +6096,14 @@
       return MASTER_STORAGE_KEY;
     }
 
+    function sortProjectsByCode(list) {
+      return (list || []).slice().sort((a, b) => {
+        const ca = String(a.projectCode || a.id || '').trim();
+        const cb = String(b.projectCode || b.id || '').trim();
+        return ca.localeCompare(cb, undefined, { numeric: true, sensitivity: 'base' });
+      });
+    }
+
     function getSavedProjects() {
       try {
         const activeKey = getActiveStorageKey();
@@ -6296,7 +6304,7 @@
         duplicates.forEach((dup) => deleteProjectFromCloud(dup.id));
         const list = existingList.filter((item) => !isSameProj(item));
         list.unshift(entry);
-        persistProjectsList(list);
+        persistProjectsList(sortProjectsByCode(list));
         window.activeProjectId = entry.id;
         if (el('dashActiveProjIdBadge')) {
           el('dashActiveProjIdBadge').textContent = entry.projectCode;
@@ -6383,7 +6391,7 @@
     function renderProjectsModalList() {
       const listEl = el('savedProjectsList');
       listEl.innerHTML = '';
-      const userSaved = getSavedProjects();
+      const userSaved = sortProjectsByCode(getSavedProjects());
       const all = [...userSaved, ...BUILTIN_PRESETS];
 
       all.forEach((p) => {
