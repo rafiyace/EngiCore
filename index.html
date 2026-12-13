@@ -431,6 +431,7 @@
             <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
               <div class="text-[11px] text-slate-500">Total Concrete</div>
               <div id="stConcreteCft" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">0 CFT</div>
+              <div id="stConcretePerCft" class="text-[10px] font-semibold text-emerald-700 tabular-nums mt-0.5">৳ 0/CFT</div>
             </div>
             <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
               <div class="text-[11px] text-slate-500">Total Rebar (All Dia)</div>
@@ -5303,6 +5304,17 @@
       // Update Structural Summary Banner
       el('stExcavationCft').textContent = `${Math.round(st.totalExcCft).toLocaleString('en-IN')} CFT`;
       el('stConcreteCft').textContent = `${Math.round(st.totalWetCft).toLocaleString('en-IN')} CFT`;
+      const concreteMatCost =
+        st.totalCement * d.rates.cement +
+        Math.ceil((st.totalRccSand || 0) * 0.5) * d.rates.selectionSand +
+        (Math.ceil((st.totalRccSand || 0) * 0.5) + (st.sandPileSand || 0)) * d.rates.sand +
+        st.totalAgg * d.rates.aggregate;
+      const wetCftVal = Math.max(0, st.totalWetCft || 0);
+      const concMatPerCft = wetCftVal > 0 ? Math.round(concreteMatCost / wetCftVal) : 0;
+      const concWithRebarPerCft = wetCftVal > 0 ? Math.round((concreteMatCost + st.totalRodKg * d.rates.rod) / wetCftVal) : 0;
+      if (el('stConcretePerCft')) {
+        el('stConcretePerCft').textContent = `৳ ${concMatPerCft.toLocaleString('en-IN')}/CFT (Mix) • ৳ ${concWithRebarPerCft.toLocaleString('en-IN')}/CFT (+Rebar)`;
+      }
       el('stRodKg').textContent = `${st.totalRodKg.toLocaleString('en-IN')} kg (${(st.totalRodKg / 1000).toFixed(2)} Ton)`;
       el('stCementBags').textContent = `${st.totalCement.toLocaleString('en-IN')} Bags`;
       el('stSandAgg').textContent = `${st.totalSand.toLocaleString('en-IN')} / ${st.totalAgg.toLocaleString('en-IN')} CFT`;
@@ -6908,7 +6920,14 @@
           <h3 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-2">1. Executive Summary & Bill of Quantities (BOQ)</h3>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">Excavation: <strong>${Math.round(st.totalExcCft).toLocaleString('en-IN')} CFT</strong></div>
-            <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">Total Concrete: <strong>${Math.round(st.totalWetCft).toLocaleString('en-IN')} CFT</strong></div>
+            <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">Total Concrete: <strong>${Math.round(st.totalWetCft).toLocaleString('en-IN')} CFT</strong>${(() => {
+              const wc = Math.max(0, st.totalWetCft || 0);
+              if (wc <= 0) return '';
+              const cmc = st.totalCement * d.rates.cement + Math.ceil((st.totalRccSand || 0) * 0.5) * d.rates.selectionSand + (Math.ceil((st.totalRccSand || 0) * 0.5) + (st.sandPileSand || 0)) * d.rates.sand + st.totalAgg * d.rates.aggregate;
+              const mc = Math.round(cmc / wc);
+              const rc = Math.round((cmc + st.totalRodKg * d.rates.rod) / wc);
+              return `<div class="text-[10px] text-emerald-700 font-semibold mt-0.5">৳ ${mc.toLocaleString('en-IN')}/CFT (Mix) • ৳ ${rc.toLocaleString('en-IN')}/CFT (+Rebar)</div>`;
+            })()}</div>
             <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">Total Rebar: <strong>${st.totalRodKg.toLocaleString('en-IN')} kg</strong></div>
             <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">Total Cement (Grand Total): <strong>${totalCemAll.toLocaleString('en-IN')} Bags</strong></div>
           </div>
