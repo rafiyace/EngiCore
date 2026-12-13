@@ -5442,7 +5442,7 @@
         const greyCostDet = rows.reduce((sum, r) => sum + r.cost, 0);
         const isAutoFinDet = el('autoFinishing').checked;
         const contFracDet = Math.max(0, Number(d.contingencyPct) || 0) / 100;
-        const finFracDet = contFracDet < 0.5 ? (0.5 - contFracDet) / (1 + contFracDet) : 0;
+        const finFracDet = contFracDet < 1 ? (1 - contFracDet) / (1 + contFracDet) : 0;
         const finCostDet = isAutoFinDet ? Math.round(greyCostDet * finFracDet) : Math.round(area * d.rates.finishing);
         const finRateDet = area > 0 ? Math.round(finCostDet / area) : 0;
         if (isAutoFinDet) el('rateFinishing').value = finRateDet;
@@ -5491,7 +5491,7 @@
         const greyCostQuick = rows.reduce((sum, r) => sum + r.cost, 0);
         const isAutoFinQuick = el('autoFinishing').checked;
         const contFracQk = Math.max(0, Number(d.contingencyPct) || 0) / 100;
-        const finFracQk = contFracQk < 0.5 ? (0.5 - contFracQk) / (1 + contFracQk) : 0;
+        const finFracQk = contFracQk < 1 ? (1 - contFracQk) / (1 + contFracQk) : 0;
         const finCostQuick = isAutoFinQuick ? Math.round(greyCostQuick * finFracQk) : Math.round(area * d.rates.finishing);
         const finRateQuick = area > 0 ? Math.round(finCostQuick / area) : 0;
         if (isAutoFinQuick) el('rateFinishing').value = finRateQuick;
@@ -5511,9 +5511,11 @@
         rows.push({ id: item.id, name: item.name, unit: item.unit, qty: item.qty, rate: item.rate, cost: Math.round(item.qty * item.rate), cat: 'extras', custom: true });
       });
 
-      const subTotal = rows.reduce((s, r) => s + r.cost, 0);
+      const buildingSubTotal = rows
+        .filter((r) => r.id !== 'boundary' && r.id !== 'lift' && !r.custom)
+        .reduce((s, r) => s + r.cost, 0);
       if (d.contingencyPct > 0) {
-        const contCost = Math.round(subTotal * (d.contingencyPct / 100));
+        const contCost = Math.round(buildingSubTotal * (d.contingencyPct / 100));
         rows.push({ id: 'contingency', name: `Contingency / Miscellaneous Reserve (${d.contingencyPct}%)`, unit: 'Lump Sum', qty: 1, rate: contCost, cost: contCost, cat: 'extras', custom: false });
       }
 
