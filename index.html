@@ -335,14 +335,24 @@
             <input id="rateLabor" type="number" min="150" value="380" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div class="col-span-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <label for="rateFinishing" class="text-[11px] font-bold text-slate-700">Finishing Cost (৳ / Sq.Ft)</label>
               <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 cursor-pointer">
                 <input id="autoFinishing" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-600 rounded" />
-                <span>Finishing + Contingency = 50% of Construction Cost</span>
+                <span>Combined Finishing (30%–35% of Total Cost)</span>
               </label>
             </div>
-            <input id="rateFinishing" type="number" min="0" value="0" readonly class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 bg-slate-100 text-slate-700 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <div class="grid grid-cols-3 gap-2 items-center">
+              <div class="col-span-2">
+                <input id="rateFinishing" type="number" min="0" value="0" readonly class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 bg-slate-100 text-slate-700 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <div class="flex items-center gap-1">
+                  <input id="finCombinedPct" type="number" min="20" max="45" step="0.5" value="32" title="Finishing % of Total Cost (30%–35%)" class="w-full px-2 py-1.5 text-xs font-bold rounded-lg border border-emerald-300 bg-white text-emerald-900 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
+                  <span class="text-xs font-bold text-emerald-800">%</span>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="col-span-2 grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
             <div>
@@ -538,7 +548,7 @@
         <div id="boq-sub-bbs" class="boq-sub-panel space-y-5">
 
         <!-- Category Quick Jump Pills -->
-        <div class="flex flex-wrap gap-1.5 no-print" id="structJumpBar"></div>
+        <div class="sticky top-14 z-20 flex flex-wrap gap-1.5 no-print bg-slate-50/95 backdrop-blur-md border border-slate-200 rounded-2xl p-3 shadow-md max-h-[42vh] overflow-y-auto" id="structJumpBar"></div>
 
         <!-- Dynamic 10 Structural Sections Container -->
         <div id="structuralSectionsContainer" class="space-y-4"></div>
@@ -573,7 +583,9 @@
                   <th class="py-2.5 px-2 font-semibold text-center w-12">SL</th>
                   <th class="py-2.5 px-3 font-semibold">Item Description</th>
                   <th class="py-2.5 px-3 font-semibold">Unit</th>
-                  <th class="py-2.5 px-3 font-semibold text-right">Qty</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">1 Floor Qty</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">Floors</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Total Qty</th>
                   <th class="py-2.5 px-3 font-semibold text-right">Unit Rate (৳)</th>
                   <th class="py-2.5 px-3 font-semibold text-right">Total Cost (৳)</th>
                   <th class="py-2.5 px-3 font-semibold text-right">Part (%)</th>
@@ -583,7 +595,7 @@
               <tbody id="boqTableBody" class="divide-y divide-slate-100"></tbody>
               <tfoot>
                 <tr class="border-t-2 border-slate-300 bg-slate-50 font-bold text-slate-900">
-                  <td colspan="5" class="py-3 px-3 text-right">Grand Total Estimated Cost:</td>
+                  <td colspan="7" class="py-3 px-3 text-right">Grand Total Estimated Cost:</td>
                   <td id="boqTableTotal" class="py-3 px-3 text-right tabular-nums">৳ 0</td>
                   <td class="py-3 px-3 text-right tabular-nums">100%</td>
                   <td class="no-print"></td>
@@ -1782,6 +1794,7 @@
         badge: 'F1, F2, F3...',
         fields: [
           { k: 'name', label: 'Footing Name', type: 'text', w: 'w-24' },
+          { k: 'footingType', label: 'Footing Type', type: 'footingType', w: 'w-28' },
           { k: 'nos', label: 'Nos', type: 'number', step: '1', min: '0', w: 'w-16' },
           { k: 'l', label: 'Length (ft)', type: 'number', step: '0.25', min: '1', w: 'w-20' },
           { k: 'w', label: 'Width (ft)', type: 'number', step: '0.25', min: '1', w: 'w-20' },
@@ -1791,7 +1804,7 @@
           { k: 'mesh', label: 'Mesh', type: 'mesh', w: 'w-20' },
           { k: 'ratio', label: 'Ratio', type: 'ratio', w: 'w-20' }
         ],
-        defaultRow: { name: 'F1 (Corner)', nos: 4, l: 5, w: 5, tIn: 15, barDia: 12, spacing: 6, mesh: 1, ratio: '1:1.5:3' }
+        defaultRow: { name: 'F1 (Corner)', footingType: 'single', nos: 4, l: 5, w: 5, tIn: 15, barDia: 12, spacing: 6, mesh: 1, ratio: '1:1.5:3' }
       },
       {
         key: 'shortColumn',
@@ -1992,7 +2005,16 @@
       { label: 'Ramp & Driveway Slab', mode: 'rcc', item: { name: 'Parking Ramp Casting & Rebar', mode: 'rcc', nos: 1, l: 25, w: 12, h: 0.5, ratio: '1:1.5:3', mainDia: 12, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 1 } },
       { label: 'Mat / Raft Foundation', mode: 'rcc', item: { name: 'Mat / Raft Slab (RCC)', mode: 'rcc', nos: 1, l: 45, w: 32, h: 1.5, ratio: '1:1.5:3', mainDia: 16, mainSpacing: 6, tieDia: 12, spacing: 6, mesh: 2 } },
       { label: 'Sand Pile (Sand Pile)', mode: 'sand_pile', item: { name: 'Sand Pile (12" Dia)', mode: 'sand_pile', nos: 60, diaIn: 12, lenFt: 20, compaction: 1.25 } },
-      { label: 'Macadam', mode: 'macadam', item: { name: 'Sub-base Macadam (Khoa + Local Sand)', mode: 'macadam', hIn: 6, ratio: '2:1', autoSft: true, manualSft: 0 } }
+      { label: 'Macadam', mode: 'macadam', item: { name: 'Sub-base Macadam (Khoa + Local Sand)', mode: 'macadam', hIn: 6, ratio: '2:1', autoSft: true, manualSft: 0 } },
+      { label: 'Shore Pile / Sheet Piling (Basement)', mode: 'rcc', item: { name: 'Shore Pile / Retaining Bracing', mode: 'rcc', nos: 24, l: 1.5, w: 1.5, h: 30, ratio: '1:1.5:3', mainDia: 16, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1 } },
+      { label: 'Dewatering & Submersible Pump', mode: 'qty', item: { name: 'Dewatering (Well-point / Pump)', mode: 'qty', qty: 30, unit: 'Days', rate: 4500 } },
+      { label: 'Basement Waterproofing & Water-Stopper', mode: 'qty', item: { name: 'Waterproofing Membrane & Water-Stopper', mode: 'qty', qty: 2500, unit: 'Sq.Ft', rate: 65 } },
+      { label: 'Brick Flat Soling (BFS)', mode: 'bfs', item: { name: 'Brick Flat Soling (under Footing/Mat)', mode: 'bfs', bricksPerSft: 3.1, sandPerSft: 0.05, autoSft: true, manualSft: 0 } },
+      { label: 'Pile Load & Integrity Test (PIT)', mode: 'qty', item: { name: 'Static Pile Load Test & PIT', mode: 'qty', qty: 2, unit: 'Nos', rate: 150000 } },
+      { label: 'Anti-Termite Soil Treatment', mode: 'qty', item: { name: 'Anti-Termite Chemical Treatment', mode: 'qty', qty: 1440, unit: 'Sq.Ft', rate: 18 } },
+      { label: 'Shear Wall (RCC)', mode: 'rcc', perFloor: true, item: { name: 'Shear Wall (SW1 — Per Floor)', mode: 'rcc', nos: 2, l: 12, w: 0.83, h: 10, ratio: '1:1.5:3', mainDia: 16, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 2 } },
+      { label: 'Parapet Wall & Drop Wall (RCC)', mode: 'rcc', item: { name: 'Roof Parapet & Drop Wall', mode: 'rcc', nos: 1, l: 154, w: 0.42, h: 3.5, ratio: '1:2:4', mainDia: 10, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1 } },
+      { label: 'Expansion Joint & Steel Canopy', mode: 'qty', item: { name: 'Expansion Joint & Front Canopy', mode: 'qty', qty: 1, unit: 'Lump Sum', rate: 180000 } }
     ];
     let customStructuralItems = { excavation: [], pile: [], footing: [] };
     let customCategories = [];
@@ -2702,6 +2724,20 @@
           rodKg: 0,
           rodByDia: {},
           cost: 0
+        };
+      }
+      if (r.mode === 'bfs') {
+        const areaSqft = r.autoSft !== false ? getAutoMacadamSft() : Math.max(0, Number(r.manualSft) || 0);
+        const bricksPerSft = Math.max(1, Number(r.bricksPerSft) || 3.1);
+        const sandPerSft = Math.max(0, Number(r.sandPerSft) || 0.05);
+        const bfsBricks = Math.ceil(areaSqft * bricksPerSft);
+        const sandCft = areaSqft * sandPerSft;
+        return {
+          mode: 'bfs',
+          areaSqft,
+          bfsBricks,
+          sandCft,
+          aggCft: 0, wetCft: 0, cementBags: 0, rodKg: 0, rodDia: 12, cost: 0
         };
       }
       if (r.mode === 'macadam') {
@@ -3743,29 +3779,37 @@
       });
 
       let woodSqft = 0, steelSqft = 0, noneSqft = 0;
-      let woodPropSqft = 0, steelPropSqft = 0;
+      let woodSqft1F = 0, steelSqft1F = 0;
+      let woodPropSqft1F = 0, steelPropSqft1F = 0;
       items.forEach((it) => {
+        const m = Math.max(1, Number(it.mult) || 1);
+        const area1F = it.areaSqft / m;
         if (it.shutterType === 'wood') {
           woodSqft += it.areaSqft;
-          if (it.needsProps) woodPropSqft += it.areaSqft;
+          woodSqft1F += area1F;
+          if (it.needsProps) woodPropSqft1F += area1F;
         } else if (it.shutterType === 'steel') {
           steelSqft += it.areaSqft;
-          if (it.needsProps) steelPropSqft += it.areaSqft;
+          steelSqft1F += area1F;
+          if (it.needsProps) steelPropSqft1F += area1F;
         } else {
           noneSqft += it.areaSqft;
         }
       });
 
-      const woodSheets = woodSqft > 0 ? Math.ceil((woodSqft * 1.10) / 32) : 0; // 8'x4' = 32 sft + 10% wastage
-      const woodTimberCft = woodSqft > 0 ? Number(((woodSqft * 1.10) / 12).toFixed(1)) : 0; // 1" plank CFT
-      const bambooProps = woodPropSqft > 0 ? Math.ceil(woodPropSqft / 5) : 0; // ~1 prop per 5 sft
-      const steelPlates = steelSqft > 0 ? Math.ceil(steelSqft / 6) : 0; // 2'x3' = 6 sft plate equiv.
-      const steelProps = steelPropSqft > 0 ? Math.ceil(steelPropSqft / 6) : 0; // ~1 prop per 6 sft
+      // Reusable formwork & props sized for 1 floor (reused floor-to-floor)
+      const woodSheets = woodSqft1F > 0 ? Math.ceil((woodSqft1F * 1.10) / 32) : 0; // 8'x4' = 32 sft + 10% wastage
+      const woodTimberCft = woodSqft1F > 0 ? Number(((woodSqft1F * 1.10) / 12).toFixed(1)) : 0; // 1" plank CFT
+      const bambooProps = woodPropSqft1F > 0 ? Math.ceil(woodPropSqft1F / 5) : 0; // ~1 prop per 5 sft (1 floor)
+      const steelPlates = steelSqft1F > 0 ? Math.ceil(steelSqft1F / 6) : 0; // 2'x3' = 6 sft plate equiv. (1 floor)
+      const steelProps = steelPropSqft1F > 0 ? Math.ceil(steelPropSqft1F / 6) : 0; // ~1 prop per 6 sft (1 floor)
 
       return {
         items,
         woodSqft,
         steelSqft,
+        woodSqft1F,
+        steelSqft1F,
         noneSqft,
         totalSqft: woodSqft + steelSqft,
         woodSheets,
@@ -3843,6 +3887,34 @@
       return { totalRodKg, wireKg, woodSqft: shData.woodSqft, nailsKg, areas, polySqft, polyKg, selectedLabels, optDefs, wireRate, nailsRate, polyRate, wireCost, nailsCost, polyCost, totalCost };
     }
 
+    function buildShutterRowSelectHTML(it, compact) {
+      const cls = compact
+        ? 'px-1.5 py-0.5 rounded border text-[9.5px] font-semibold outline-none cursor-pointer ' + (it.shutterType === 'steel' ? 'bg-sky-50 border-sky-200 text-sky-900' : it.shutterType === 'none' ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-amber-50 border-amber-200 text-amber-900')
+        : 'px-2 py-1 rounded-lg border text-[11px] font-semibold outline-none cursor-pointer ' + (it.shutterType === 'steel' ? 'bg-sky-50 border-sky-200 text-sky-900' : it.shutterType === 'none' ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-amber-50 border-amber-200 text-amber-900');
+      return `<select data-sh-row-type="1" data-cat="${escapeHtml(it.catKey)}" data-cc-idx="${it.ccIdx}" data-row-idx="${it.rowIdx}" class="${cls}">
+        <option value="wood" ${it.shutterType === 'wood' ? 'selected' : ''}>Wood &amp; Bamboo</option>
+        <option value="steel" ${it.shutterType === 'steel' ? 'selected' : ''}>Steel Shutter</option>
+        <option value="none" ${it.shutterType === 'none' ? 'selected' : ''}>None</option>
+      </select>`;
+    }
+
+
+    document.addEventListener('change', (e) => {
+      const sel = e.target && e.target.closest ? e.target.closest('[data-sh-row-type="1"]') : null;
+      if (!sel) return;
+      const catKey = sel.getAttribute('data-cat') || '';
+      const ccIdx = Number(sel.getAttribute('data-cc-idx'));
+      const rowIdx = Number(sel.getAttribute('data-row-idx'));
+      const val = sel.value;
+      if (ccIdx >= 0 && customCategories[ccIdx] && customCategories[ccIdx].items && customCategories[ccIdx].items[rowIdx]) {
+        customCategories[ccIdx].items[rowIdx].shutterType = val;
+      } else if (structuralData[catKey] && structuralData[catKey][rowIdx]) {
+        structuralData[catKey][rowIdx].shutterType = val;
+      }
+      if (typeof calculateEstimate === 'function') calculateEstimate();
+      if (typeof saveDraftState === 'function') saveDraftState();
+    });
+
     function renderShutteringSchedule() {
       const box = el('shutteringSummaryBox');
       const woodBadge = el('shutterWoodBadge');
@@ -3854,20 +3926,20 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-amber-950">Wood &amp; Bamboo Shuttering</span>
+              <span class="text-xs font-bold text-amber-950">Wood &amp; Bamboo <span class="text-[10px] font-normal text-amber-700">(1F Reusable Set)</span></span>
               <span class="text-sm font-black text-amber-900 tabular-nums">${Math.round(sh.woodSqft).toLocaleString('en-IN')} Sq.Ft</span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 text-[11px] pt-1 border-t border-amber-200/70">
               <div class="bg-white/80 rounded-lg px-2 py-1 border border-amber-200/60">
-                <div class="text-[10px] text-slate-500">Plywood (8'×4')</div>
+                <div class="text-[10px] text-slate-500">Plywood (1F Set)</div>
                 <div class="font-bold text-slate-900 tabular-nums">${sh.woodSheets.toLocaleString('en-IN')} Sheets</div>
               </div>
               <div class="bg-white/80 rounded-lg px-2 py-1 border border-amber-200/60">
-                <div class="text-[10px] text-slate-500">1" Wood Plank</div>
+                <div class="text-[10px] text-slate-500">1" Plank (1F Set)</div>
                 <div class="font-bold text-slate-900 tabular-nums">${sh.woodTimberCft.toLocaleString('en-IN')} CFT</div>
               </div>
               <div class="bg-white/80 rounded-lg px-2 py-1 border border-amber-200/60">
-                <div class="text-[10px] text-slate-500">Bamboo/Balli Props</div>
+                <div class="text-[10px] text-slate-500">Bamboo Props (1F)</div>
                 <div class="font-bold text-slate-900 tabular-nums">${sh.bambooProps.toLocaleString('en-IN')} Pcs</div>
               </div>
             </div>
@@ -3875,7 +3947,7 @@
 
           <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-3 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-sky-950">Steel Shuttering</span>
+              <span class="text-xs font-bold text-sky-950">Steel Shuttering <span class="text-[10px] font-normal text-sky-700">(1F Reusable Set)</span></span>
               <span class="text-sm font-black text-sky-900 tabular-nums">${Math.round(sh.steelSqft).toLocaleString('en-IN')} Sq.Ft</span>
             </div>
             <div class="grid grid-cols-2 gap-1.5 text-[11px] pt-1 border-t border-sky-200/70">
@@ -3898,8 +3970,8 @@
       }
       const boqBox = el('boqShutteringContainer');
       if (boqBox) {
-        const activeItems = sh.items.filter((it) => it.shutterType !== 'none' && it.areaSqft > 0);
-        if (activeItems.length === 0) {
+        const allShItems = sh.items.filter((it) => it.areaSqft > 0);
+        if (allShItems.length === 0) {
           boqBox.innerHTML = '<div class="text-xs text-slate-500 py-2">No active structural concrete items for shuttering calculation.</div>';
         } else {
           boqBox.innerHTML = `
@@ -3912,25 +3984,31 @@
                     <th class="py-2 px-3 font-semibold">Element</th>
                     <th class="py-2 px-3 font-semibold">Formwork Calculation</th>
                     <th class="py-2 px-3 font-semibold text-center">Shuttering Type</th>
-                    <th class="py-2 px-3 font-semibold text-right">Area (Sq.Ft)</th>
+                    <th class="py-2 px-3 font-semibold text-right">1 Floor (Sq.Ft)</th>
+                    <th class="py-2 px-2 font-semibold text-center">Floors</th>
+                    <th class="py-2 px-3 font-semibold text-right">Total Area (Sq.Ft)</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${activeItems.map((it, idx) => `
-                    <tr class="hover:bg-slate-50/70">
+                  ${allShItems.map((it, idx) => {
+                    const mFloors = Math.max(1, Number(it.mult) || 1);
+                    const oneArea = it.areaSqft / mFloors;
+                    const isNone = it.shutterType === 'none';
+                    return `
+                    <tr class="hover:bg-slate-50/70 ${isNone ? 'opacity-60' : ''}">
                       <td class="py-1.5 px-2 text-center text-slate-500 tabular-nums">${idx + 1}</td>
-                      <td class="py-1.5 px-3 font-semibold text-slate-800">${escapeHtml(it.element)}${it.multLabel ? ` <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">${it.multLabel}</span>` : ''}</td>
+                      <td class="py-1.5 px-3 font-semibold text-slate-800">${escapeHtml(it.element)}</td>
                       <td class="py-1.5 px-3 text-slate-600 tabular-nums">${escapeHtml(it.formulaNote)}</td>
-                      <td class="py-1.5 px-3 text-center">
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${it.shutterType === 'steel' ? 'bg-sky-100 text-sky-900' : 'bg-amber-100 text-amber-900'}">${it.shutterType === 'steel' ? 'Steel Shutter' : 'Wood &amp; Bamboo'}</span>
-                      </td>
-                      <td class="py-1.5 px-3 text-right font-bold text-slate-900 tabular-nums">${it.areaSqft.toFixed(1)}</td>
-                    </tr>
-                  `).join('')}
+                      <td class="py-1.5 px-3 text-center">${buildShutterRowSelectHTML(it, false)}</td>
+                      <td class="py-1.5 px-3 text-right text-slate-700 tabular-nums">${isNone ? '—' : oneArea.toFixed(1)}</td>
+                      <td class="py-1.5 px-2 text-center font-bold text-emerald-700 tabular-nums">${mFloors > 1 ? '×' + mFloors : '1'}</td>
+                      <td class="py-1.5 px-3 text-right font-bold text-slate-900 tabular-nums">${isNone ? '0.0' : it.areaSqft.toFixed(1)}</td>
+                    </tr>`;
+                  }).join('')}
                 </tbody>
                 <tfoot>
                   <tr class="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-900">
-                    <td colspan="4" class="py-2 px-3 text-right">Total Active Shuttering (Wood: ${Math.round(sh.woodSqft).toLocaleString('en-IN')} + Steel: ${Math.round(sh.steelSqft).toLocaleString('en-IN')}):</td>
+                    <td colspan="6" class="py-2 px-3 text-right">Total Active Shuttering (Wood: ${Math.round(sh.woodSqft).toLocaleString('en-IN')} + Steel: ${Math.round(sh.steelSqft).toLocaleString('en-IN')}):</td>
                     <td class="py-2 px-3 text-right tabular-nums">${Math.round(sh.totalSqft).toLocaleString('en-IN')} Sq.Ft</td>
                   </tr>
                 </tfoot>
@@ -4291,6 +4369,8 @@
       let sandPileSand = 0;
       let macadamSand = 0;
       let macadamKhoa = 0;
+      let bfsBricks = 0;
+      let bfsSand = 0;
       let totalAgg = 0;
       const rodByDiaAll = {};
       const byCategory = {};
@@ -4379,6 +4459,10 @@
             ccAgg += res.aggCft * mult;
             macadamSand += res.sandCft * mult;
             macadamKhoa += res.aggCft * mult;
+          } else if (res.mode === 'bfs') {
+            ccSand += res.sandCft * mult;
+            bfsBricks += res.bfsBricks * mult;
+            bfsSand += res.sandCft * mult;
           } else if (res.mode === 'sand_pile') {
             ccSand += res.sandCft * mult;
             sandPileSand += res.sandCft * mult;
@@ -4406,7 +4490,7 @@
         const ccCemCeil = Math.ceil(ccCem);
         const ccSandCeil = Math.ceil(ccSand);
         const ccAggCeil = Math.ceil(ccAgg);
-        const nonRccSand = Math.ceil((cc.items || []).reduce((s, r) => s + ((r.mode === 'sand_pile' || r.mode === 'macadam') ? computeCustomCatRow(r).sandCft * mult : 0), 0));
+        const nonRccSand = Math.ceil((cc.items || []).reduce((s, r) => s + ((r.mode === 'sand_pile' || r.mode === 'macadam' || r.mode === 'bfs') ? computeCustomCatRow(r).sandCft * mult : 0), 0));
         totalWetCft += ccWet;
         totalCement += ccCemCeil;
         totalSand += ccSandCeil;
@@ -4449,6 +4533,8 @@
         sandPileSand: Math.ceil(sandPileSand),
         macadamSand: Math.ceil(macadamSand),
         macadamKhoa: Math.ceil(macadamKhoa),
+        bfsBricks: Math.ceil(bfsBricks),
+        bfsSand: Math.ceil(bfsSand),
         totalAgg: Math.ceil(totalAgg),
         totalRodKg,
         rodByDiaAll: rodByDiaRounded,
@@ -4485,22 +4571,89 @@
       jumpBar.innerHTML = '';
 
       // Unified Single Header
+      if (window._jumpBarMinimized === undefined) window._jumpBarMinimized = false;
       const selHeader = document.createElement('div');
-      selHeader.className = 'w-full flex flex-wrap items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-200';
+      selHeader.className = 'w-full flex flex-wrap items-center justify-between gap-2' + (window._jumpBarMinimized ? '' : ' pb-1.5 mb-1.5 border-b border-slate-200');
       selHeader.innerHTML = `
         <span class="text-[11px] font-bold text-slate-800">Select Required Structural Works:</span>
         <div class="flex items-center gap-1.5">
           <button type="button" id="btnSelectAllCats" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold">Select All</button>
           <button type="button" id="btnClearAllCats" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold">Clear All</button>
+          <button type="button" id="btnToggleJumpBar" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-bold">${window._jumpBarMinimized ? 'Expand ▾' : 'Minimize ▴'}</button>
         </div>
       `;
       jumpBar.appendChild(selHeader);
+      const togBtn = selHeader.querySelector('#btnToggleJumpBar');
+      if (togBtn) {
+        togBtn.addEventListener('click', () => {
+          window._jumpBarMinimized = !window._jumpBarMinimized;
+          renderStructuralSections();
+        });
+      }
 
-      // Build unified chip list: 10 core items + 10 ready RCC items + custom blank button (ALL in one place, NO serial numbers until selected)
-      const chipsWrap = document.createElement('div');
-      chipsWrap.className = 'w-full flex flex-wrap gap-1.5';
+      // Two grouped options: Substructure (with sub-groups) & Superstructure (in construction execution sequence)
+      if (!window._structChipGroupState) window._structChipGroupState = { sub: true, sup: true };
 
-      STRUCTURAL_CATEGORIES.forEach((cat) => {
+      const SUBSTRUCTURE_SUBGROUPS = [
+        {
+          subTitle: 'A. Excavation, Basement & Retention',
+          entries: [
+            { type: 'builtin', key: 'excavation' },
+            { type: 'tpl', label: 'Dewatering & Submersible Pump' },
+            { type: 'tpl', label: 'Retaining Wall (RCC Wall)' },
+            { type: 'tpl', label: 'Basement Waterproofing & Water-Stopper' }
+          ]
+        },
+        {
+          subTitle: 'B. Piling & Soil Improvement',
+          entries: [
+            { type: 'tpl', label: 'Shore Pile / Sheet Piling (Basement)' },
+            { type: 'tpl', label: 'Sand Pile (Sand Pile)' },
+            { type: 'builtin', key: 'pile' },
+            { type: 'tpl', label: 'Pile Load & Integrity Test (PIT)' },
+            { type: 'tpl', label: 'Pile Cap (Pile Cap)' }
+          ]
+        },
+        {
+          subTitle: 'C. Foundation, Base & Grade Slab',
+          entries: [
+            { type: 'tpl', label: 'Anti-Termite Soil Treatment' },
+            { type: 'tpl', label: 'Brick Flat Soling (BFS)' },
+            { type: 'tpl', label: 'Macadam' },
+            { type: 'tpl', label: 'CC Casting / Blinding' },
+            { type: 'builtin', key: 'footing' },
+            { type: 'tpl', label: 'Mat / Raft Foundation' },
+            { type: 'builtin', key: 'shortColumn' },
+            { type: 'builtin', key: 'gradeBeam' },
+            { type: 'builtin', key: 'floorSlab' }
+          ]
+        },
+        {
+          subTitle: 'D. Substructure Tanks & Ramp',
+          entries: [
+            { type: 'tpl', label: 'Underground Water Tank (UGWT)' },
+            { type: 'builtin', key: 'septicTank' },
+            { type: 'tpl', label: 'Ramp & Driveway Slab' }
+          ]
+        }
+      ];
+
+      const SUPERSTRUCTURE_ORDER = [
+        { type: 'tpl', label: 'Column (RCC)' },
+        { type: 'tpl', label: 'Shear Wall (RCC)' },
+        { type: 'tpl', label: 'Lift Core & Machine Room' },
+        { type: 'builtin', key: 'roofSlab' },
+        { type: 'builtin', key: 'roofBeam' },
+        { type: 'builtin', key: 'staircase' },
+        { type: 'tpl', label: 'Room Masonry & Plaster' },
+        { type: 'tpl', label: 'Lintel, Sunshade & False Slab (RCC)' },
+        { type: 'tpl', label: 'Stair Room (Mumty) & Roof' },
+        { type: 'tpl', label: 'Parapet Wall & Drop Wall (RCC)' },
+        { type: 'tpl', label: 'Overhead Water Tank (OHWT)' },
+        { type: 'tpl', label: 'Expansion Joint & Steel Canopy' }
+      ];
+
+      const makeBuiltinChip = (cat) => {
         const isActive = activeCategories[cat.key] !== false;
         const cleanTitle = cat.title.split('(')[0].replace(/^[0-90-9]+\.\s*/, '').trim();
         const orderIdx = isActive ? selectedOrder.indexOf(cat.key) : -1;
@@ -4526,11 +4679,11 @@
             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         });
-        chipsWrap.appendChild(pill);
-      });
+        return pill;
+      };
 
-      READY_CONSTRUCTION_TEMPLATES.forEach((tpl, tIdx) => {
-        const existingIdx = (customCategories || []).findIndex((c) => c.tplIdx === tIdx || c.name === tpl.label);
+      const makeTplChip = (tpl, tIdx) => {
+        const existingIdx = (customCategories || []).findIndex((c) => c.name === tpl.label || c.tplIdx === tIdx);
         const isAdded = existingIdx !== -1;
         const ccObj = isAdded ? customCategories[existingIdx] : null;
         const orderIdx = ccObj ? selectedOrder.indexOf(ccObj.id) : -1;
@@ -4542,7 +4695,7 @@
           : 'px-2.5 py-1 rounded-lg bg-white text-slate-600 border border-slate-200 hover:border-emerald-400 hover:text-slate-900 text-[11px] font-medium transition inline-flex items-center gap-1';
         btn.innerHTML = `<span>${isAdded ? '✓' : '+'}</span><span>${serialPrefix}${tpl.label}</span>`;
         btn.addEventListener('click', () => {
-          const idxNow = (customCategories || []).findIndex((c) => c.tplIdx === tIdx || c.name === tpl.label);
+          const idxNow = (customCategories || []).findIndex((c) => c.name === tpl.label || c.tplIdx === tIdx);
           if (idxNow !== -1) {
             const remId = customCategories[idxNow].id;
             customCategories.splice(idxNow, 1);
@@ -4573,32 +4726,114 @@
             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         });
-        chipsWrap.appendChild(btn);
-      });
+        return btn;
+      };
 
-      const blankBtn = document.createElement('button');
-      blankBtn.id = 'btnAddNewStructCategory';
-      blankBtn.type = 'button';
-      blankBtn.className = 'px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition inline-flex items-center gap-1';
-      blankBtn.textContent = '+ Custom Name';
-      blankBtn.addEventListener('click', () => {
-        const newId = 'cc-' + Date.now();
-        const nextSl = selectedOrder.length + 1;
-        customCategories.push({
-          id: newId,
-          name: 'New Item (' + toBnNum(nextSl) + ')',
-          items: [
-            { id: 'ccr-' + Date.now(), name: 'Work Description', mode: 'rcc', nos: 1, l: 10, w: 8, h: 0.5, ratio: '1:1.5:3', rodPerCft: 2.5, rodDia: 12, qty: 1, unit: 'Lump Sum', rate: 0 }
-          ]
+      const appendEntriesToWrap = (wrap, entries) => {
+        entries.forEach((entry) => {
+          if (entry.type === 'builtin') {
+            const cat = STRUCTURAL_CATEGORIES.find((c) => c.key === entry.key);
+            if (cat) wrap.appendChild(makeBuiltinChip(cat));
+          } else {
+            const tIdx = READY_CONSTRUCTION_TEMPLATES.findIndex((t) => t.label === entry.label);
+            if (tIdx !== -1) wrap.appendChild(makeTplChip(READY_CONSTRUCTION_TEMPLATES[tIdx], tIdx));
+          }
         });
-        selectedOrder.push(newId);
-        renderStructuralSections();
-        calculateEstimate();
-        const target = el(`sec-cc-${newId}`);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
-      chipsWrap.appendChild(blankBtn);
-      jumpBar.appendChild(chipsWrap);
+      };
+
+      const renderGroupBox = (groupKey, title, subtitle, badgeCls, entriesOrSubgroups, isSubgrouped) => {
+        const box = document.createElement('div');
+        box.className = 'w-full rounded-xl border border-slate-200 bg-white/80 p-2.5 space-y-2';
+        box.dataset.structGroup = groupKey;
+        const flatEntries = isSubgrouped
+          ? entriesOrSubgroups.reduce((acc, sg) => acc.concat(sg.entries), [])
+          : entriesOrSubgroups;
+        let activeCount = 0;
+        flatEntries.forEach((entry) => {
+          if (entry.type === 'builtin') {
+            if (activeCategories[entry.key] !== false) activeCount++;
+          } else {
+            const tIdx = READY_CONSTRUCTION_TEMPLATES.findIndex((t) => t.label === entry.label);
+            if ((customCategories || []).some((c) => c.name === entry.label || (tIdx !== -1 && c.tplIdx === tIdx))) activeCount++;
+          }
+        });
+        const isOpen = window._structChipGroupState[groupKey] !== false;
+        const hdr = document.createElement('button');
+        hdr.type = 'button';
+        hdr.className = 'w-full flex items-center justify-between gap-2 text-left';
+        hdr.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${badgeCls}">${title}</span>
+            <span class="text-[11px] text-slate-500">${subtitle}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold text-slate-600 tabular-nums">${activeCount}/${flatEntries.length} Selected</span>
+            <span class="text-xs font-bold text-slate-500">${isOpen ? '▾' : '▸'}</span>
+          </div>
+        `;
+        hdr.addEventListener('click', () => {
+          window._structChipGroupState[groupKey] = !isOpen;
+          renderStructuralSections();
+        });
+        box.appendChild(hdr);
+
+        if (isOpen) {
+          if (isSubgrouped) {
+            if (!window._subSubgroupOpen) window._subSubgroupOpen = { 0: false, 1: false, 2: false, 3: false };
+            const sgList = document.createElement('div');
+            sgList.className = 'w-full grid grid-cols-1 md:grid-cols-2 gap-2 pt-1.5 border-t border-slate-100';
+            entriesOrSubgroups.forEach((sg, sgIdx) => {
+              const sgOpen = Boolean(window._subSubgroupOpen[sgIdx]);
+              let sgActive = 0;
+              sg.entries.forEach((entry) => {
+                if (entry.type === 'builtin') {
+                  if (activeCategories[entry.key] !== false) sgActive++;
+                } else {
+                  const tIdx = READY_CONSTRUCTION_TEMPLATES.findIndex((t) => t.label === entry.label);
+                  if ((customCategories || []).some((c) => c.name === entry.label || (tIdx !== -1 && c.tplIdx === tIdx))) sgActive++;
+                }
+              });
+              const sgBox = document.createElement('div');
+              sgBox.className = 'rounded-lg border border-slate-200/90 bg-slate-50/80 p-2 space-y-1.5';
+              sgBox.dataset.subSg = String(sgIdx);
+              const sgBtn = document.createElement('button');
+              sgBtn.type = 'button';
+              sgBtn.className = 'w-full flex items-center justify-between gap-2 text-left';
+              sgBtn.innerHTML = `
+                <span class="text-[11px] font-bold text-slate-700">${sg.subTitle}</span>
+                <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-500 tabular-nums">
+                  <span>${sgActive}/${sg.entries.length}</span>
+                  <span class="text-xs font-bold text-slate-600">${sgOpen ? '▾' : '▸'}</span>
+                </span>
+              `;
+              sgBtn.addEventListener('click', () => {
+                window._subSubgroupOpen[sgIdx] = !sgOpen;
+                renderStructuralSections();
+              });
+              sgBox.appendChild(sgBtn);
+              if (sgOpen) {
+                const wrap = document.createElement('div');
+                wrap.className = 'w-full flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-200/70';
+                appendEntriesToWrap(wrap, sg.entries);
+                sgBox.appendChild(wrap);
+              }
+              sgList.appendChild(sgBox);
+            });
+            box.appendChild(sgList);
+          } else {
+            const wrap = document.createElement('div');
+            wrap.className = 'w-full flex flex-wrap gap-1.5 pt-1 border-t border-slate-100';
+            appendEntriesToWrap(wrap, entriesOrSubgroups);
+            box.appendChild(wrap);
+          }
+        }
+        jumpBar.appendChild(box);
+      };
+
+      if (!window._jumpBarMinimized) {
+        renderGroupBox('sub', '1. Substructure', 'Excavation, Piling, Foundation & Ground Works', 'bg-amber-100 text-amber-900', SUBSTRUCTURE_SUBGROUPS, true);
+        renderGroupBox('sup', '2. Superstructure', 'Upper Floors, Roof & Structural Works', 'bg-sky-100 text-sky-900', SUPERSTRUCTURE_ORDER, false);
+      }
 
       // Render selected cards in exact selectedOrder with auto serial 1, 2, 3...
       selectedOrder.forEach((key, orderPos) => {
@@ -4643,12 +4878,33 @@
                 </label>`;
               })()}
               ${perFloorToggleHtml}
+              ${cat.key === 'footing' ? `<button type="button" data-add-combined-footing="1" class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">+ Combined Footing</button>` : ''}
               <button type="button" data-add-cat="${cat.key}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
                 + Add New Row
               </button>
             </div>
           `;
           card.appendChild(header);
+          const addCombBtn = header.querySelector('[data-add-combined-footing="1"]');
+          if (addCombBtn) {
+            addCombBtn.addEventListener('click', () => {
+              const cfCount = (structuralData.footing || []).filter((f) => f.footingType === 'combined').length + 1;
+              structuralData.footing.push({
+                name: `CF${cfCount} (Combined)`,
+                footingType: 'combined',
+                nos: 2,
+                l: 10,
+                w: 5,
+                tIn: 18,
+                barDia: 16,
+                spacing: 6,
+                mesh: 2,
+                ratio: '1:1.5:3'
+              });
+              renderStructuralSections();
+              calculateEstimate();
+            });
+          }
 
           if (cat.key === 'excavation') {
             const autoBox = document.createElement('div');
@@ -4754,6 +5010,20 @@
                     opt.value = cs.v;
                     opt.textContent = cs.t;
                     if ((row[f.k] || 'rect') === cs.v) opt.selected = true;
+                    inp.appendChild(opt);
+                  });
+                } else if (f.type === 'footingType') {
+                  inp = document.createElement('select');
+                  [
+                    { v: 'single', t: 'Single / Isolated' },
+                    { v: 'combined', t: 'Combined Footing' },
+                    { v: 'strap', t: 'Strap Footing' },
+                    { v: 'strip', t: 'Strip Footing' }
+                  ].forEach((ft) => {
+                    const opt = document.createElement('option');
+                    opt.value = ft.v;
+                    opt.textContent = ft.t;
+                    if ((row[f.k] || 'single') === ft.v) opt.selected = true;
                     inp.appendChild(opt);
                   });
                 } else if (f.type === 'wallType') {
@@ -5092,6 +5362,32 @@
                   </div>
                   <div class="flex items-center justify-between gap-2">
                     <span data-cc-res="${ccIdx}-${rIdx}" class="text-[11px] font-bold text-slate-800 tabular-nums leading-tight">Vol: ${res.wetCft.toFixed(1)} CFT | Cem: ${Math.ceil(res.cementBags)} Bags</span>
+                    <button type="button" data-cc-del-row="${ccIdx}" data-cc-del-ridx="${rIdx}" class="no-print text-rose-600 hover:text-rose-800 text-xs font-bold">✕</button>
+                  </div>
+                </div>
+              `;
+            } else if (r.mode === 'bfs') {
+              rowEl.className = 'p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2';
+              rowEl.innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
+                  <div class="col-span-2">
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Description</label>
+                    <input type="text" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="name" value="${escapeHtml(r.name || '')}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Total Area (SFT)</label>
+                    <input type="text" readonly value="${Math.round(res.areaSqft).toLocaleString('en-IN')} SFT" class="w-full px-2 py-1 text-xs font-bold text-emerald-800 rounded border border-emerald-300 bg-emerald-50 tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Bricks / SFT</label>
+                    <input type="number" step="0.1" min="1" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="bricksPerSft" value="${r.bricksPerSft ?? 3.1}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Sand CFT / SFT</label>
+                    <input type="number" step="0.01" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="sandPerSft" value="${r.sandPerSft ?? 0.05}" class="w-full px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" />
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span data-cc-res="${ccIdx}-${rIdx}" class="text-[11px] font-bold text-slate-800 tabular-nums leading-tight">Bricks: ${res.bfsBricks.toLocaleString('en-IN')} Nos | Sand: ${Math.ceil(res.sandCft)} CFT</span>
                     <button type="button" data-cc-del-row="${ccIdx}" data-cc-del-ridx="${rIdx}" class="no-print text-rose-600 hover:text-rose-800 text-xs font-bold">✕</button>
                   </div>
                 </div>
@@ -5789,13 +6085,15 @@
           if (resEl) {
             resEl.textContent = res.mode === 'cc_casting'
               ? `Vol: ${res.wetCft.toFixed(1)} CFT | Cem: ${Math.ceil(res.cementBags)} Bags`
+              : (res.mode === 'bfs'
+              ? `Bricks: ${res.bfsBricks.toLocaleString('en-IN')} Nos | Sand: ${Math.ceil(res.sandCft)} CFT`
               : (res.mode === 'macadam'
               ? `Sand: ${Math.ceil(res.sandCft)} | Khoa: ${Math.ceil(res.aggCft)} CFT (Bricks: ${res.khoaBricks})`
               : (res.mode === 'sand_pile'
               ? `Sand: ${Math.round(res.sandCft).toLocaleString('en-IN')} CFT`
               : (res.mode === 'masonry'
               ? `Masonry: ${Math.round(res.masonrySqft)} | Plaster: ${Math.round(res.plasterSqft)} Sq.Ft | Bricks: ${res.bricks.toLocaleString('en-IN')}`
-              : ((res.mode === 'col_rcc' || res.mode === 'rcc') ? Math.round(res.rodKg).toLocaleString('en-IN') : formatBDT(res.cost)))));
+              : ((res.mode === 'col_rcc' || res.mode === 'rcc') ? Math.round(res.rodKg).toLocaleString('en-IN') : formatBDT(res.cost))))));
           }
           calculateEstimate();
         });
@@ -5927,6 +6225,31 @@
         }
       }
 
+    function pushFinishingBreakdownRows(rows, greyCost, area, d) {
+      const finPct = Math.max(0, parseFloat(el('finCombinedPct') ? el('finCombinedPct').value : 32) || 32);
+      const isAuto = el('autoFinishing') ? el('autoFinishing').checked : true;
+      const contFrac = Math.max(0, Number(d.contingencyPct) || 0) / 100;
+      let totalFinCost = 0;
+      if (isAuto) {
+        const k = Math.min(0.85, (finPct / 100) * (1 + contFrac));
+        totalFinCost = k > 0 && k < 1 ? Math.round((greyCost * k) / (1 - k)) : 0;
+      } else {
+        totalFinCost = Math.round(area * d.rates.finishing);
+      }
+      const finRate = area > 0 ? Math.round(totalFinCost / area) : 0;
+      if (isAuto && el('rateFinishing')) el('rateFinishing').value = finRate;
+      rows.push({
+        id: 'finishing',
+        name: `Finishing (Tiles, Paint, Doors/Windows, Sanitary & Electrical — ${finPct}%)`,
+        unit: 'Sq.Ft',
+        qty: Math.round(area),
+        rate: finRate,
+        cost: totalFinCost,
+        cat: 'finishing',
+        custom: false
+      });
+    }
+
     function calculateEstimate() {
       const d = getInputs();
       const area = d.totalArea;
@@ -6015,7 +6338,7 @@
         const masSandVal = hasCustomMas ? st.customMasonrySand : Math.round(area * 0.45);
         qtySandCft = st.totalSand + masSandVal;
         qtyAggCft = st.totalAgg;
-        qtyBricks = hasCustomMas ? st.customMasonryBricks : Math.round(area * 28);
+        qtyBricks = (hasCustomMas ? st.customMasonryBricks : Math.round(area * 28)) + (st.bfsBricks || 0);
 
         const selectedStructLabels = [];
         STRUCTURAL_CATEGORIES.forEach((cat) => {
@@ -6108,13 +6431,7 @@
         });
 
         const greyCostDet = rows.reduce((sum, r) => sum + r.cost, 0);
-        const isAutoFinDet = el('autoFinishing').checked;
-        const contFracDet = Math.max(0, Number(d.contingencyPct) || 0) / 100;
-        const finFracDet = contFracDet < 1 ? (1 - contFracDet) / (1 + contFracDet) : 0;
-        const finCostDet = isAutoFinDet ? Math.round(greyCostDet * finFracDet) : Math.round(area * d.rates.finishing);
-        const finRateDet = area > 0 ? Math.round(finCostDet / area) : 0;
-        if (isAutoFinDet) el('rateFinishing').value = finRateDet;
-        rows.push({ id: 'finishing', name: 'Finishing (Tiles, Paint, Sanitary, Electrical & Doors/Windows)', unit: 'Sq.Ft', qty: Math.round(area), rate: finRateDet, cost: finCostDet, cat: 'finishing', custom: false });
+        pushFinishingBreakdownRows(rows, greyCostDet, area, d);
       } else {
         let rodPerSqft = d.foundationType === 'pile' ? 5.8 : d.foundationType === 'mat' ? 5.1 : 4.5;
         let cementPerSqft = d.foundationType === 'pile' ? 0.56 : d.foundationType === 'mat' ? 0.50 : 0.45;
@@ -6157,13 +6474,7 @@
         }
 
         const greyCostQuick = rows.reduce((sum, r) => sum + r.cost, 0);
-        const isAutoFinQuick = el('autoFinishing').checked;
-        const contFracQk = Math.max(0, Number(d.contingencyPct) || 0) / 100;
-        const finFracQk = contFracQk < 1 ? (1 - contFracQk) / (1 + contFracQk) : 0;
-        const finCostQuick = isAutoFinQuick ? Math.round(greyCostQuick * finFracQk) : Math.round(area * d.rates.finishing);
-        const finRateQuick = area > 0 ? Math.round(finCostQuick / area) : 0;
-        if (isAutoFinQuick) el('rateFinishing').value = finRateQuick;
-        rows.push({ id: 'finishing', name: 'Finishing (Tiles, Paint, Sanitary, Electrical & Doors/Windows)', unit: 'Sq.Ft', qty: Math.round(area), rate: finRateQuick, cost: finCostQuick, cat: 'finishing', custom: false });
+        pushFinishingBreakdownRows(rows, greyCostQuick, area, d);
       }
 
       if (d.boundaryRft > 0) {
@@ -6202,6 +6513,17 @@
           });
         }
       }
+
+      const totalFloorsNum = Math.max(1, Number(d.floors) || 1);
+      const oneTimeBoqIds = new Set(['excavation', 'piling', 'boundary', 'lift', 'contingency']);
+      rows.forEach((r) => {
+        if (r.floorsMult != null) return;
+        if (oneTimeBoqIds.has(r.id) || r.custom || r.unit === 'Lump Sum' || r.unit === 'Package') {
+          r.floorsMult = 1;
+        } else {
+          r.floorsMult = totalFloorsNum;
+        }
+      });
 
       const grandTotal = rows.reduce((s, r) => s + r.cost, 0);
       currentBoqRows = rows;
@@ -6263,13 +6585,18 @@
 
       filtered.forEach((r, idx) => {
         const pct = currentTotalCost > 0 ? ((r.cost / currentTotalCost) * 100).toFixed(1) : '0.0';
+        const fMult = Math.max(1, Number(r.floorsMult) || 1);
+        const perFlrVal = Number(r.qty || 0) / fMult;
+        const perFlrStr = Number.isInteger(perFlrVal) ? perFlrVal.toLocaleString('en-IN') : Number(perFlrVal.toFixed(1)).toLocaleString('en-IN');
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50 transition';
         tr.innerHTML = `
           <td class="py-2.5 px-2 text-center text-slate-500 font-semibold tabular-nums">${idx + 1}</td>
           <td class="py-2.5 px-3 font-medium text-slate-800">${r.name}</td>
           <td class="py-2.5 px-3 text-slate-600">${r.unit}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums text-slate-800">${Number(r.qty).toLocaleString('en-IN')}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-slate-700">${perFlrStr}</td>
+          <td class="py-2.5 px-2 text-center tabular-nums"><span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-xs">${fMult > 1 ? '×' + fMult : '1'}</span></td>
+          <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-slate-800">${Number(r.qty).toLocaleString('en-IN')}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-slate-600">${formatBDT(r.rate)}</td>
           <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-slate-900">${formatBDT(r.cost)}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-slate-500">${pct}%</td>
@@ -6857,6 +7184,7 @@
             finishing: el('rateFinishing') ? el('rateFinishing').value : d.rates.finishing
           },
           autoFinishing: el('autoFinishing') ? el('autoFinishing').checked : true,
+          finCombinedPct: el('finCombinedPct') ? el('finCombinedPct').value : 32,
           calcMode,
           structuralData,
           customStructuralItems,
@@ -6909,6 +7237,7 @@
           if (p.rates.finishing !== undefined && el('rateFinishing')) el('rateFinishing').value = p.rates.finishing;
         }
         if (p.autoFinishing !== undefined && el('autoFinishing')) el('autoFinishing').checked = Boolean(p.autoFinishing);
+        if (p.finCombinedPct !== undefined && el('finCombinedPct')) el('finCombinedPct').value = p.finCombinedPct;
         if (p.calcMode) calcMode = p.calcMode;
         if (p.structuralData) structuralData = p.structuralData;
         if (p.customStructuralItems) customStructuralItems = p.customStructuralItems;
@@ -6981,6 +7310,7 @@
           finishing: el('rateFinishing') ? el('rateFinishing').value : d.rates.finishing
         },
         autoFinishing: el('autoFinishing') ? el('autoFinishing').checked : true,
+          finCombinedPct: el('finCombinedPct') ? el('finCombinedPct').value : 32,
         customBoqItems: JSON.parse(JSON.stringify(customBoqItems || [])),
         perFloorCategories: JSON.parse(JSON.stringify(perFloorCategories || {})),
         structuralData: JSON.parse(JSON.stringify(structuralData)),
@@ -7060,6 +7390,7 @@
         el('rateFinishing').value = DEFAULT_RATES.finishingByTier[p.finishTier] || 950;
       }
       if (p.autoFinishing !== undefined && el('autoFinishing')) el('autoFinishing').checked = Boolean(p.autoFinishing);
+        if (p.finCombinedPct !== undefined && el('finCombinedPct')) el('finCombinedPct').value = p.finCombinedPct;
       if (Array.isArray(p.customBoqItems)) customBoqItems = JSON.parse(JSON.stringify(p.customBoqItems));
       if (p.perFloorCategories) perFloorCategories = Object.assign({}, perFloorCategories, p.perFloorCategories);
       customCategories = p.customCategories ? JSON.parse(JSON.stringify(p.customCategories)) : [];
@@ -7311,6 +7642,24 @@
             Object.entries(res.rodByDia || {}).forEach(([d, kg]) => {
               if (kg > 0) ccRodDia[d] = (ccRodDia[d] || 0) + (kg * mult);
             });
+          } else if (res.mode === 'bfs' && (res.bfsBricks > 0 || res.sandCft > 0)) {
+            const totalBfsArea = Math.round(res.areaSqft * mult);
+            const totalBfsBricks = Math.ceil(res.bfsBricks * mult);
+            const totalBfsSand = Math.ceil(res.sandCft * mult);
+            grandSecSand += totalBfsSand;
+            rows.push(`
+              <tr class="border-b border-slate-200">
+                <td class="py-2 px-2 text-center text-slate-500 font-semibold">${sl++}</td>
+                <td class="py-2 px-2 font-medium text-slate-800">${escapeHtml(cc.name)} <span class="text-[11px] text-slate-500 font-normal">(${escapeHtml(r.name || 'BFS')} — Bricks: ${totalBfsBricks.toLocaleString('en-IN')} Nos)</span></td>
+                <td class="py-2 px-2 text-right tabular-nums text-[10px] text-slate-600">${Math.round(res.areaSqft).toLocaleString('en-IN')} SFT | Bricks: ${res.bfsBricks.toLocaleString('en-IN')}</td>
+                <td class="py-2 px-2 text-center tabular-nums font-bold text-emerald-700">${mult > 1 ? '×' + mult : '1'}</td>
+                <td class="py-2 px-2 text-right tabular-nums">${totalBfsArea.toLocaleString('en-IN')} SFT</td>
+                <td class="py-2 px-2 text-right tabular-nums">—</td>
+                <td class="py-2 px-2 text-right tabular-nums">${totalBfsSand} CFT</td>
+                <td class="py-2 px-2 text-right tabular-nums">—</td>
+                <td class="py-2 px-2 text-right tabular-nums">—</td>
+              </tr>
+            `);
           } else if (res.mode === 'macadam' && (res.sandCft > 0 || res.aggCft > 0)) {
             ccSand += res.sandCft * mult;
             ccAgg += res.aggCft * mult;
@@ -7456,7 +7805,7 @@
       const rccSandMat = calcMode === 'detailed' ? (st.totalRccSand !== undefined ? st.totalRccSand : st.totalSand) : Math.max(0, Math.round(area * qSand) - masSandMat);
       const selSandMat = Math.ceil(rccSandMat * 0.5);
       const locSandMat = calcMode === 'detailed' ? (Math.max(0, st.totalSand - selSandMat) + masSandMat) : (Math.max(0, rccSandMat - selSandMat) + masSandMat);
-      const brickQty = (st.customMasonrySqft || 0) > 0 ? st.customMasonryBricks : Math.round(area * 28);
+      const brickQty = ((st.customMasonrySqft || 0) > 0 ? st.customMasonryBricks : Math.round(area * 28)) + (st.bfsBricks || 0);
       const excQty = calcMode === 'detailed' ? Math.round(st.totalExcCft) : 0;
       const backfillQty = calcMode === 'detailed' ? Math.max(0, st.netBackfillCft !== undefined ? st.netBackfillCft : excQty) : 0;
 
@@ -7515,12 +7864,17 @@
       const coverHtml = buildCoverPageHTML(d, currentTotalCost);
       const boqRowsHtml = currentBoqRows.map((r, idx) => {
         const pct = currentTotalCost > 0 ? ((r.cost / currentTotalCost) * 100).toFixed(1) : '0.0';
+        const fMult = Math.max(1, Number(r.floorsMult) || 1);
+        const perFlrVal = Number(r.qty || 0) / fMult;
+        const perFlrStr = Number.isInteger(perFlrVal) ? perFlrVal.toLocaleString('en-IN') : Number(perFlrVal.toFixed(1)).toLocaleString('en-IN');
         return `
           <tr class="border-b border-slate-200">
             <td class="py-2 px-2 text-center text-slate-500 font-semibold tabular-nums">${idx + 1}</td>
             <td class="py-2 px-3 text-slate-800 font-medium">${r.name}</td>
             <td class="py-2 px-3 text-slate-600">${r.unit}</td>
-            <td class="py-2 px-3 text-right tabular-nums">${Number(r.qty).toLocaleString('en-IN')}</td>
+            <td class="py-2 px-3 text-right tabular-nums text-slate-700">${perFlrStr}</td>
+            <td class="py-2 px-2 text-center tabular-nums font-semibold text-slate-700">${fMult > 1 ? '×' + fMult : '1'}</td>
+            <td class="py-2 px-3 text-right tabular-nums font-semibold">${Number(r.qty).toLocaleString('en-IN')}</td>
             <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">${formatBDT(r.rate)}</td>
             <td class="py-2 px-3 text-right tabular-nums font-semibold whitespace-nowrap">${formatBDT(r.cost)}</td>
             <td class="py-2 px-3 text-right tabular-nums">${pct}%</td>
@@ -7627,7 +7981,7 @@
 
       if (typeof computeShutteringSchedule === 'function') {
         const sh = computeShutteringSchedule();
-        const activeShItems = (sh.items || []).filter((it) => it.shutterType !== 'none' && it.areaSqft > 0);
+        const activeShItems = (sh.items || []).filter((it) => it.areaSqft > 0);
         if (activeShItems.length > 0) {
           bbsPagesHtml += `
             <div class="bg-white rounded-2xl border border-slate-300 p-5 space-y-3 pdf-page">
@@ -7638,14 +7992,14 @@
                     <span>Wood &amp; Bamboo Shuttering</span>
                     <span class="tabular-nums">${Math.round(sh.woodSqft).toLocaleString('en-IN')} Sq.Ft</span>
                   </div>
-                  <div class="text-slate-700 tabular-nums mt-0.5">Plywood (8'×4'): ${sh.woodSheets.toLocaleString('en-IN')} Sheets | 1" Plank: ${sh.woodTimberCft.toLocaleString('en-IN')} CFT | Bamboo Props: ${sh.bambooProps.toLocaleString('en-IN')} Pcs</div>
+                  <div class="text-slate-700 tabular-nums mt-0.5">1-Floor Reusable Set: Plywood ${sh.woodSheets.toLocaleString('en-IN')} Sheets | 1" Plank: ${sh.woodTimberCft.toLocaleString('en-IN')} CFT | Bamboo Props: ${sh.bambooProps.toLocaleString('en-IN')} Pcs</div>
                 </div>
                 <div class="bg-sky-50/70 border border-sky-200 rounded-lg px-3 py-2">
                   <div class="flex items-center justify-between font-bold text-sky-950">
                     <span>Steel Shuttering</span>
                     <span class="tabular-nums">${Math.round(sh.steelSqft).toLocaleString('en-IN')} Sq.Ft</span>
                   </div>
-                  <div class="text-slate-700 tabular-nums mt-0.5">Steel Plates (2'×3' eq.): ${sh.steelPlates.toLocaleString('en-IN')} Plates | Steel Props: ${sh.steelProps.toLocaleString('en-IN')} Pcs</div>
+                  <div class="text-slate-700 tabular-nums mt-0.5">1-Floor Reusable Set: Steel Plates ${sh.steelPlates.toLocaleString('en-IN')} Plates | Steel Props: ${sh.steelProps.toLocaleString('en-IN')} Pcs</div>
                 </div>
               </div>
               <div class="overflow-x-auto">
@@ -7670,7 +8024,7 @@
                         <td class="py-1 px-2 text-center text-slate-500 tabular-nums">${idx + 1}</td>
                         <td class="py-1 px-2 font-semibold text-slate-800">${escapeHtml(it.element)}</td>
                         <td class="py-1 px-2 text-slate-600 tabular-nums">${escapeHtml(it.formulaNote)}</td>
-                        <td class="py-1 px-2 text-center font-semibold ${it.shutterType === 'steel' ? 'text-sky-800' : 'text-amber-900'}">${it.shutterType === 'steel' ? 'Steel Shutter' : 'Wood &amp; Bamboo'}</td>
+                        <td class="py-1 px-2 text-center">${buildShutterRowSelectHTML(it, true)}</td>
                         <td class="py-1 px-2 text-right text-slate-700 tabular-nums">${oneArea.toFixed(1)}</td>
                         <td class="py-1 px-2 text-center font-bold text-emerald-700 tabular-nums">${mFloors > 1 ? '×' + mFloors : '1'}</td>
                         <td class="py-1 px-2 text-right font-bold text-slate-900 tabular-nums">${it.areaSqft.toFixed(1)}</td>
@@ -7740,7 +8094,9 @@
                   <th class="py-2 px-2 text-center w-10">SL</th>
                   <th class="py-2 px-3">Item Description</th>
                   <th class="py-2 px-3">Unit</th>
-                  <th class="py-2 px-3 text-right">Qty</th>
+                  <th class="py-2 px-3 text-right">1 Floor Qty</th>
+                  <th class="py-2 px-2 text-center">Floors</th>
+                  <th class="py-2 px-3 text-right">Total Qty</th>
                   <th class="py-2 px-3 text-right">Unit Rate</th>
                   <th class="py-2 px-3 text-right">Total Cost</th>
                   <th class="py-2 px-3 text-right">Part</th>
@@ -7749,7 +8105,7 @@
               <tbody>${boqRowsHtml}</tbody>
               <tfoot>
                 <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-400">
-                  <td colspan="5" class="py-2.5 px-3 text-right">Grand Total Estimated Cost:</td>
+                  <td colspan="7" class="py-2.5 px-3 text-right">Grand Total Estimated Cost:</td>
                   <td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">${formatBDT(currentTotalCost)}</td>
                   <td class="py-2.5 px-3 text-right">100%</td>
                 </tr>
@@ -8222,7 +8578,7 @@
         'projectName', 'buildingType', 'finishTier', 'areaUnit', 'areaValue',
         'groundCoverage', 'floors', 'foundationType', 'boundaryRft', 'contingencyPct',
         'includeLift', 'rateRod', 'rateCement', 'rateBrick', 'rateSand', 'rateSelectionSand',
-        'rateStone', 'rateKhoa', 'rateExcavation', 'rateLabor', 'rateFinishing'
+        'rateStone', 'rateKhoa', 'rateExcavation', 'rateLabor', 'rateFinishing', 'finCombinedPct'
       ];
 
       inputIds.forEach((id) => {
