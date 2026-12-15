@@ -2362,6 +2362,7 @@
           cutLenFt: len,
           totalLenFt,
           weightKg,
+          mult: Math.max(1, Number(mult) || 1),
           multLabel: multLabel || '',
           formulaNote: formulaNote || ''
         });
@@ -2572,6 +2573,7 @@
           cutLenFt: len,
           totalLenFt,
           weightKg,
+          mult: Math.max(1, Number(mult) || 1),
           multLabel: multLabel || '',
           formulaNote: formulaNote || ''
         });
@@ -3579,7 +3581,7 @@
     function computeShutteringSchedule() {
       const items = [];
       const curFloors = getCurrentFloorsCount();
-      const pushRow = (catKey, ccIdx, rowIdx, rowObj, element, formulaNote, areaSqft, needsProps, multLabel) => {
+      const pushRow = (catKey, ccIdx, rowIdx, rowObj, element, formulaNote, areaSqft, needsProps, multLabel, multVal) => {
         const area = Math.max(0, Number(areaSqft) || 0);
         if (area <= 0) return;
         const defType = getDefaultShutterType(catKey, rowObj.mode);
@@ -3593,6 +3595,7 @@
           formulaNote,
           shutterType,
           areaSqft: area,
+          mult: Math.max(1, Number(multVal) || 1),
           needsProps: !!needsProps
         });
       };
@@ -3641,7 +3644,7 @@
           const w = Math.max(0, Number(r.w) || 0);
           const tFt = Math.max(0, Number(r.tIn) || 0) / 12;
           const area = 2 * (l + w) * tFt * nos * mult;
-          pushRow('floorSlab', -1, idx, r, r.name || 'Floor Slab', `Edges: 2×(${l.toFixed(1)}'+${w.toFixed(1)}')×${tFt.toFixed(2)}' × ${nos}${mLbl}`, area, false, mLbl);
+          pushRow('floorSlab', -1, idx, r, r.name || 'Floor Slab', `Edges: 2×(${l.toFixed(1)}'+${w.toFixed(1)}')×${tFt.toFixed(2)}' × ${nos}${mLbl}`, area, false, mLbl, mult);
         });
       }
 
@@ -3654,7 +3657,7 @@
           const w = Math.max(0, Number(r.w) || 0);
           const tFt = Math.max(0, Number(r.tIn) || 0) / 12;
           const area = ((l * w) + 2 * (l + w) * tFt) * nos * mult;
-          pushRow('roofSlab', -1, idx, r, r.name || 'Roof Slab', `Soffit (${(l * w).toFixed(0)}) + Edges × ${nos}${mLbl}`, area, true, mLbl);
+          pushRow('roofSlab', -1, idx, r, r.name || 'Roof Slab', `Soffit (${(l * w).toFixed(0)}) + Edges × ${nos}${mLbl}`, area, true, mLbl, mult);
         });
       }
 
@@ -3668,7 +3671,7 @@
           const dIn = Math.max(0, Number(r.dIn) || 0);
           const dropIn = Math.max(0, dIn - 5);
           const area = ((2 * dropIn + bIn) / 12) * lenFt * nos * mult;
-          pushRow('roofBeam', -1, idx, r, r.name || 'Roof Beam', `(2×${dropIn}" drop + ${bIn}" bot) × ${lenFt.toFixed(1)}' × ${nos}${mLbl}`, area, true, mLbl);
+          pushRow('roofBeam', -1, idx, r, r.name || 'Roof Beam', `(2×${dropIn}" drop + ${bIn}" bot) × ${lenFt.toFixed(1)}' × ${nos}${mLbl}`, area, true, mLbl, mult);
         });
       }
 
@@ -3683,7 +3686,7 @@
           const steps = Math.max(0, Number(r.steps) || 0);
           const riserFt = Math.max(0, Number(r.riserIn) || 0) / 12;
           const area = ((lenFt * wFt) + (2 * lenFt * tFt) + (steps * wFt * riserFt)) * nos * mult;
-          pushRow('staircase', -1, idx, r, r.name || 'Staircase', `Soffit + 2 waist + ${steps} risers × ${nos}${mLbl}`, area, true, mLbl);
+          pushRow('staircase', -1, idx, r, r.name || 'Staircase', `Soffit + 2 waist + ${steps} risers × ${nos}${mLbl}`, area, true, mLbl, mult);
         });
       }
 
@@ -3716,13 +3719,13 @@
             const perimFt = isCirc ? Math.PI * (bIn / 12) : 2 * ((bIn + dIn) / 12);
             const area = perimFt * hFt * nos * mult;
             const note = isCirc ? `π×${(bIn / 12).toFixed(2)}'×${hFt.toFixed(1)}' × ${nos}${mLbl}` : `2×(${bIn}"+${dIn}")×${hFt.toFixed(1)}' × ${nos}${mLbl}`;
-            pushRow(`cc-${cc.id}`, ccIdx, idx, r, r.name || cc.name || 'Column', note, area, false, mLbl);
+            pushRow(`cc-${cc.id}`, ccIdx, idx, r, r.name || cc.name || 'Column', note, area, false, mLbl, mult);
           } else if (r.mode === 'beam_rcc') {
             const lenFt = Math.max(0, Number(r.lenFt) || 0);
             const bIn = Math.max(0, Number(r.bIn) || 0);
             const dIn = Math.max(0, Number(r.dIn) || 0);
             const area = ((2 * dIn + bIn) / 12) * lenFt * nos * mult;
-            pushRow(`cc-${cc.id}`, ccIdx, idx, r, r.name || cc.name || 'Beam / Lintel', `(2×${dIn}" + ${bIn}") × ${lenFt.toFixed(1)}' × ${nos}${mLbl}`, area, true, mLbl);
+            pushRow(`cc-${cc.id}`, ccIdx, idx, r, r.name || cc.name || 'Beam / Lintel', `(2×${dIn}" + ${bIn}") × ${lenFt.toFixed(1)}' × ${nos}${mLbl}`, area, true, mLbl, mult);
           } else if (r.mode === 'slab_rcc' || r.mode === 'footing_rcc' || r.mode === 'rcc') {
             const l = Math.max(0, Number(r.l) || 0);
             const w = Math.max(0, Number(r.w) || 0);
@@ -3734,7 +3737,7 @@
             const note = isDeepWallOrFooting
               ? `4 Sides: 2×(${l.toFixed(1)}'+${w.toFixed(1)}')×${h.toFixed(2)}' × ${nos}${mLbl}`
               : `Soffit + Edges (${l.toFixed(1)}'×${w.toFixed(1)}') × ${nos}${mLbl}`;
-            pushRow(`cc-${cc.id}`, ccIdx, idx, r, r.name || cc.name || 'RCC Element', note, area, !isDeepWallOrFooting, mLbl);
+            pushRow(`cc-${cc.id}`, ccIdx, idx, r, r.name || cc.name || 'RCC Element', note, area, !isDeepWallOrFooting, mLbl, mult);
           }
         });
       });
@@ -7264,11 +7267,21 @@
           .join(', ');
 
         const brickTag = totalBricks > 0 ? ` | Bricks: ${totalBricks.toLocaleString('en-IN')} Pcs` : '';
+        const oneVol = totalVol / Math.max(1, mult);
+        const oneCem = cat.key === 'excavation' ? 0 : Math.ceil((totalCem + stMasCem) / Math.max(1, mult));
+        const oneSand = cat.key === 'excavation' ? 0 : Math.ceil((totalSand + stMasSand) / Math.max(1, mult));
+        const oneAgg = cat.key === 'excavation' ? 0 : Math.ceil(totalAgg / Math.max(1, mult));
+        const oneRod = cat.key === 'excavation' ? 0 : Math.round(rowRod / Math.max(1, mult));
+        const oneFloorSummary = cat.key === 'excavation'
+          ? `${oneVol.toFixed(1)} CFT`
+          : `${oneVol.toFixed(1)} CFT | C:${oneCem} S:${oneSand} A:${oneAgg}${oneRod > 0 ? ' R:' + oneRod + 'kg' : ''}`;
         const labelDetail = names.length > 0 ? ` (${names.join(', ')}${totalNos > 0 ? ' — ' + totalNos + 'Nos' : ''}${brickTag})` : '';
         rows.push(`
           <tr class="border-b border-slate-200">
             <td class="py-2 px-2 text-center text-slate-500 font-semibold">${sl++}</td>
             <td class="py-2 px-2 font-medium text-slate-800">${cat.title.split('(')[0].replace(/^[0-90-9]+\.\s*/, '').trim()}<span class="text-[11px] text-slate-500 font-normal">${labelDetail}</span></td>
+            <td class="py-2 px-2 text-right tabular-nums text-[10px] text-slate-600">${oneFloorSummary}</td>
+            <td class="py-2 px-2 text-center tabular-nums font-bold text-emerald-700">${mult > 1 ? '×' + mult : '1'}</td>
             <td class="py-2 px-2 text-right tabular-nums">${totalVol.toFixed(1)} CFT ${cat.key === 'excavation' ? '(Soil)' : ''}</td>
             <td class="py-2 px-2 text-right tabular-nums">${cat.key === 'excavation' ? '—' : rowCem + ' Bags'}</td>
             <td class="py-2 px-2 text-right tabular-nums">${cat.key === 'excavation' ? '—' : rowSand + ' CFT'}</td>
@@ -7329,10 +7342,18 @@
           grandSecRod += rowRod;
           const diaStr = Object.keys(ccRodDia).sort((a,b)=>Number(a)-Number(b)).map(d=>`${d}mm: ${Math.round(ccRodDia[d])}kg`).join(', ');
           const labelDetail = names.length > 0 ? ` (${names.join(', ')})` : '';
+          const oneVol = ccWet / Math.max(1, mult);
+          const oneCem = Math.ceil(ccCem / Math.max(1, mult));
+          const oneSand = Math.ceil(ccSand / Math.max(1, mult));
+          const oneAgg = Math.ceil(ccAgg / Math.max(1, mult));
+          const oneRod = Math.round(rowRod / Math.max(1, mult));
+          const oneFloorSummary = `${oneVol.toFixed(1)} CFT | C:${oneCem} S:${oneSand} A:${oneAgg}${oneRod > 0 ? ' R:' + oneRod + 'kg' : ''}`;
           rows.push(`
             <tr class="border-b border-slate-200">
               <td class="py-2 px-2 text-center text-slate-500 font-semibold">${sl++}</td>
               <td class="py-2 px-2 font-medium text-slate-800">${escapeHtml(cc.name || 'Custom Category')}<span class="text-[11px] text-slate-500 font-normal">${labelDetail}</span></td>
+              <td class="py-2 px-2 text-right tabular-nums text-[10px] text-slate-600">${oneFloorSummary}</td>
+              <td class="py-2 px-2 text-center tabular-nums font-bold text-emerald-700">${mult > 1 ? '×' + mult : '1'}</td>
               <td class="py-2 px-2 text-right tabular-nums">${ccWet > 0 ? ccWet.toFixed(1) + ' CFT' : '—'}</td>
               <td class="py-2 px-2 text-right tabular-nums">${rowCem > 0 ? rowCem + ' Bags' : '—'}</td>
               <td class="py-2 px-2 text-right tabular-nums">${rowSand > 0 ? rowSand + ' CFT' : '—'}</td>
@@ -7346,10 +7367,15 @@
           const rowSand = Math.ceil(ccMasSand);
           grandSecCem += rowCem;
           grandSecSand += rowSand;
+          const oneMas = Math.round(ccMasSqft / Math.max(1, mult));
+          const oneCem = Math.ceil(ccMasCem / Math.max(1, mult));
+          const oneSand = Math.ceil(ccMasSand / Math.max(1, mult));
           rows.push(`
             <tr class="border-b border-slate-200">
               <td class="py-2 px-2 text-center text-slate-500 font-semibold">${sl++}</td>
               <td class="py-2 px-2 font-medium text-slate-800">${escapeHtml(cc.name || 'Masonry & Plaster')}<span class="text-[11px] text-slate-500 font-normal"> (Masonry: ${Math.round(ccMasSqft)} Sq.Ft | Plaster: ${Math.round(ccPlSqft)} Sq.Ft | Bricks: ${ccBricks.toLocaleString('en-IN')} Pcs)</span></td>
+              <td class="py-2 px-2 text-right tabular-nums text-[10px] text-slate-600">${oneMas} Sq.Ft | C:${oneCem} S:${oneSand}</td>
+              <td class="py-2 px-2 text-center tabular-nums font-bold text-emerald-700">${mult > 1 ? '×' + mult : '1'}</td>
               <td class="py-2 px-2 text-right tabular-nums">${Math.round(ccMasSqft)} Sq.Ft</td>
               <td class="py-2 px-2 text-right tabular-nums">${rowCem} Bags</td>
               <td class="py-2 px-2 text-right tabular-nums">${rowSand} CFT</td>
@@ -7362,7 +7388,7 @@
 
       rows.push(`
         <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-400">
-          <td colspan="2" class="py-2.5 px-2 text-right">Total (All Sections):</td>
+          <td colspan="4" class="py-2.5 px-2 text-right">Total (All Sections):</td>
           <td class="py-2.5 px-2 text-right tabular-nums">${Math.round(grandSecWet).toLocaleString('en-IN')} CFT</td>
           <td class="py-2.5 px-2 text-right tabular-nums">${grandSecCem.toLocaleString('en-IN')} Bags</td>
           <td class="py-2.5 px-2 text-right tabular-nums">${grandSecSand.toLocaleString('en-IN')} CFT</td>
@@ -7536,7 +7562,9 @@
                       <th class="py-1 px-1.5">Element &amp; Bar Mark</th>
                       <th class="py-1 px-1 text-center">Shape</th>
                       <th class="py-1 px-1 text-center">Dia</th>
-                      <th class="py-1 px-1.5 text-right">Nos × Bars = Total</th>
+                      <th class="py-1 px-1.5 text-right">1 Floor (Nos×Bars)</th>
+                      <th class="py-1 px-1 text-center">Floors</th>
+                      <th class="py-1 px-1.5 text-right">Total Bars</th>
                       <th class="py-1 px-1.5 text-right">Cutting Length / Bar</th>
                       <th class="py-1 px-1.5 text-right">Total Len (ft)</th>
                       <th class="py-1 px-1.5 text-right">Weight (kg, +5%)</th>
@@ -7545,16 +7573,21 @@
                   <tbody>
                     ${chunk.map((it, idx) => {
                       const barsPerMemTxt = Number.isInteger(it.barsPerMember) ? it.barsPerMember : it.barsPerMember.toFixed(1);
+                      const mFloors = Math.max(1, Number(it.mult) || 1);
+                      const oneMemNos = Math.round((it.memberNos || 0) / mFloors);
+                      const oneBars = Math.round((it.totalBars || 0) / mFloors);
                       return `
                       <tr class="border-b border-slate-100">
                         <td class="py-1 px-1 text-center text-slate-500 tabular-nums">${startSl + idx + 1}</td>
                         <td class="py-1 px-1.5 text-slate-800">
-                          <div class="font-semibold">${it.element}${it.multLabel ? ` (${it.multLabel})` : ''}</div>
+                          <div class="font-semibold">${it.element}</div>
                           <div class="text-[8.5px] text-slate-600">${it.barMark} (${it.shape})</div>
                         </td>
                         <td class="py-0.5 px-1 text-center min-w-[56px]">${getBarShapeSvg(it.shape, it.barMark)}</td>
                         <td class="py-1 px-1 text-center font-semibold text-indigo-800 tabular-nums">${it.dia}mm</td>
-                        <td class="py-1 px-1.5 text-right tabular-nums whitespace-nowrap">${it.memberNos}×${barsPerMemTxt} = <strong>${it.totalBars.toLocaleString('en-IN')}</strong></td>
+                        <td class="py-1 px-1.5 text-right tabular-nums whitespace-nowrap text-slate-700">${oneMemNos}×${barsPerMemTxt} = ${oneBars.toLocaleString('en-IN')}</td>
+                        <td class="py-1 px-1 text-center font-bold text-emerald-700 tabular-nums">${mFloors > 1 ? '×' + mFloors : '1'}</td>
+                        <td class="py-1 px-1.5 text-right font-bold text-slate-900 tabular-nums">${it.totalBars.toLocaleString('en-IN')}</td>
                         <td class="py-1 px-1.5 text-right font-semibold tabular-nums">
                           <div>${it.cutLenFt.toFixed(2)} ft (${formatFtInLabel(it.cutLenFt)})</div>
                           ${it.formulaNote ? `<div class="text-[8.5px] font-normal text-indigo-700">${it.formulaNote}</div>` : ''}
@@ -7567,7 +7600,7 @@
                   ${isLast ? `
                   <tfoot>
                     <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-400">
-                      <td colspan="4" class="py-1.5 px-1.5 text-right">Total (All Diameters):</td>
+                      <td colspan="6" class="py-1.5 px-1.5 text-right">Total (All Diameters):</td>
                       <td class="py-1.5 px-1.5 text-right tabular-nums">${totBarsAll.toLocaleString('en-IN')}</td>
                       <td class="py-1.5 px-1.5 text-right text-slate-500">—</td>
                       <td class="py-1.5 px-1.5 text-right tabular-nums">${totLenAll.toFixed(1)} ft</td>
@@ -7623,23 +7656,30 @@
                       <th class="py-1.5 px-2">Element</th>
                       <th class="py-1.5 px-2">Formwork Calculation</th>
                       <th class="py-1.5 px-2 text-center">Shuttering Type</th>
-                      <th class="py-1.5 px-2 text-right">Area (Sq.Ft)</th>
+                      <th class="py-1.5 px-2 text-right">1 Floor (Sq.Ft)</th>
+                      <th class="py-1.5 px-2 text-center">Floors</th>
+                      <th class="py-1.5 px-2 text-right">Total Area (Sq.Ft)</th>
                     </tr>
                   </thead>
                   <tbody>
-                    ${activeShItems.map((it, idx) => `
+                    ${activeShItems.map((it, idx) => {
+                      const mFloors = Math.max(1, Number(it.mult) || 1);
+                      const oneArea = it.areaSqft / mFloors;
+                      return `
                       <tr class="border-b border-slate-100">
                         <td class="py-1 px-2 text-center text-slate-500 tabular-nums">${idx + 1}</td>
-                        <td class="py-1 px-2 font-semibold text-slate-800">${escapeHtml(it.element)}${it.multLabel ? ` (${it.multLabel})` : ''}</td>
+                        <td class="py-1 px-2 font-semibold text-slate-800">${escapeHtml(it.element)}</td>
                         <td class="py-1 px-2 text-slate-600 tabular-nums">${escapeHtml(it.formulaNote)}</td>
                         <td class="py-1 px-2 text-center font-semibold ${it.shutterType === 'steel' ? 'text-sky-800' : 'text-amber-900'}">${it.shutterType === 'steel' ? 'Steel Shutter' : 'Wood &amp; Bamboo'}</td>
+                        <td class="py-1 px-2 text-right text-slate-700 tabular-nums">${oneArea.toFixed(1)}</td>
+                        <td class="py-1 px-2 text-center font-bold text-emerald-700 tabular-nums">${mFloors > 1 ? '×' + mFloors : '1'}</td>
                         <td class="py-1 px-2 text-right font-bold text-slate-900 tabular-nums">${it.areaSqft.toFixed(1)}</td>
-                      </tr>
-                    `).join('')}
+                      </tr>`;
+                    }).join('')}
                   </tbody>
                   <tfoot>
                     <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-400">
-                      <td colspan="4" class="py-1.5 px-2 text-right">Total Active Shuttering (Wood: ${Math.round(sh.woodSqft).toLocaleString('en-IN')} + Steel: ${Math.round(sh.steelSqft).toLocaleString('en-IN')}):</td>
+                      <td colspan="6" class="py-1.5 px-2 text-right">Total Active Shuttering (Wood: ${Math.round(sh.woodSqft).toLocaleString('en-IN')} + Steel: ${Math.round(sh.steelSqft).toLocaleString('en-IN')}):</td>
                       <td class="py-1.5 px-2 text-right tabular-nums">${Math.round(sh.totalSqft).toLocaleString('en-IN')} Sq.Ft</td>
                     </tr>
                   </tfoot>
@@ -7723,13 +7763,15 @@
             <table class="w-full text-left border-collapse text-xs pdf-table">
               <thead>
                 <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
-                  <th class="py-2 px-2 text-center w-10">SL</th>
+                  <th class="py-2 px-2 text-center w-8">SL</th>
                   <th class="py-2 px-2">Section / Item Name</th>
-                  <th class="py-2 px-2 text-right">Volume (CFT)</th>
+                  <th class="py-2 px-2 text-right">1 Floor Qty</th>
+                  <th class="py-2 px-2 text-center">Floors</th>
+                  <th class="py-2 px-2 text-right">Total Vol</th>
                   <th class="py-2 px-2 text-right">Cement</th>
                   <th class="py-2 px-2 text-right">Sand</th>
                   <th class="py-2 px-2 text-right">Stone/Khoa</th>
-                  <th class="py-2 px-2 text-right">Rebar (By Diameter)</th>
+                  <th class="py-2 px-2 text-right">Rebar (Total)</th>
                 </tr>
               </thead>
               <tbody>${detailMatHtml}</tbody>
