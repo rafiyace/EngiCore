@@ -332,6 +332,34 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
         </div>
 
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+          <div>
+            <label for="dashDivision" class="block text-xs font-semibold text-slate-600 mb-1">Division (বিভাগ)</label>
+            <select id="dashDivision" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="Rajshahi" selected>Rajshahi Division</option>
+              <option value="Dhaka">Dhaka Division</option>
+              <option value="Chattogram">Chattogram Division</option>
+              <option value="Khulna">Khulna Division</option>
+              <option value="Sylhet">Sylhet Division</option>
+              <option value="Barishal">Barishal Division</option>
+              <option value="Rangpur">Rangpur Division</option>
+              <option value="Mymensingh">Mymensingh Division</option>
+            </select>
+          </div>
+          <div>
+            <label for="dashDistrict" class="block text-xs font-semibold text-slate-600 mb-1">District (জেলা)</label>
+            <input id="dashDistrict" type="text" value="Pabna" placeholder="e.g. Dhaka / Pabna" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label for="dashUpazila" class="block text-xs font-semibold text-slate-600 mb-1">Upazila / Thana</label>
+            <input id="dashUpazila" type="text" value="Santhia" placeholder="e.g. Mirpur / Savar" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label for="dashUnion" class="block text-xs font-semibold text-slate-600 mb-1">Union / Ward</label>
+            <input id="dashUnion" type="text" value="Kashinathpur" placeholder="e.g. Ward 05 / Union" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="buildingType" class="block text-xs font-semibold text-slate-600 mb-1">Building Type</label>
@@ -869,7 +897,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   <i data-lucide="receipt" class="w-5 h-5 text-indigo-600"></i>
                   <span>Phase-Wise Payment Schedule &amp; Contractor RA Bill</span>
                 </h2>
-                <p class="text-xs text-slate-500">Editable milestone weights (%) &amp; Paid/Pending tracker saved automatically in your browser</p>
+                <p class="text-xs text-slate-500">Contractor Labor Bill only (without materials) — editable milestone weights (%) &amp; Paid/Pending tracker</p>
               </div>
               <button id="btnResetRaBill" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Reset 5 Phases</button>
             </div>
@@ -1112,10 +1140,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
               <span data-i18n="subSoilTest">Soil Test</span>
             </button>
             <button type="button" data-eng-sub="dhaka" class="eng-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-              Dhaka DAP &amp; FAR
+              RAJUK &amp; GADA (DAP)
             </button>
             <button type="button" data-eng-sub="master" class="eng-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-              64-District Master FAR
+              Regional & 64-District FAR
             </button>
             <span id="autoFarModeBadge" class="ml-1 px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">Auto FAR: Outside Dhaka</span>
           </div>
@@ -1140,7 +1168,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <span class="font-bold text-emerald-800 inline-flex items-center gap-1"><i data-lucide="link-2" class="w-3.5 h-3.5"></i> Active Project:</span>
             <span id="engProjSummaryTxt" class="font-semibold">My Dream Home (G+3)</span>
           </div>
-          <button type="button" id="btnSyncProjToLand" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition cursor-pointer">Sync Land Area</button>
+          
         </div>
         <div id="tab-soil" class="eng-sub-panel space-y-5">
 
@@ -1377,7 +1405,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <!-- Inputs -->
                     <div class="lg:col-span-7 space-y-5 no-print">
-                        <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                        <div class="rounded-xl bg-sky-50 border border-sky-200 px-3.5 py-2 text-xs text-sky-900 font-medium mb-3">Project Name, Client, Division, District, Upazila &amp; Union are automatically synced from <b>Dashboard</b> (used in calculations &amp; PDF).</div>
+<div class="mb-3 max-w-sm text-xs"><div class="sm:col-span-2">
+                                    <label class="block font-semibold text-slate-600 mb-1">Administrative Authority</label>
+                                    <select id="dhaka-authorityInput" onchange="dhakaCalculateAll();" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
+                                        <option value="RAJUK" selected>RAJUK - RAJUK (Dhaka)</option>
+                                        <option value="GADA">GaDA - Gazipur Development Authority</option>
+                                    </select>
+                                </div></div>
+<div id="dhakaGeoCardHidden" class="hidden">
+<div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
                             <h3 class="text-base font-bold text-slate-900 border-l-4 border-blue-600 pl-2.5 mb-4">1. Project Details & Geographic Zone</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                                 <div>
@@ -1414,25 +1451,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
                                     <input type="text" id="dhaka-unionInput" list="dhaka-unionDatalist" value="Central Dhaka" oninput="dhakaUpdateMetaDisplay(); dhakaCalculateAll();" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
                                     <datalist id="dhaka-unionDatalist"></datalist>
                                 </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block font-semibold text-slate-600 mb-1">Administrative Authority</label>
-                                    <select id="dhaka-authorityInput" onchange="dhakaCalculateAll();" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
-                                        <option value="Pourashava">Pourashava - Pourashava Area</option>
-                                        <option value="Upazila">Upazila - Upazila Parishad Area</option>
-                                        <option value="Union">Union Parishad - Union Parishad</option>
-                                        <option value="RAJUK" selected>RAJUK - RAJUK (Dhaka)</option>
-                                        <option value="CDA">CDA - Chattogram Development Authority (CDA)</option>
-                                        <option value="RDA">RDA - Rajshahi Development Authority (RDA)</option>
-                                        <option value="KDA">KDA - Khulna Development Authority (KDA)</option>
-                                        <option value="GADA">GaDA - Gazipur Development Authority</option>
-                                        <option value="COXDA">CoxDA - Cox’s Bazar Development Authority</option>
-                                        <option value="MNDA">MNDA - Mymensingh Authority</option>
-                                    </select>
-                                </div>
+                                
                             </div>
-                        </div>
+                        
+</div>
+</div>
 
-                        <div class="bg-emerald-50/70 border-2 border-blue-900 p-5 rounded-xl">
+                        <div id="dhakaDapZoneCard" class="bg-emerald-50/70 border-2 border-blue-900 p-5 rounded-xl">
                             <h3 class="text-base font-bold text-slate-900 border-l-4 border-blue-900 pl-2.5 mb-4">2. DAP Regulatory Zone & Density Block (68 Blocks)</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                                 <div class="sm:col-span-2">
@@ -1525,8 +1550,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
                                     <label class="block font-semibold text-slate-700 mb-1">Building Code / Rules Base</label>
                                     <select id="dhaka-codeBase" onchange="dhakaCalculateAll();" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
                                         <option value="BNBC2020">BNBC 2020 (Standard Matrix)</option>
-                                        <option value="Bidhimala2025" selected>Building Construction Rules 2025</option>
-                                        <option value="Bidhimala2008">Building Construction Rules 2008</option>
+                                        <option value="Bidhimala2025" selected>Building Construction Rules 2025 (Updated)</option>
+                                        <option value="Bidhimala2008">Building Construction Rules 2008 (Legacy)</option>
                                     </select>
                                 </div>
                                 <div>
@@ -1694,7 +1719,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <!-- Inputs -->
                     <div class="lg:col-span-7 space-y-5 no-print">
-                        <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                        <div class="rounded-xl bg-sky-50 border border-sky-200 px-3.5 py-2 text-xs text-sky-900 font-medium mb-3">Project Name, Client, Division, District, Upazila &amp; Union are automatically synced from <b>Dashboard</b> (used in calculations &amp; PDF).</div>
+<div class="mb-3 max-w-sm text-xs"><div class="sm:col-span-2">
+                                    <label class="block font-semibold text-slate-600 mb-1">Administrative Authority</label>
+                                    <select id="master-authorityInput" onchange="masterCalculateAll();" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
+                                        <option value="Pourashava" selected>Pourashava - Pourashava Area</option>
+                                        <option value="Upazila">Upazila - Upazila Parishad Area</option>
+                                        <option value="Union">Union Parishad - Union Parishad</option>
+                                        <option value="CDA">CDA - Chattogram Development Authority (CDA)</option>
+                                        <option value="RDA">RDA - Rajshahi Development Authority (RDA)</option>
+                                        <option value="KDA">KDA - Khulna Development Authority (KDA)</option>
+                                        <option value="COXDA">CoxDA - Cox’s Bazar Development Authority</option>
+                                        <option value="MNDA">MNDA - Mymensingh Development Authority</option>
+                                    </select>
+                                </div></div>
+<div id="masterGeoCardHidden" class="hidden">
+<div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
                             <h3 class="text-base font-bold text-slate-900 border-l-4 border-indigo-600 pl-2.5 mb-4">1. Project Details & Smart Geographic Zone (Geographical Sync)</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                                 <div>
@@ -1731,23 +1771,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
                                     <input type="text" id="master-unionInput" list="master-unionDatalist" value="Kashinathpur" oninput="masterUpdateMetaDisplay(); masterCalculateAll();" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
                                     <datalist id="master-unionDatalist"></datalist>
                                 </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block font-semibold text-slate-600 mb-1">Administrative Authority</label>
-                                    <select id="master-authorityInput" onchange="masterCalculateAll();" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
-                                        <option value="Pourashava">Pourashava - Pourashava Area</option>
-                                        <option value="Upazila">Upazila - Upazila Parishad Area</option>
-                                        <option value="Union">Union Parishad - Union Parishad</option>
-                                        <option value="RAJUK">RAJUK - RAJUK (Dhaka)</option>
-                                        <option value="CDA">CDA - Chattogram Development Authority (CDA)</option>
-                                        <option value="RDA">RDA - Rajshahi Development Authority (RDA)</option>
-                                        <option value="KDA">KDA - Khulna Development Authority (KDA)</option>
-                                        <option value="GADA">GaDA - Gazipur Development Authority</option>
-                                        <option value="COXDA">CoxDA - Cox’s Bazar Development Authority</option>
-                                        <option value="MNDA">MNDA - Mymensingh Authority</option>
-                                    </select>
-                                </div>
+                                
                             </div>
-                        </div>
+                        
+</div>
+</div>
 
                         <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
                             <h3 class="text-base font-bold text-slate-900 border-l-4 border-indigo-600 pl-2.5 mb-4">2. Regulatory Framework & Code Controller</h3>
@@ -1756,8 +1784,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
                                     <label class="block font-semibold text-slate-600 mb-1">Building Code / Rules</label>
                                     <select id="master-codeBase" onchange="masterCalculateAll();" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
                                         <option value="BNBC2020">BNBC 2020 (Standard)</option>
-                                        <option value="Bidhimala2025" selected>Building Construction Rules 2025</option>
-                                        <option value="Bidhimala2008">Building Construction Rules 2008</option>
+                                        <option value="Bidhimala2025" selected>Building Construction Rules 2025 (Updated)</option>
+                                        <option value="Bidhimala2008">Building Construction Rules 2008 (Legacy)</option>
                                     </select>
                                 </div>
                                 <div>
@@ -1782,6 +1810,20 @@ Check your Browserslist config to be sure that your targets are set up correctly
                                         <option value="I">Category I - Hazardous Building</option>
                                         <option value="J">Category J - Mixed Commercial & Residential</option>
                                     </select>
+                                    <div id="master-mixedSplitWrap" class="hidden mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs space-y-1.5">
+                                        <div class="font-semibold text-amber-800">Multi-Purpose / Mixed-Use Area Split (%)</div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[11px] text-slate-600">Commercial / Office (%)</label>
+                                                <input type="number" id="master-mixedCommPct" min="0" max="100" step="5" value="30" oninput="masterCalculateAll();" class="w-full p-1.5 border border-amber-300 rounded bg-white text-xs font-semibold">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] text-slate-600">Residential (%) — Auto</label>
+                                                <input type="number" id="master-mixedResPct" value="70" readonly class="w-full p-1.5 border border-slate-200 rounded bg-slate-100 text-xs font-semibold text-slate-700">
+                                            </div>
+                                        </div>
+                                        <div class="text-[10px] text-amber-700">Uses strictest MGC &amp; weighted parking (Comm ÷ 750 sft + Res ÷ 1,200 sft).</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -11425,12 +11467,21 @@ function masterPopulateUnions() {
 function masterSyncAuthority() {
     const dist = document.getElementById('master-districtInput').value;
     const authSelect = document.getElementById('master-authorityInput');
-    if (dist === "Dhaka" || dist === "Narayanganj") authSelect.value = "RAJUK";
-    else if (dist === "Chittagong") authSelect.value = "CDA";
-    else if (dist === "Rajshahi") authSelect.value = "RDA";
-    else if (dist === "Khulna") authSelect.value = "KDA";
-    else if (dist === "Gazipur") authSelect.value = "GADA";
-    else authSelect.value = "Pourashava";
+    const dhakaAuth = document.getElementById('dhaka-authorityInput');
+    if (dist === "Dhaka" || dist === "Narayanganj") {
+        if (dhakaAuth) dhakaAuth.value = "RAJUK";
+        if (authSelect) authSelect.value = "Pourashava";
+    } else if (dist === "Gazipur") {
+        if (dhakaAuth) dhakaAuth.value = "GADA";
+        if (authSelect) authSelect.value = "Pourashava";
+    } else if (authSelect) {
+        if (dist === "Chittagong" || dist === "Chattogram") authSelect.value = "CDA";
+        else if (dist === "Rajshahi") authSelect.value = "RDA";
+        else if (dist === "Khulna") authSelect.value = "KDA";
+        else if (dist === "Cox's Bazar" || dist === "Coxs Bazar") authSelect.value = "COXDA";
+        else if (dist === "Mymensingh") authSelect.value = "MNDA";
+        else authSelect.value = "Pourashava";
+    }
 }
 
 function masterCalculateAll() {
@@ -11461,21 +11512,45 @@ function masterCalculateAll() {
         baseRear = katha <= 3 ? 4.1 : 5.0;
         baseSide = katha <= 3 ? 3.3 : 4.1;
     } else if (codeBase === "Bidhimala2025") {
-        if (katha <= 2) { autoMGC = 67.5; autoFAR = roadWidth < 12 ? 1.8 : 2.3; }
-        else if (katha <= 3) { autoMGC = 65; autoFAR = roadWidth < 15 ? 2.2 : 2.8; }
-        else if (katha <= 5) { autoMGC = 62.5; autoFAR = roadWidth < 20 ? 2.8 : 3.4; }
-        else if (katha <= 10) { autoMGC = 57.5; autoFAR = roadWidth < 25 ? 3.3 : 4.2; }
-        else { autoMGC = 50; autoFAR = roadWidth < 30 ? 3.8 : 4.8; }
-        if (roadWidth < 10) { autoFAR *= 0.8; autoMGC -= 5; }
-        baseFront = roadWidth < 10 ? 6.0 : 5.0;
-        baseRear = katha <= 4 ? 5.0 : 6.5;
-        baseSide = katha <= 4 ? 3.5 : 4.1;
+        // Updated Rules (Building Construction Rules 2025 + cross-checked GSDP 19-tier table)
+        // Note: 5-9 Katha MGC normalized to 60.0% (Excel draft typo 60.5% corrected); setbacks converted m -> ft.
+        maxFARLimit = 6.5;
+        if (roadWidth > 0 && roadWidth <= 12) {
+            autoFAR = 2.0; autoMGC = 65.0; baseFront = 4.92; baseRear = 3.28; baseSide = 2.62;
+        } else if (roadWidth > 12 && roadWidth < 19.685) {
+            autoFAR = 3.0; autoMGC = 65.0; baseFront = 4.92; baseRear = 3.28; baseSide = 2.62;
+        } else if (roadWidth >= 78.74) {
+            autoFAR = 6.5; autoMGC = 50.0; baseFront = 4.92; baseRear = 9.84; baseSide = 9.84;
+        } else if (roadWidth >= 59.055) {
+            autoFAR = 6.0; autoMGC = 50.0; baseFront = 4.92; baseRear = 9.84; baseSide = 9.84;
+        } else {
+            const tiers2025 = [
+                { maxK: 2,        far: 3.15, mgc: 67.5, f: 4.92, r: 3.28, s: 2.62 },
+                { maxK: 3,        far: 3.35, mgc: 65.0, f: 4.92, r: 3.28, s: 3.28 },
+                { maxK: 4,        far: 3.50, mgc: 62.5, f: 4.92, r: 4.92, s: 3.28 },
+                { maxK: 5,        far: 3.50, mgc: 62.5, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: 6,        far: 3.75, mgc: 60.0, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: 7,        far: 3.75, mgc: 60.0, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: 8,        far: 4.00, mgc: 60.0, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: 9,        far: 4.00, mgc: 60.0, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: 10,       far: 4.25, mgc: 57.5, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: 12,       far: 4.50, mgc: 57.5, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: 14,       far: 4.75, mgc: 55.0, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: 16,       far: 5.00, mgc: 52.5, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: 18,       far: 5.25, mgc: 52.5, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: 20,       far: 5.25, mgc: 50.0, f: 4.92, r: 6.56, s: 4.10 },
+                { maxK: Infinity, far: 5.50, mgc: 50.0, f: 4.92, r: 6.56, s: 4.10 }
+            ];
+            const t = tiers2025.find(x => katha <= x.maxK) || tiers2025[tiers2025.length - 1];
+            autoFAR = t.far; autoMGC = t.mgc; baseFront = t.f; baseRear = t.r; baseSide = t.s;
+        }
     } else {
+        // Legacy Building Construction Rules 2008 (preserved unchanged)
         if (katha <= 2) autoMGC = 67.5;
         else if (katha <= 3) autoMGC = 65;
         else if (katha <= 5) autoMGC = 62.5;
         else autoMGC = 60;
-        if (authority === 'RAJUK' || authority === 'CDA') {
+        if (authority === 'CDA') {
             autoFAR = roadWidth < 20 ? 2.15 : (katha <= 3 ? 3.5 : 3.75);
         } else {
             autoFAR = roadWidth < 14 ? 2.5 : (katha <= 3 ? 3.15 : 3.5);
@@ -11486,9 +11561,22 @@ function masterCalculateAll() {
     if (authority === 'Union') { autoFAR = Math.min(autoFAR, 2.0); autoMGC += 5; maxFARLimit = 3.0; }
     else if (authority === 'Upazila') { autoFAR = Math.min(autoFAR, 2.5); autoMGC += 2.5; maxFARLimit = 3.5; }
 
+    const mixWrapEl = document.getElementById('master-mixedSplitWrap');
+    if (mixWrapEl) mixWrapEl.classList.toggle('hidden', occupancy !== 'J');
+    let mixedCommPct = parseFloat(document.getElementById('master-mixedCommPct')?.value);
+    if (isNaN(mixedCommPct)) mixedCommPct = 30;
+    mixedCommPct = Math.max(0, Math.min(100, mixedCommPct));
+    let mixedResPct = 100 - mixedCommPct;
+    const mixedResEl = document.getElementById('master-mixedResPct');
+    if (mixedResEl) mixedResEl.value = mixedResPct;
+
     if (['E', 'F'].includes(occupancy)) { autoMGC -= 5; autoFAR += 0.25; }
     else if (['G', 'I'].includes(occupancy)) { autoMGC -= 10; }
-    else if (occupancy === 'J') { autoMGC -= 2.5; }
+    else if (occupancy === 'J') {
+        // Multi-purpose / Mixed-Use: strictest MGC when commercial portion > 0 (capped gently by mix)
+        if (mixedCommPct > 0) autoMGC = Math.max(30, autoMGC - (mixedCommPct >= 50 ? 5 : 2.5));
+        if (mixedCommPct >= 50) autoFAR += 0.25;
+    }
 
     let bonusFAR = 0.0;
     if (document.getElementById('master-bonusA6').checked) bonusFAR += 0.75;
@@ -11524,40 +11612,62 @@ function masterCalculateAll() {
     let finalFloorSft = Math.floor(calculatedSft);
     let reqFar = totalSft > 0 ? (totalFloors * finalFloorSft) / totalSft : 0;
 
-    let parkingFactor = 1200;
-    if (occupancy === 'A6') parkingFactor = 2500;
-    else if (['E', 'F'].includes(occupancy)) parkingFactor = 750;
+    const totalProposedArea = finalFloorSft * totalFloors;
+    let parkingNote = "";
+    let estCarParking = 0;
 
-    let estCarParking = Math.floor(totalAllowedArea / parkingFactor);
-    if (hasBasement === "yes") estCarParking = Math.ceil(estCarParking * 1.4);
-    if (estCarParking < 1 && totalAllowedArea > 0) estCarParking = 1;
+    if (occupancy === 'J') {
+        const commArea = totalProposedArea * (mixedCommPct / 100);
+        const resArea = totalProposedArea * (mixedResPct / 100);
+        const commCars = Math.ceil(commArea / 750);
+        const resCars = Math.ceil(resArea / 1200);
+        estCarParking = Math.max(totalProposedArea > 0 ? 1 : 0, commCars + resCars);
+        parkingNote = `<div class="text-[10px] text-orange-700 font-normal">Mixed: ${commCars} Comm (${mixedCommPct}%) + ${resCars} Res (${mixedResPct}%)</div>`;
+    } else {
+        let parkingFactor = 1200;
+        if (occupancy === 'A6') parkingFactor = 2500;
+        else if (['E', 'F'].includes(occupancy)) parkingFactor = 750;
+        else if (['C', 'D'].includes(occupancy)) parkingFactor = 800;
+        else if (['G', 'H', 'I'].includes(occupancy)) parkingFactor = 1500;
+        estCarParking = totalProposedArea > 0 ? Math.max(1, Math.ceil(totalProposedArea / parkingFactor)) : 0;
+        parkingNote = `<div class="text-[10px] text-slate-500 font-normal">Basis: 1 slot / ${parkingFactor} sft of proposed area</div>`;
+    }
+
+    let statusHtml = `<span class="text-emerald-700 font-bold">✅ Legally Compliant (FAR ${reqFar.toFixed(2)} / ${totalUsableFAR.toFixed(2)})</span>`;
+    if (reqFar > parseFloat(totalUsableFAR) + 0.001) {
+        statusHtml = `<span class="text-red-600 font-bold">❌ Infeasible (Exceeds FAR Limit)</span>`;
+    } else if (warning) {
+        statusHtml = `<span class="text-amber-700 font-bold">⚠️ MGC-Capped (FAR ${reqFar.toFixed(2)} / ${totalUsableFAR.toFixed(2)} — add floors to use full FAR)</span>`;
+    }
 
     masterReverseData = {
-        targetGPlus, totalFloors, floorSft: finalFloorSft,
+        targetGPlus, totalFloors, floorSft: finalFloorSft, totalProposedArea, reqFar: reqFar.toFixed(2),
         estCarParking, estBikeParking: estCarParking * 2, warning, hasBasement,
-        designStatus: reqFar > parseFloat(totalUsableFAR) ? `<span class="text-red-600 font-bold">❌ Infeasible (Exceeds FAR Limit)</span>` : `<span class="text-emerald-700 font-bold">✅ Legally Compliant</span>`,
-        actualFront: (baseFront + 1.5).toFixed(1), actualRear: (baseRear + 1.2).toFixed(1), actualSide: (baseSide + 1.0).toFixed(1)
+        designStatus: statusHtml,
+        actualFront: baseFront.toFixed(2), actualRear: baseRear.toFixed(2), actualSide: baseSide.toFixed(2)
     };
 
     masterUpdateMetaDisplay();
     document.getElementById('master-forwardResultBody').innerHTML = `
-        <tr><td class="p-2.5">Total Plot Area</td><td class="p-2.5 font-bold">${masterForwardData.totalSft} sft (${masterForwardData.shatansh} Decimal)</td></tr>
+        <tr><td class="p-2.5">Total Plot Area</td><td class="p-2.5 font-bold">${masterForwardData.totalSft} sft (${masterForwardData.shatansh} Decimal / ${masterForwardData.katha} Katha)</td></tr>
         <tr><td class="p-2.5">Unit-Based FAR (Base)</td><td class="p-2.5 font-bold text-blue-700">${masterForwardData.baseFAR}</td></tr>
         <tr><td class="p-2.5">Earned Bonus FAR</td><td class="p-2.5 font-bold text-emerald-700">+ ${masterForwardData.bonusFAR}</td></tr>
         <tr class="bg-emerald-50"><td class="p-2.5 font-bold">Total Usable FAR</td><td class="p-2.5 font-extrabold text-emerald-700 text-base">${masterForwardData.totalUsableFAR}</td></tr>
+        <tr><td class="p-2.5">Max Allowed Built Area (MBA)</td><td class="p-2.5 font-bold">${masterForwardData.totalAllowedArea} sft</td></tr>
         <tr><td class="p-2.5">Max Ground Coverage (MGC)</td><td class="p-2.5 font-bold">${masterForwardData.mgc}% (${masterForwardData.maxGroundCoverageSft.toFixed(1)} sft)</td></tr>
-        <tr class="bg-sky-50"><td class="p-2.5 font-bold">Max Legal Stories</td><td class="p-2.5 font-extrabold text-sky-800">Max ${masterForwardData.maxLegalFloors} Stories</td></tr>
+        <tr class="bg-sky-50"><td class="p-2.5 font-bold">Max Legal Stories (Min at Full MGC)</td><td class="p-2.5 font-extrabold text-sky-800">${masterForwardData.maxLegalFloors} Stories</td></tr>
         <tr><td class="p-2.5">Minimum Setback Guidelines</td><td class="p-2.5 font-bold">Front: ${masterForwardData.baseFront} ft | Rear: ${masterForwardData.baseRear} ft | Side: ${masterForwardData.baseSide} ft ${masterForwardData.roadWarning}</td></tr>
     `;
 
     document.getElementById('master-reverseResultBody').innerHTML = `
-        <tr><td class="p-2.5">Basement Status</td><td class="p-2.5 font-bold">${masterReverseData.hasBasement === "yes" ? "1 Parking Basement Included (FAR Free)" : "None"}</td></tr>
-        <tr><td class="p-2.5">Proposed Design Stories</td><td class="p-2.5 font-bold">G + ${masterReverseData.targetGPlus} (${masterReverseData.totalFloors} Floor)</td></tr>
+        <tr><td class="p-2.5">Basement Status</td><td class="p-2.5 font-bold">${masterReverseData.hasBasement === "yes" ? "1 Parking Basement Included (FAR Free Capacity)" : "None"}</td></tr>
+        <tr><td class="p-2.5">Proposed Design Stories</td><td class="p-2.5 font-bold">G + ${masterReverseData.targetGPlus} (${masterReverseData.totalFloors} Floors)</td></tr>
         <tr class="bg-violet-50"><td class="p-2.5 font-bold">Proposed Typical Floor Slab Size</td><td class="p-2.5 font-extrabold text-violet-800">${masterReverseData.floorSft} sft <span class="text-xs text-red-600">${masterReverseData.warning}</span></td></tr>
+        <tr><td class="p-2.5">Total Proposed Built Area</td><td class="p-2.5 font-bold">${masterReverseData.totalProposedArea.toLocaleString()} sft (FAR Used: ${masterReverseData.reqFar})</td></tr>
         <tr><td class="p-2.5">Design Approval Status</td><td class="p-2.5">${masterReverseData.designStatus}</td></tr>
-        <tr class="bg-orange-50"><td class="p-2.5 font-bold text-orange-800">🚗 Proposed Car Parking Spaces</td><td class="p-2.5 font-extrabold text-orange-800">${masterReverseData.estCarParking}  Car Slot(s)</td></tr>
-        <tr><td class="p-2.5">🏍️ Bicycle & Motorbike</td><td class="p-2.5 font-bold">${masterReverseData.estBikeParking}  Slots</td></tr>
-        <tr><td class="p-2.5">Actual Setback in Design Layout</td><td class="p-2.5 font-bold text-orange-700">F: ${masterReverseData.actualFront} ft | R: ${masterReverseData.actualRear} ft | S: ${masterReverseData.actualSide} ft</td></tr>
+        <tr class="bg-orange-50"><td class="p-2.5 font-bold text-orange-800">🚗 Required Car Parking (Min)</td><td class="p-2.5 font-extrabold text-orange-800">${masterReverseData.estCarParking} Car Slot(s) ${parkingNote}</td></tr>
+        <tr><td class="p-2.5">🏍️ Bicycle &amp; Motorbike</td><td class="p-2.5 font-bold">${masterReverseData.estBikeParking} Slots</td></tr>
+        <tr><td class="p-2.5">Required Min Setback (Verify on Plan)</td><td class="p-2.5 font-bold text-orange-700">F: ${masterReverseData.actualFront} ft | R: ${masterReverseData.actualRear} ft | S: ${masterReverseData.actualSide} ft</td></tr>
     `;
 }
 
@@ -11570,7 +11680,7 @@ function masterUpdateMetaDisplay() {
     const uni = document.getElementById('master-unionInput').value;
     document.getElementById('master-lblGeo').innerText = `${div} ➔ ${dist} ➔ ${upa} ➔ ${uni}`;
     const authSelect = document.getElementById('master-authorityInput');
-    document.getElementById('master-lblAuth').innerText = authSelect.options[authSelect.selectedIndex].text.split(" - ")[0];
+    document.getElementById('master-lblAuth').innerText = (authSelect.options[authSelect.selectedIndex]?.text || authSelect.value).split(" - ")[0];
     const codeSelect = document.getElementById('master-codeBase');
     document.getElementById('master-lblCode').innerText = codeSelect.options[codeSelect.selectedIndex].text.split(" (")[0];
     const occSelect = document.getElementById('master-occupancyInput');
@@ -12020,16 +12130,19 @@ function exportTabPdf(tabType) {
             </table>`;
         }
 
+        const laborRate = Math.max(0, Number(d.rates?.labor || document.getElementById('rateLabor')?.value) || 0);
+        const contractorBillTotal = Math.round(area * laborRate);
         const phases = loadRaPhases();
         const sumPct = phases.reduce((s, p) => s + (Number(p.pct) || 0), 0);
-        const paidAmt = phases.reduce((s, p) => s + (p.paid ? Math.round(curTotal * ((Number(p.pct) || 0) / 100)) : 0), 0);
-        const dueAmt = Math.max(0, curTotal - paidAmt);
+        const paidAmt = phases.reduce((s, p) => s + (p.paid ? Math.round(contractorBillTotal * ((Number(p.pct) || 0) / 100)) : 0), 0);
+        const dueAmt = Math.max(0, contractorBillTotal - paidAmt);
 
         if (raSumEl) {
           raSumEl.innerHTML = `
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-              <div class="text-[11px] text-slate-500">Contract / Estimate Value</div>
-              <div class="text-base font-bold text-slate-900 tabular-nums">${formatBDT(curTotal)}</div>
+              <div class="text-[11px] text-slate-500">Contractor Labor Bill (মালামাল ছাড়া)</div>
+              <div class="text-base font-bold text-slate-900 tabular-nums">${formatBDT(contractorBillTotal)}</div>
+              <div class="text-[10px] text-slate-500">${Math.round(area).toLocaleString()} sft × ৳${laborRate}/sft</div>
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
               <div class="text-[11px] text-slate-500">Schedule Weight Total</div>
@@ -12059,7 +12172,7 @@ function exportTabPdf(tabType) {
               </thead>
               <tbody class="divide-y divide-slate-100">
                 ${phases.map((p, idx) => {
-                  const amt = Math.round(curTotal * ((Number(p.pct) || 0) / 100));
+                  const amt = Math.round(contractorBillTotal * ((Number(p.pct) || 0) / 100));
                   return `<tr class="${p.paid ? 'bg-emerald-50/40' : 'hover:bg-slate-50'}">
                     <td class="py-2 px-3 text-center text-slate-500 font-semibold">${idx + 1}</td>
                     <td class="py-1.5 px-3"><input type="text" data-ra-name="${idx}" value="${String(p.name || '').replace(/"/g, '&quot;')}" class="w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs font-semibold text-slate-800" /></td>
@@ -12748,8 +12861,8 @@ function exportTabPdf(tabType) {
     ['Save Soil', 'Soil সেভ'],
     ['Save FAR', 'FAR সেভ'],
     ['PDF Save', 'PDF সেভ'],
-    ['Dhaka DAP & FAR', 'ঢাকা DAP ও FAR'],
-    ['64-District Master FAR', '৬৪-জেলা মাস্টার FAR'],
+    ['RAJUK & GADA (DAP)', 'রাজউক ও গাদা (DAP)'],
+    ['Regional & 64-District FAR', 'আঞ্চলিক ও ৬৪ জেলা FAR'],
     ['Land Survey', 'জমি মাপা'],
     ['Share & Flat Split', 'বণ্টন ও ফ্ল্যাট শেয়ার'],
     ['Land Area Calculator (All Shapes)', 'জমি মাপার ক্যালকুলেটর (সকল আকার)'],
@@ -13096,10 +13209,10 @@ function exportTabPdf(tabType) {
         const blkShort = matchedBlock ? matchedBlock.replace(/^Block\s*\d+\s*-\s*/i, '').slice(0, 26) : '';
         badge.textContent = blkShort
           ? `Auto FAR: Dhaka DAP (${blkShort})`
-          : 'Auto FAR: Dhaka DAP & FAR';
+          : 'Auto FAR: RAJUK & GADA (DAP)';
         badge.className = 'ml-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-bold';
       } else {
-        badge.textContent = 'Auto FAR: 64-District Master FAR';
+        badge.textContent = 'Auto FAR: Regional & 64-District FAR';
         badge.className = 'ml-1 px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold';
       }
     }
@@ -13224,11 +13337,11 @@ function exportTabPdf(tabType) {
       'Span Width (ft)': 'স্প্যানের প্রস্থ (ফুট)',
       '7. Slab (1-Way / 2-Way) — Span-Wise': '৭. স্ল্যাব (১-ওয়ে / ২-ওয়ে) — স্প্যান অনুযায়ী',
       'Span-Wise Auto Classification & Materials Summary': 'স্প্যান অনুযায়ী অটো স্ল্যাব শনাক্তকরণ ও মেটেরিয়ালস সামারি',
-      'Auto FAR: Dhaka DAP & FAR': 'অটো FAR: ঢাকা DAP ও FAR',
-      'Auto FAR: 64-District Master FAR': 'অটো FAR: ৬৪-জেলা মাস্টার FAR',
+      'Auto FAR: RAJUK & GADA (DAP)': 'অটো FAR: রাজউক ও গাদা (DAP)',
+      'Auto FAR: Regional & 64-District FAR': 'অটো FAR: আঞ্চলিক ও ৬৪ জেলা FAR',
       'Total (All Spans)': 'মোট (সব স্প্যান)',
-      'Dhaka DAP & FAR': 'ঢাকা DAP ও FAR',
-      '64-District Master FAR': '৬৪-জেলা মাস্টার FAR',
+      'RAJUK & GADA (DAP)': 'রাজউক ও গাদা (DAP)',
+      'Regional & 64-District FAR': 'আঞ্চলিক ও ৬৪ জেলা FAR',
       'Land Survey': 'জমি মাপ',
       'Share & Flat Split': 'অংশ ও ফ্ল্যাট'
     };
@@ -13289,73 +13402,613 @@ function exportTabPdf(tabType) {
 </script>
 
 
+
+
+
 <script>
 (function() {
-  function calcSimplifiedContractorRates() {
-    const out = document.getElementById('craOutput');
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n, d = 0) => (Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  // =================================================================
+  // 1. GLOBAL DASHBOARD -> ALL TABS & PDF AUTO-SYNC
+  // =================================================================
+  window.getGlobalProjectInfo = function() {
+    const pName = $('projectName')?.value.trim() || '';
+    const cName = $('ownerName')?.value.trim() || $('clientName')?.value.trim() || '';
+    const loc = $('projectLocation')?.value.trim() || '';
+    const div = $('dashDivision')?.value || '';
+    const dist = $('dashDistrict')?.value.trim() || '';
+    const upz = $('dashUpazila')?.value.trim() || '';
+    const uni = $('dashUnion')?.value.trim() || '';
+    const area = Math.max(0, parseFloat($('builtArea')?.value || $('floorArea')?.value || $('plotArea')?.value) || 0);
+    const floors = Math.max(1, parseInt($('floors')?.value, 10) || 1);
+    const combinedLoc = [uni, upz, dist, div, loc].filter(Boolean).join(', ');
+    return { pName, cName, loc, div, dist, upz, uni, combinedLoc, area, floors };
+  };
+
+  window.syncDashboardToAllTabs = function() {
+    const info = window.getGlobalProjectInfo();
+
+    // Sync Dhaka & Master FAR hidden inputs
+    const setVal = (id, val) => {
+      const node = $(id);
+      if (node && val !== undefined && node.value !== val) {
+        node.value = val;
+      }
+    };
+    setVal('dhaka-projectName', info.pName);
+    setVal('dhaka-clientName', info.cName);
+    setVal('dhaka-unionInput', info.uni);
+    setVal('master-projectName', info.pName);
+    setVal('master-clientName', info.cName);
+    setVal('master-unionInput', info.uni);
+    if ($('dhaka-divisionInput') && info.div) setVal('dhaka-divisionInput', info.div);
+    if ($('master-divisionInput') && info.div) setVal('master-divisionInput', info.div);
+    if ($('dhaka-districtInput') && info.dist) setVal('dhaka-districtInput', info.dist);
+    if ($('master-districtInput') && info.dist) setVal('master-districtInput', info.dist);
+    if ($('dhaka-upazilaInput') && info.upz) setVal('dhaka-upazilaInput', info.upz);
+    if ($('master-upazilaInput') && info.upz) setVal('master-upazilaInput', info.upz);
+
+    // Sync Quote/Site labels & checklist header
+    if ($('quoteProjSyncLbl')) $('quoteProjSyncLbl').textContent = info.pName || 'Active Project';
+    if ($('chkProjNameLbl')) $('chkProjNameLbl').textContent = info.pName || 'Active Project';
+
+    // Trigger FAR metadata refresh if functions exist
+    try { if (typeof dhakaUpdateMetaDisplay === 'function') dhakaUpdateMetaDisplay(); } catch {}
+    try { if (typeof masterUpdateMetaDisplay === 'function') masterUpdateMetaDisplay(); } catch {}
+
+    // Auto-select FAR mode & DAP block using combined geographic fields
+    if (typeof window.syncFarModeFromLocation === 'function') {
+      const oldLoc = $('projectLocation')?.value || '';
+      const q = info.combinedLoc || oldLoc;
+      const isDhaka = (typeof window.isDhakaOrDapLocation === 'function')
+        ? window.isDhakaOrDapLocation(q)
+        : /dhaka|ঢাকা|dap|ড্যাপ|rajuk|রাজউক/i.test(q);
+      window.__autoFarMode = isDhaka ? 'dhaka' : 'master';
+      let matched = null;
+      if (isDhaka && typeof window.autoSelectDapZoneFromLocation === 'function') {
+        matched = window.autoSelectDapZoneFromLocation(q);
+      }
+      const badge = $('autoFarModeBadge');
+      if (badge) {
+        badge.textContent = isDhaka
+          ? (matched ? `Auto FAR: Dhaka DAP (${matched.replace(/^Block\s*\d+\s*-\s*/i,'').slice(0,26)})` : 'Auto FAR: RAJUK & GADA (DAP)')
+          : 'Auto FAR: Regional & 64-District FAR';
+      }
+    }
+  };
+
+  // =================================================================
+  // 2. INSTANT SITE VISIT ESTIMATOR (RCC / BRICK+SLAB / TIN SHED)
+  // =================================================================
+  let curQSys = 'rcc';
+  let lastQuickSummaryText = '';
+
+  window.renderQuickEstimator = function() {
+    const out = $('quickEstOutput');
+    if (!out) return;
+    const info = window.getGlobalProjectInfo();
+    const len = parseFloat($('plotLen')?.value) || 0;
+    const wid = parseFloat($('plotWid')?.value) || 0;
+    const floorArea = (len > 0 && wid > 0) ? (len * wid) : (info.area || 1200);
+    const floors = info.floors || 1;
+    const totalArea = Math.max(100, floorArea * floors);
+
+    const cemRate = parseFloat($('rateCement')?.value) || 530;
+    const rodRate = parseFloat($('rateRebar')?.value) || 95;
+    const brickRate = parseFloat($('rateBrick')?.value) || 12;
+    const sandRate = parseFloat($('rateSand')?.value) || 45;
+    const stoneRate = parseFloat($('rateStone')?.value) || 180;
+
+    // Show/hide extra option row
+    const extraRow = $('qsysExtraRow');
+    if (extraRow) {
+      extraRow.classList.toggle('hidden', curQSys === 'rcc');
+      if ($('qsysWallWrap')) $('qsysWallWrap').classList.toggle('hidden', curQSys !== 'brick_slab');
+      ['qsysTinTypeWrap','qsysTinPitchWrap','qsysTinSlopeWrap','qsysTinFrameWrap'].forEach(id => {
+        if ($(id)) $(id).classList.toggle('hidden', curQSys !== 'tin');
+      });
+    }
+
+    let cards = [];
+    let note = '';
+
+    if (curQSys === 'rcc') {
+      const cemBags = Math.ceil(totalArea * 0.40);
+      const rebarKg = Math.round(totalArea * 3.8);
+      const rebarTon = (rebarKg / 1000).toFixed(2);
+      const bricks = Math.ceil(totalArea * 12);
+      const sandCft = Math.ceil(totalArea * 1.45);
+      const aggCft = Math.ceil(totalArea * 1.65);
+      const estCost = Math.round(totalArea * 2100);
+      cards = [
+        ['Cement (সিমেন্ট)', `${cemBags.toLocaleString()} Bags`, 'bg-emerald-50 border-emerald-200 text-emerald-950'],
+        ['Rebar (রড)', `${rebarTon} Ton`, `${rebarKg.toLocaleString()} kg`],
+        ['Bricks (ইট)', `${(bricks/1000).toFixed(1)}k pcs`, `${bricks.toLocaleString()} pcs`],
+        ['Sand (বালি)', `${sandCft.toLocaleString()} CFT`, 'Local + Sylhet'],
+        ['Stone/Khoa (পাথর)', `${aggCft.toLocaleString()} CFT`, 'Coarse Agg.'],
+        ['Est. Cost (আনুমানিক)', `৳${(estCost/100000).toFixed(2)} Lakh`, `~৳2,100/sft`]
+      ];
+      note = `RCC (${floors}F × ${Math.round(floorArea).toLocaleString()} sft = ${Math.round(totalArea).toLocaleString()} sft মোট এরিয়া) — সিমেন্ট ৳${cemRate}/ব্যাগ, রড ৳${rodRate}/কেজি।`;
+      lastQuickSummaryText = `EngiCore Quick Estimate (RCC - ${Math.round(totalArea)} sft, ${floors}F)\n• Cement: ${cemBags} Bags\n• Rebar: ${rebarTon} Ton (${rebarKg} kg)\n• Bricks: ${bricks} pcs\n• Sand: ${sandCft} CFT\n• Stone/Khoa: ${aggCft} CFT\n• Est. Cost: ৳${estCost.toLocaleString()}`;
+    } else if (curQSys === 'brick_slab') {
+      const wallTh = parseInt($('qsysWallThick')?.value || '10', 10);
+      const bFactor = wallTh === 10 ? 22 : 16;
+      const bricks = Math.ceil(totalArea * bFactor);
+      const cemBags = Math.ceil(totalArea * (wallTh === 10 ? 0.34 : 0.28));
+      const rebarKg = Math.round(totalArea * 1.4);
+      const sandCft = Math.ceil(totalArea * 1.35);
+      const aggCft = Math.ceil(totalArea * 0.90);
+      const estCost = Math.round(totalArea * (wallTh === 10 ? 1350 : 1200));
+      cards = [
+        ['Bricks (ইট)', `${(bricks/1000).toFixed(1)}k pcs`, `${wallTh}" Wall + Slab`],
+        ['Cement (সিমেন্ট)', `${cemBags.toLocaleString()} Bags`, 'Wall + Plaster + Slab'],
+        ['Rebar (রড)', `${(rebarKg/1000).toFixed(2)} Ton`, `${rebarKg.toLocaleString()} kg (Slab)`],
+        ['Sand (বালি)', `${sandCft.toLocaleString()} CFT`, 'Mortar & Concrete'],
+        ['Khoa/Stone', `${aggCft.toLocaleString()} CFT`, 'Roof Slab'],
+        ['Est. Cost', `৳${(estCost/100000).toFixed(2)} Lakh`, `~৳${wallTh===10?1350:1200}/sft`]
+      ];
+      note = `Brick+Slab (${wallTh}" ইটের দেয়াল + আরসিসি ছাদ, মোট ${Math.round(totalArea).toLocaleString()} sft)।`;
+      lastQuickSummaryText = `EngiCore Quick Estimate (Brick+Slab ${wallTh}" - ${Math.round(totalArea)} sft)\n• Bricks: ${bricks} pcs\n• Cement: ${cemBags} Bags\n• Rebar (Slab): ${rebarKg} kg\n• Est. Cost: ৳${estCost.toLocaleString()}`;
+    } else {
+      const pitch = parseFloat($('qsysTinSlope')?.value || '1.22');
+      const sheetLen = parseFloat($('qsysTinLen')?.value || '8');
+      const frameType = $('qsysTinFrame')?.value || 'wood';
+      const roofArea = floorArea * pitch;
+      const sheetArea = sheetLen * 2.5; // standard CI sheet cover width ~2.5 ft
+      const sheets = Math.ceil((roofArea / sheetArea) * 1.10);
+      const ridgeFt = Math.ceil(Math.max(len || 40, wid || 30));
+      const frameCost = frameType === 'ms' ? Math.round(floorArea * 210) : Math.round(floorArea * 145);
+      const bricks = Math.ceil(floorArea * 10);
+      const estCost = Math.round(floorArea * (frameType === 'ms' ? 780 : 650));
+      cards = [
+        ['CI Sheets (টিন)', `${sheets} pcs`, `${sheetLen} ft length (+10%)`],
+        ['Roof Area (চাল)', `${Math.round(roofArea)} sft`, `Pitch ×${pitch}`],
+        ['Ridge / Jhumka', `${ridgeFt} rft`, 'Top Cap'],
+        ['Frame (কাঠামো)', frameType === 'ms' ? 'MS Truss' : 'Wood/Timber', `~৳${frameCost.toLocaleString()}`],
+        ['Floor/Plinth Bricks', `${(bricks/1000).toFixed(1)}k pcs`, `${bricks.toLocaleString()} pcs`],
+        ['Est. Cost', `৳${(estCost/100000).toFixed(2)} Lakh`, `~৳${frameType==='ms'?780:650}/sft`]
+      ];
+      note = `Tin Shed (${Math.round(floorArea).toLocaleString()} sft, ${sheetLen} ft টিন, ${frameType === 'ms' ? 'MS স্টিল' : 'কাঠ'} ফ্রেম)।`;
+      lastQuickSummaryText = `EngiCore Quick Estimate (Tin Shed - ${Math.round(floorArea)} sft)\n• CI Sheets (${sheetLen}ft): ${sheets} pcs\n• Roof Area: ${Math.round(roofArea)} sft\n• Est. Cost: ৳${estCost.toLocaleString()}`;
+    }
+
+    out.innerHTML = cards.map(([title, val, sub]) => `
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+        <div class="text-[10px] font-semibold text-slate-500">${title}</div>
+        <div class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">${val}</div>
+        <div class="text-[10px] text-slate-500">${sub || ''}</div>
+      </div>
+    `).join('');
+    if ($('quickEstCostNote')) $('quickEstCostNote').textContent = note;
+  };
+
+  // =================================================================
+  // 3. DYNAMIC CONTRACTOR MINIMUM RATE ANALYSIS (FROM REAL BBS/SCOPE)
+  // =================================================================
+  window.calcSimplifiedContractorRates = function() {
+    const out = $('craOutput');
     if (!out) return;
 
-    // Check if "Calculate Owner Cost" for site consumables (wire/nails) is checked
-    const ownerCostChecked = (typeof consumablesOpts !== 'undefined' && consumablesOpts && !!consumablesOpts.showCost)
-      || !!(document.getElementById('chkConsumableShowCost')?.checked)
-      || !!(document.getElementById('consShowCost')?.checked);
+    const info = window.getGlobalProjectInfo();
+    const len = parseFloat($('plotLen')?.value) || 0;
+    const wid = parseFloat($('plotWid')?.value) || 0;
+    const floorArea = (len > 0 && wid > 0) ? (len * wid) : (info.area || 1200);
+    const totalArea = Math.max(100, floorArea * (info.floors || 1));
 
-    // Base realistic Bangladesh civil labor minimums (Tk / Sq.Ft)
-    const rccOnlyBase = 245;        // RCC structure (centering, shuttering, rod binding, casting) without brickwork/plaster
-    const masonryPlasterAdd = 105;  // Brick masonry + inside/outside plaster labor
-    // When "Calculate Owner Cost" is UNCHECKED, contractor supplies GI binding wire & nails (avg ~12 Tk/sft).
-    // Polythene Sheet is ALWAYS supplied by the house owner (never included in contractor rate).
-    const contractorConsAdd = ownerCostChecked ? 0 : 12;
+    // Read ACTUAL project BBS / Concrete / Shuttering totals from live calculation if available
+    let rebarKg = 0;
+    let concreteCft = 0;
+    let shutterSft = 0;
+    let usedLiveBbs = false;
 
-    const minWithoutMasonry = rccOnlyBase + contractorConsAdd;
-    const minWithMasonry = rccOnlyBase + masonryPlasterAdd + contractorConsAdd;
+    try {
+      const kpiRod = document.getElementById('kpiRebar')?.innerText || document.getElementById('bbsTotalKg')?.innerText || '';
+      const kpiConc = document.getElementById('kpiConcrete')?.innerText || document.getElementById('bbsTotalCft')?.innerText || '';
+      const kpiShut = document.getElementById('shutterTotalSft')?.innerText || '';
+      const parseNumFromText = (t) => {
+        const m = String(t).replace(/,/g, '').match(/[\d.]+/);
+        return m ? parseFloat(m[0]) : 0;
+      };
+      if (kpiRod) {
+        const v = parseNumFromText(kpiRod);
+        rebarKg = /ton/i.test(kpiRod) ? v * 1000 : v;
+      }
+      if (kpiConc) concreteCft = parseNumFromText(kpiConc);
+      if (kpiShut) shutterSft = parseNumFromText(kpiShut);
+    } catch {}
 
-    const incMasonry = document.getElementById('chkCraIncludeMasonry')?.checked !== false;
-    const autoSync = document.getElementById('chkAutoSyncLaborRate')?.checked !== false;
+    // Fallback to structural engineering intensity if BBS DOM hasn't rendered yet
+    if (rebarKg > 50 && concreteCft > 20) {
+      usedLiveBbs = true;
+    } else {
+      rebarKg = totalArea * 3.8;
+      concreteCft = totalArea * 0.68;
+      shutterSft = totalArea * 2.1;
+    }
+    if (shutterSft <= 10) shutterSft = totalArea * 2.0;
+
+    // Bangladesh realistic minimum civil labor unit rates
+    const rebarLaborPerKg = 14;       // cutting, bending, binding (Tk/kg)
+    const shutterLaborPerSft = 52;    // centering, shuttering, de-shuttering (Tk/sft)
+    const castingLaborPerCft = 45;    // batching, pouring, vibrating, curing (Tk/cft)
+    const miscSubSuperCost = totalArea * 22; // layout, site prep, curing, hoisting
+
+    const rccLaborTotal = (rebarKg * rebarLaborPerKg) + (shutterSft * shutterLaborPerSft) + (concreteCft * castingLaborPerCft) + miscSubSuperCost;
+    const rccRatePerSft = Math.round(rccLaborTotal / totalArea);
+
+    // Owner Cost vs Contractor Consumables (Polythene is ALWAYS Owner-supplied!)
+    const ownerCostChecked = (typeof consumablesOpts !== 'undefined' && consumablesOpts && !!consumablesOpts.showCost);
+    const wirePerKgRebar = 3.2; // GI wire + nails approx per kg rebar when contractor pays
+    const consAddPerSft = ownerCostChecked ? 0 : Math.round((rebarKg * wirePerKgRebar) / totalArea);
+
+    // Brickwork & Plaster labor per Sq.Ft of built-up area (derived from standard wall/plaster area ratio)
+    const brickPlasterRatePerSft = 105;
+
+    const minWithoutMasonry = rccRatePerSft + consAddPerSft;
+    const minWithMasonry = rccRatePerSft + brickPlasterRatePerSft + consAddPerSft;
+
+    const incMasonry = $('chkCraIncludeMasonry')?.checked !== false;
+    const autoSync = $('chkAutoSyncLaborRate')?.checked !== false;
     const selectedRate = incMasonry ? minWithMasonry : minWithoutMasonry;
 
     out.innerHTML = `
       <div class="rounded-xl border ${!incMasonry ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-300' : 'border-slate-200 bg-slate-50'} p-4">
         <div class="text-xs font-semibold text-slate-600">গাথুনি ও প্লাস্টার ছাড়া রেট (শুধু RCC)</div>
         <div class="text-2xl font-extrabold text-slate-900 mt-1">৳ ${minWithoutMasonry} <span class="text-xs font-semibold text-slate-500">/ বর্গফুট</span></div>
-        <div class="text-[11px] text-slate-500 mt-1">${ownerCostChecked ? 'মালিক তার/পেরেক দিবেন' : 'তার ও পেরেক ঠিকাদার দিবেন (+৳১২/বর্গফুট)'}</div>
+        <div class="text-[11px] text-slate-500 mt-1">রড: ${fmt(rebarKg)} kg • ঢালাই: ${fmt(concreteCft)} CFT • শাটারিং: ${fmt(shutterSft)} sft</div>
       </div>
       <div class="rounded-xl border ${incMasonry ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-300' : 'border-slate-200 bg-slate-50'} p-4">
         <div class="text-xs font-semibold text-slate-600">গাথুনি ও প্লাস্টার সহ রেট (RCC + ইট + প্লাস্টার)</div>
         <div class="text-2xl font-extrabold text-emerald-900 mt-1">৳ ${minWithMasonry} <span class="text-xs font-semibold text-slate-500">/ বর্গফুট</span></div>
-        <div class="text-[11px] text-slate-500 mt-1">${ownerCostChecked ? 'মালিক তার/পেরেক দিবেন' : 'তার ও পেরেক ঠিকাদার দিবেন (+৳১২/বর্গফুট)'}</div>
+        <div class="text-[11px] text-slate-500 mt-1">RCC ৳${rccRatePerSft} + গাথুনি/প্লাস্টার ৳${brickPlasterRatePerSft}${ownerCostChecked ? '' : ` + তার/পেরেক ৳${consAddPerSft}`}</div>
       </div>
     `;
 
-    const note = document.getElementById('craScopeNote');
+    const note = $('craScopeNote');
     if (note) {
-      note.innerHTML = ownerCostChecked
-        ? '• <b>Calculate Owner Cost (টিক দেওয়া আছে):</b> তার ও পেরেক মালিক দিবেন, তাই ঠিকাদার রেটে যোগ হয়নি। <b>Polythene Sheet (পলিথিন)</b> সবসময় বাড়ির মালিকই দিবেন।'
-        : '• <b>Calculate Owner Cost (টিক দেওয়া নেই):</b> তার (GI Wire) ও পেরেক ঠিকাদার দিবেন ধরে ঠিকাদার রেটে <b>+৳১২/বর্গফুট</b> যোগ করা হয়েছে। তবে <b>Polythene Sheet (পলিথিন)</b> সবসময় বাড়ির মালিকই দিবেন, তাই এটি ঠিকাদার রেটে ধরা হয়নি।';
+      note.innerHTML = `• হিসাব ভিত্তি: <b>${usedLiveBbs ? 'প্রজেক্টের প্রকৃত BBS ও শাটারিং পরিমাণ' : 'প্রাথমিক বিল্ট-আপ এরিয়া'}</b> (${fmt(totalArea)} sft)। ` +
+        (ownerCostChecked
+          ? '<b>Calculate Owner Cost টিক দেওয়া আছে:</b> তার ও পেরেক মালিক দিবেন। <b>Polythene Sheet</b> সবসময় মালিকই দিবেন।'
+          : `<b>Calculate Owner Cost টিক দেওয়া নেই:</b> তার/পেরেক ঠিকাদার দিবেন (+৳${consAddPerSft}/বর্গফুট)। <b>Polythene Sheet (পলিথিন)</b> সবসময় মালিকই দিবেন।`);
     }
 
     if (autoSync) {
-      const laborInp = document.getElementById('rateLabor');
+      const laborInp = $('rateLabor');
       if (laborInp && Number(laborInp.value) !== selectedRate) {
         laborInp.value = String(selectedRate);
         laborInp.dispatchEvent(new Event('input', { bubbles: true }));
       }
     }
+  };
+
+  // =================================================================
+  // 4. LAND SURVEY (12 SHAPES) + INHERITANCE (FARAIZ) + JV (SQ.FT)
+  // =================================================================
+  const SHAPES = {
+    rect: { fields: [['a','Length (দৈর্ঘ্য)',60],['b','Width (প্রস্থ)',40]], formula: 'Area = L × W', calc: v => v.a * v.b,
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[230px]"><rect x="30" y="25" width="160" height="80" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/></svg>' },
+    square: { fields: [['a','Side (বাহু)',50]], formula: 'Area = a²', calc: v => v.a * v.a,
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[200px]"><rect x="65" y="20" width="90" height="90" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/></svg>' },
+    parallelogram: { fields: [['a','Base (ভূমি)',60],['h','Height (উচ্চতা)',35]], formula: 'Area = Base × Height', calc: v => v.a * v.h,
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[230px]"><polygon points="45,25 195,25 165,105 15,105" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/></svg>' },
+    trapezium: { fields: [['a','Parallel Side a',50],['b','Parallel Side b',70],['h','Height (h)',35]], formula: 'Area = ½ × (a + b) × h', calc: v => 0.5*(v.a+v.b)*v.h,
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[230px]"><polygon points="55,25 165,25 195,105 25,105" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/></svg>' },
+    right_tri: { fields: [['a','Base (ভূমি)',40],['b','Height (লম্ব)',30]], formula: 'Area = ½ × Base × Height', calc: v => 0.5*v.a*v.b,
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[220px]"><polygon points="40,105 180,105 40,25" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/></svg>' },
+    scalene_tri: { fields: [['a','Side a',40],['b','Side b',50],['c','Side c',60]], formula: 'Heron: √[s(s-a)(s-b)(s-c)]',
+      calc: v => { const s=(v.a+v.b+v.c)/2; const val=s*(s-v.a)*(s-v.b)*(s-v.c); return val>0?Math.sqrt(val):0; },
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[220px]"><polygon points="25,105 190,105 95,22" fill="#fce7f3" stroke="#db2777" stroke-width="2.5"/></svg>' },
+    sine_tri: { fields: [['a','Side a',50],['b','Side b',40],['deg','Angle C (deg)',60]], formula: 'Area = ½ × a × b × sin(C)',
+      calc: v => 0.5*v.a*v.b*Math.sin(v.deg*Math.PI/180),
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[220px]"><polygon points="35,105 185,105 110,25" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/></svg>' },
+    cosine_quad: { fields: [['a','Side a',45],['b','Side b',40],['c','Side c',50],['d','Side d',38],['diag','Diagonal (e)',60]], formula: '2 Triangles by Diagonal (Heron)',
+      calc: v => { const s1=(v.a+v.b+v.diag)/2, s2=(v.c+v.d+v.diag)/2; const a1=s1*(s1-v.a)*(s1-v.b)*(s1-v.diag), a2=s2*(s2-v.c)*(s2-v.d)*(s2-v.diag); return (a1>0?Math.sqrt(a1):0)+(a2>0?Math.sqrt(a2):0); },
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[230px]"><polygon points="30,35 170,20 190,105 40,105" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5"/><line x1="30" y1="35" x2="190" y2="105" stroke="#dc2626" stroke-dasharray="4"/></svg>' },
+    circle: { fields: [['r','Radius (r)',25]], formula: 'Area = π × r²', calc: v => Math.PI*v.r*v.r,
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[200px]"><circle cx="110" cy="65" r="46" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/></svg>' },
+    sector: { fields: [['r','Radius (r)',30],['deg','Angle θ (deg)',90]], formula: 'Area = (θ/360) × π × r²', calc: v => (v.deg/360)*Math.PI*v.r*v.r,
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[200px]"><path d="M110,95 L110,25 A70,70 0 0,1 180,95 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/></svg>' },
+    ellipse: { fields: [['a','Semi-Major (a)',35],['b','Semi-Minor (b)',22]], formula: 'Area = π × a × b', calc: v => Math.PI*v.a*v.b,
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[220px]"><ellipse cx="110" cy="65" rx="75" ry="42" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/></svg>' },
+    parabola: { fields: [['b','Base Chord (b)',40],['h','Max Height (h)',18]], formula: 'Area = (2/3) × Base × Height', calc: v => (2/3)*v.b*v.h,
+      svg: '<svg viewBox="0 0 220 130" class="w-full max-w-[220px]"><path d="M30,105 Q110,-25 190,105 Z" fill="#fae8ff" stroke="#a21caf" stroke-width="2.5"/></svg>' }
+  };
+  let lastLandSqft = 2400;
+
+  function renderLandInputs() {
+    const key = $('landShapeSelect')?.value || 'rect';
+    const def = SHAPES[key];
+    if (!def || !$('landDimInputs')) return;
+    $('landDimInputs').innerHTML = def.fields.map(([k, lbl, dv]) => `
+      <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">${lbl}</label>
+      <input data-ldim="${k}" type="number" step="0.1" value="${dv}" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 bg-white tabular-nums" /></div>
+    `).join('');
+    $('landDimInputs').querySelectorAll('input').forEach(i => i.addEventListener('input', calcLandArea));
+    if ($('landSvgPreview')) $('landSvgPreview').innerHTML = def.svg;
+    calcLandArea();
   }
 
-  window.calcSimplifiedContractorRates = calcSimplifiedContractorRates;
-
-  document.addEventListener('DOMContentLoaded', () => {
-    ['chkCraIncludeMasonry', 'chkAutoSyncLaborRate'].forEach(id => {
-      const elNode = document.getElementById(id);
-      if (elNode) elNode.addEventListener('change', calcSimplifiedContractorRates);
+  function calcLandArea() {
+    const key = $('landShapeSelect')?.value || 'rect';
+    const def = SHAPES[key];
+    if (!def || !$('landResultCards')) return;
+    const unit = $('landDimUnit')?.value || 'ft';
+    const uToFt = unit === 'm' ? 3.28084 : (unit === 'link' ? 0.66 : 1);
+    const vals = {};
+    def.fields.forEach(([k]) => {
+      const raw = Math.max(0, parseFloat($('landDimInputs').querySelector(`[data-ldim="${k}"]`)?.value) || 0);
+      vals[k] = k === 'deg' ? raw : raw * uToFt;
     });
-    document.addEventListener('change', (e) => {
-      if (e.target && /cons|consumable|owner/i.test(e.target.id || '')) {
-        setTimeout(calcSimplifiedContractorRates, 30);
+    let warn = '';
+    if (key === 'scalene_tri' && (vals.a+vals.b<=vals.c || vals.a+vals.c<=vals.b || vals.b+vals.c<=vals.a)) warn = 'Invalid triangle sides!';
+    if (key === 'cosine_quad' && (vals.a+vals.b<=vals.diag || vals.c+vals.d<=vals.diag)) warn = 'Invalid diagonal/sides!';
+    if (key === 'sine_tri' && (vals.deg<=0 || vals.deg>=180)) warn = 'Angle C must be 0°–180°.';
+    if (key === 'sector' && (vals.deg<=0 || vals.deg>360)) warn = 'Angle θ must be 0°–360°.';
+    const sqft = warn ? 0 : Math.max(0, def.calc(vals) || 0);
+    lastLandSqft = sqft;
+    if ($('landFormulaNote')) $('landFormulaNote').textContent = warn ? ('⚠ ' + warn) : def.formula;
+    const dec = sqft / 435.6, katha = sqft / 720, bigha = katha / 20, acre = dec / 100;
+    $('landResultCards').innerHTML = `
+      <div class="rounded-xl bg-slate-900 text-white p-2.5"><div class="text-[10px] text-slate-300">Sq.Ft</div><div class="text-sm font-extrabold">${Math.round(sqft).toLocaleString()}</div></div>
+      <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5"><div class="text-[10px] text-emerald-700">Decimal</div><div class="text-sm font-extrabold">${fmt(dec, 2)}</div></div>
+      <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2.5"><div class="text-[10px] text-indigo-700">Katha</div><div class="text-sm font-extrabold">${fmt(katha, 2)}</div></div>
+      <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5"><div class="text-[10px] text-amber-700">Bigha</div><div class="text-sm font-extrabold">${fmt(bigha, 3)}</div></div>
+      <div class="rounded-xl bg-sky-50 border border-sky-200 p-2.5"><div class="text-[10px] text-sky-700">Acre</div><div class="text-sm font-extrabold">${fmt(acre, 3)}</div></div>
+    `;
+  }
+
+  function computeInheritance() {
+    const isMale = ($('inhDeceased')?.value || 'male') === 'male';
+    if ($('inhWifeWrap')) $('inhWifeWrap').classList.toggle('hidden', !isMale);
+    if ($('inhHusbandWrap')) $('inhHusbandWrap').classList.toggle('hidden', isMale);
+    if ($('inhOwnerHint')) $('inhOwnerHint').textContent = isMale ? 'বাবার / স্বামীর জমি ভাগ — জীবিত স্ত্রী, মৃতের বাবা-মা, ছেলে ও মেয়ের সংখ্যা দিন।' : 'মায়ের / স্ত্রীর জমি ভাগ — জীবিত স্বামী, মৃতের বাবা-মা, ছেলে ও মেয়ের সংখ্যা দিন।';
+    const mode = $('inhMode')?.value || 'faraiz';
+    if ($('inhCustomRow')) $('inhCustomRow').classList.toggle('hidden', mode !== 'custom');
+    const totalDec = Math.max(0.01, parseFloat($('inhTotalDec')?.value) || 10);
+    const wife = isMale ? Math.max(0, Math.min(4, parseInt($('inhWife')?.value, 10) || 0)) : 0;
+    const husband = !isMale ? Math.max(0, Math.min(1, parseInt($('inhHusband')?.value, 10) || 0)) : 0;
+    const parents = $('inhParents')?.value || '0';
+    const hasFather = (parents === 'f' || parents === 'fm'), hasMother = (parents === 'm' || parents === 'fm');
+    const sons = Math.max(0, parseInt($('inhSons')?.value, 10) || 0);
+    const daughters = Math.max(0, parseInt($('inhDaughters')?.value, 10) || 0);
+    const hasKids = (sons + daughters) > 0;
+    const rows = []; let ruleNote = '';
+    if (mode === 'faraiz') {
+      let fixed = 0; const hasSpouse = (wife > 0) || (husband > 0);
+      if (wife > 0) { const s = hasKids ? 1/8 : 1/4; fixed += s; rows.push(['Wife (স্ত্রী)', wife, s, true, hasKids ? '1/8' : '1/4']); }
+      if (husband > 0) { const s = hasKids ? 1/4 : 1/2; fixed += s; rows.push(['Husband (স্বামী)', husband, s, true, hasKids ? '1/4' : '1/2']); }
+      if (!hasKids && hasSpouse && hasFather && hasMother) {
+        const rem = Math.max(0, 1 - fixed);
+        rows.push(['Mother (মা)', 1, rem/3, false, '1/3 Rem.']);
+        rows.push(['Father (বাবা)', 1, rem*2/3, false, '2/3 Rem.']);
+        fixed = 1; ruleNote = 'Umariyyatayn rule applied.';
+      } else {
+        if (hasMother) { const s = hasKids ? 1/6 : 1/3; fixed += s; rows.push(['Mother (মা)', 1, s, false, hasKids ? '1/6' : '1/3']); }
+        if (hasFather && hasKids) { fixed += 1/6; rows.push(['Father (বাবা)', 1, 1/6, false, '1/6']); }
+      }
+      if (sons > 0) {
+        const rem = Math.max(0, 1 - fixed), units = sons*2 + daughters;
+        if (rem > 0 && units > 0) {
+          rows.push(['Son (ছেলে)', sons, rem*(sons*2/units), false, 'Residuary (2×)']);
+          if (daughters > 0) rows.push(['Daughter (মেয়ে)', daughters, rem*(daughters/units), false, 'Residuary (1×)']);
+        }
+      } else if (daughters > 0) {
+        const dF = daughters === 1 ? 1/2 : 2/3; fixed += dF;
+        rows.push(['Daughter (মেয়ে)', daughters, dF, false, daughters === 1 ? '1/2' : '2/3']);
+        if (hasFather && fixed < 1) { const fr = rows.find(r => r[0].startsWith('Father')); if (fr) { fr[2] += (1-fixed); fr[4] = '1/6+Rem.'; } fixed = 1; }
+      } else if (hasFather && !(!hasKids && hasSpouse && hasMother)) {
+        rows.push(['Father (বাবা)', 1, Math.max(0, 1-fixed), false, 'Residuary']);
+      }
+      const sumF = rows.reduce((a, r) => a + r[2], 0);
+      if (sumF > 1.0001) { rows.forEach(r => r[2] /= sumF); ruleNote = 'Awl (আওল) applied: adjusted to 100%.'; }
+      else if (sumF > 0 && sumF < 0.9999) {
+        const blood = rows.filter(r => !r[3]);
+        const spSum = rows.filter(r => r[3]).reduce((a, r) => a + r[2], 0);
+        const blSum = blood.reduce((a, r) => a + r[2], 0);
+        if (blood.length && blSum > 0) { blood.forEach(r => r[2] = (r[2]/blSum)*(1-spSum)); ruleNote = 'Radd (রাদ্দ) applied to blood heirs.'; }
+        else rows.forEach(r => r[2] /= sumF);
+      }
+    } else {
+      const mW = mode === 'equal' ? 1 : (parseFloat($('inhMaleW')?.value) || 2);
+      const fW = mode === 'equal' ? 1 : (parseFloat($('inhFemaleW')?.value) || 1);
+      const tw = wife + husband + (hasFather?1:0) + (hasMother?1:0) + sons*mW + daughters*fW;
+      if (tw > 0) {
+        if (wife>0) rows.push(['Wife (স্ত্রী)', wife, wife/tw, true, mode]);
+        if (husband>0) rows.push(['Husband (স্বামী)', husband, husband/tw, true, mode]);
+        if (hasFather) rows.push(['Father (বাবা)', 1, 1/tw, false, mode]);
+        if (hasMother) rows.push(['Mother (মা)', 1, 1/tw, false, mode]);
+        if (sons>0) rows.push(['Son (ছেলে)', sons, sons*mW/tw, false, mode]);
+        if (daughters>0) rows.push(['Daughter (মেয়ে)', daughters, daughters*fW/tw, false, mode]);
+      }
+    }
+    if ($('inhResultTable')) {
+      $('inhResultTable').innerHTML = `${ruleNote ? `<div class="mb-2 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-[11px] font-semibold text-sky-900">${ruleNote}</div>` : ''}
+        <table class="w-full text-xs border border-slate-200 rounded-xl overflow-hidden tabular-nums"><thead class="bg-slate-900 text-white"><tr><th class="p-2 text-left">Heir</th><th class="p-2 text-center">Count</th><th class="p-2 text-center">Rule</th><th class="p-2 text-right">%</th><th class="p-2 text-right">Each Dec</th><th class="p-2 text-right">Each Sq.Ft</th></tr></thead><tbody class="divide-y divide-slate-200 bg-white">
+        ${rows.map(([n,c,f,,rt]) => `<tr><td class="p-2 font-semibold">${n}</td><td class="p-2 text-center">${c}</td><td class="p-2 text-center text-[10px] text-slate-500">${rt}</td><td class="p-2 text-right">${fmt(f*100,2)}%</td><td class="p-2 text-right font-bold text-emerald-700">${fmt(totalDec*f/c,3)}</td><td class="p-2 text-right">${Math.round(totalDec*f*435.6/c).toLocaleString()}</td></tr>`).join('')}
+        </tbody><tfoot class="bg-slate-100 font-bold"><tr><td class="p-2" colspan="3">Total</td><td class="p-2 text-right">100.00%</td><td class="p-2 text-right">${fmt(totalDec,3)}</td><td class="p-2 text-right">${Math.round(totalDec*435.6).toLocaleString()}</td></tr></tfoot></table>`;
+    }
+  }
+
+  function computeJointVenture() {
+    const pNum = (id, def) => { const v = parseFloat($(id)?.value); return Number.isFinite(v) ? v : def; };
+    const landDec = Math.max(0.1, pNum('jvLandDec', 10));
+    const partners = Math.max(1, Math.round(pNum('jvPartners', 10)));
+    const flats = Math.max(1, Math.round(pNum('jvFlats', 18)));
+    const flatSqft = Math.max(200, pNum('jvFlatSqft', 1350));
+    const parking = Math.max(0, Math.round(pNum('jvParking', 10)));
+    const parkSqft = Math.max(50, pNum('jvParkSqft', 125));
+    const rate = Math.max(0, pNum('jvRate', 2100));
+    const pct = 100 / partners, eLandDec = landDec / partners, eLandSqft = eLandDec * 435.6;
+    const totBldg = flats * flatSqft, eFlatSqft = totBldg / partners;
+    const totPark = parking * parkSqft, eParkSqft = totPark / partners;
+    const costEach = (totBldg * rate) / partners;
+    if ($('jvResults')) {
+      $('jvResults').innerHTML = `
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3"><div class="text-[11px] text-emerald-700 font-semibold">Land Area Share / Partner</div><div class="text-lg font-extrabold text-emerald-950">${Math.round(eLandSqft).toLocaleString()} Sq.Ft</div><div class="text-[10px] text-emerald-700">${fmt(eLandDec,3)} Dec (${fmt(pct,2)}%)</div></div>
+        <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3"><div class="text-[11px] text-indigo-700 font-semibold">Built-up Floor Area / Partner</div><div class="text-lg font-extrabold text-indigo-950">${Math.round(eFlatSqft).toLocaleString()} Sq.Ft</div><div class="text-[10px] text-indigo-700">Total ${Math.round(totBldg).toLocaleString()} sft ÷ ${partners}</div></div>
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3"><div class="text-[11px] text-amber-700 font-semibold">Parking Area Share / Partner</div><div class="text-lg font-extrabold text-amber-950">${Math.round(eParkSqft).toLocaleString()} Sq.Ft</div><div class="text-[10px] text-amber-700">Total ${totPark.toLocaleString()} sft (${parking}×${parkSqft}) ÷ ${partners}</div></div>
+        <div class="rounded-xl bg-slate-900 text-white p-3"><div class="text-[11px] text-slate-300 font-semibold">Est. Cost / Partner</div><div class="text-lg font-extrabold text-emerald-400">৳${Math.round(costEach).toLocaleString()}</div><div class="text-[10px] text-slate-300">@ ৳${rate.toLocaleString()}/sft</div></div>`;
+    }
+    if ($('jvExplainBox')) {
+      $('jvExplainBox').innerHTML = `<div class="font-bold text-slate-900">সহজ হিসাব (প্রতি পার্টনারের মোট অংশ — ${fmt(pct,2)}%):</div><div>• জমি: <b>${Math.round(eLandSqft).toLocaleString()} Sq.Ft</b> (${fmt(eLandDec,3)} শতক) • ফ্লোর এরিয়া: <b>${Math.round(eFlatSqft).toLocaleString()} Sq.Ft</b> • পার্কিং: <b>${Math.round(eParkSqft).toLocaleString()} Sq.Ft</b></div>`;
+    }
+  }
+
+  // =================================================================
+  // 5. BOOTSTRAP ALL LISTENERS
+  // =================================================================
+  document.addEventListener('DOMContentLoaded', () => {
+    // Dashboard -> All tabs sync
+    ['projectName','ownerName','projectLocation','dashDivision','dashDistrict','dashUpazila','dashUnion','plotLen','plotWid','floors','rateCement','rateRebar','rateBrick','rateSand','rateStone'].forEach(id => {
+      if ($(id)) {
+        ['input','change'].forEach(evt => $(id).addEventListener(evt, () => {
+          window.syncDashboardToAllTabs();
+          window.renderQuickEstimator();
+          window.calcSimplifiedContractorRates();
+        }));
       }
     });
-    setTimeout(calcSimplifiedContractorRates, 400);
+
+    // Quick Estimator mode buttons
+    document.querySelectorAll('.qsys-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        curQSys = btn.dataset.qsys || 'rcc';
+        document.querySelectorAll('.qsys-btn').forEach(b => {
+          b.className = b === btn
+            ? 'qsys-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white shadow-xs transition cursor-pointer'
+            : 'qsys-btn px-2.5 py-1 rounded-lg text-slate-700 hover:bg-white transition cursor-pointer';
+        });
+        window.renderQuickEstimator();
+      });
+    });
+    ['qsysWallThick','qsysTinType','qsysTinLen','qsysTinSlope','qsysTinFrame'].forEach(id => {
+      if ($(id)) $(id).addEventListener('change', window.renderQuickEstimator);
+    });
+    if ($('btnCopyQuickEst')) {
+      $('btnCopyQuickEst').addEventListener('click', () => {
+        if (navigator.clipboard && lastQuickSummaryText) {
+          navigator.clipboard.writeText(lastQuickSummaryText).catch(() => {});
+        }
+        if (typeof showToast === 'function') showToast('Quick estimate copied for WhatsApp!');
+      });
+    }
+
+    // Contractor Minimum Rate Analysis listeners
+    ['chkCraIncludeMasonry','chkAutoSyncLaborRate'].forEach(id => {
+      if ($(id)) $(id).addEventListener('change', window.calcSimplifiedContractorRates);
+    });
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#boq-sub-bbs')) {
+        setTimeout(window.calcSimplifiedContractorRates, 120);
+      }
+    });
+
+    // Land Survey, Inheritance & JV listeners
+    if ($('landShapeSelect')) $('landShapeSelect').addEventListener('change', renderLandInputs);
+    if ($('landDimUnit')) $('landDimUnit').addEventListener('change', calcLandArea);
+    if ($('btnSendLandToShare')) $('btnSendLandToShare').addEventListener('click', () => {
+      const dec = Math.max(0.01, lastLandSqft / 435.6);
+      if ($('inhTotalDec')) { $('inhTotalDec').value = dec.toFixed(2); computeInheritance(); }
+      if ($('jvLandDec')) { $('jvLandDec').value = dec.toFixed(2); computeJointVenture(); }
+      if (typeof switchEngSubTab === 'function') switchEngSubTab('land-share'); computeInheritance(); computeJointVenture();
+    });
+    ['inhDeceased','inhMode','inhTotalDec','inhWife','inhHusband','inhParents','inhSons','inhDaughters','inhMaleW','inhFemaleW'].forEach(id => {
+      if ($(id)) { $(id).addEventListener('input', computeInheritance); $(id).addEventListener('change', computeInheritance); }
+    });
+    ['jvLandDec','jvPartners','jvFlats','jvFlatSqft','jvParking','jvParkSqft','jvRate'].forEach(id => {
+      if ($(id)) { $(id).addEventListener('input', computeJointVenture); $(id).addEventListener('change', computeJointVenture); }
+    });
+
+    // Initial render (immediate + safety re-sync)
+    const _bootV5 = () => {
+      try { window.syncDashboardToAllTabs(); } catch {}
+      try { window.renderQuickEstimator(); } catch {}
+      try { window.calcSimplifiedContractorRates(); } catch {}
+      try { renderLandInputs(); } catch {}
+      try { computeInheritance(); } catch {}
+      try { computeJointVenture(); } catch {}
+    };
+    _bootV5();
+    setTimeout(_bootV5, 250);
+  });
+})();
+</script>
+
+
+<script>
+(function() {
+  // Extensible registry: add verified official blocks for any authority here; empty arrays hide the section automatically.
+  const AUTHORITY_ZONE_REGISTRY = {
+    RAJUK: 'ALL_DAP',
+    GADA: ['block19','block20','block21','block22','block23','block24']
+  };
+  window.AUTHORITY_ZONE_REGISTRY = AUTHORITY_ZONE_REGISTRY;
+
+  window.syncDapZoneByAuthority = function() {
+    const authEl = document.getElementById('dhaka-authorityInput');
+    const card = document.getElementById('dhakaDapZoneCard');
+    const sel = document.getElementById('dhaka-dapBlockSelect');
+    if (!authEl || !card || !sel) return;
+
+    const auth = authEl.value || 'RAJUK';
+    const entry = AUTHORITY_ZONE_REGISTRY[auth];
+    const hasZones = entry === 'ALL_DAP' || (Array.isArray(entry) && entry.length > 0);
+
+    // Show/hide entire Regulatory Zone & Density Block section strictly based on available data
+    card.classList.toggle('hidden', !hasZones);
+
+    let noZoneNote = document.getElementById('dhakaNoZoneNote');
+    if (!hasZones) {
+      if (!noZoneNote) {
+        noZoneNote = document.createElement('div');
+        noZoneNote.id = 'dhakaNoZoneNote';
+        noZoneNote.className = 'rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-600 font-medium';
+        card.parentNode.insertBefore(noZoneNote, card.nextSibling);
+      }
+      const authLabel = authEl.options[authEl.selectedIndex]?.text || auth;
+      noZoneNote.textContent = `${authLabel} — এই অথোরিটির জন্য কোনো ডেন্সিটি ব্লক ডেটা যুক্ত নেই। সাধারণ FAR ও MGC রুলস প্রযোজ্য।`;
+      noZoneNote.classList.remove('hidden');
+      return;
+    } else if (noZoneNote) {
+      noZoneNote.classList.add('hidden');
+    }
+
+    const allowedSet = entry === 'ALL_DAP' ? null : new Set(entry);
+    Array.from(sel.querySelectorAll('option')).forEach(opt => {
+      const show = !allowedSet || allowedSet.has(opt.value);
+      opt.hidden = !show;
+      opt.disabled = !show;
+    });
+    Array.from(sel.querySelectorAll('optgroup')).forEach(grp => {
+      const anyVisible = Array.from(grp.querySelectorAll('option')).some(o => !o.hidden);
+      grp.hidden = !anyVisible;
+    });
+
+    const curOpt = sel.options[sel.selectedIndex];
+    if (!curOpt || curOpt.hidden) {
+      const firstVis = Array.from(sel.options).find(o => !o.hidden);
+      if (firstVis) {
+        sel.value = firstVis.value;
+        try { if (typeof dhakaSyncDapBlockData === 'function') dhakaSyncDapBlockData(); } catch {}
+        try { if (typeof dhakaCalculateAll === 'function') dhakaCalculateAll(); } catch {}
+      }
+    }
+
+    if (typeof window.autoSelectDapZoneFromLocation === 'function' && typeof window.getGlobalProjectInfo === 'function') {
+      const info = window.getGlobalProjectInfo();
+      const q = info.combinedLoc || info.loc || '';
+      if (q) window.autoSelectDapZoneFromLocation(q);
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const authEl = document.getElementById('dhaka-authorityInput');
+    if (authEl) {
+      authEl.addEventListener('change', () => window.syncDapZoneByAuthority());
+    }
+    setTimeout(() => window.syncDapZoneByAuthority(), 200);
   });
 })();
 </script>
