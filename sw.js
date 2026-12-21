@@ -1,5 +1,6 @@
 const CACHE_NAME = 'engicore-pwa-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './privacy.html', './engicore_app_192.png', './engicore_app_512.png'];
+const ASSETS = ['./', './index.html', './manifest.json', './privacy.html', './engicore_app_192.png', './engicore_app_512.png',
+  'engicore_app_maskable_512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

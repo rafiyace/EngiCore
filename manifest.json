@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#f2ece0",
+  "theme_color": "#3848BA",
   "categories": [
     "productivity",
     "business",
@@ -28,7 +28,7 @@
       "purpose": "any"
     },
     {
-      "src": "engicore_app_512.png",
+      "src": "engicore_app_maskable_512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
