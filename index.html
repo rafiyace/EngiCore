@@ -10750,22 +10750,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
             showFbAuthError('Firebase SDK not loaded. Check your internet connection or disable ad-blockers blocking cdn.jsdelivr.net.');
             return;
           }
-          const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
           const provider = new window.firebase.auth.GoogleAuthProvider();
           provider.setCustomParameters({ prompt: 'select_account' });
           try {
             await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL);
           } catch {}
-          if (isStandalone) {
-            try {
-              await fbAuth.signInWithRedirect(provider);
-              return;
-            } catch (redErr) {
-              const code = (redErr && redErr.code) || 'redirect-failed';
-              showFbAuthError(`Sign-In failed (${code}). Add "${window.location.hostname}" to Firebase Console → Authentication → Settings → Authorized domains.`);
-              return;
-            }
-          }
           try {
             const cred = await fbAuth.signInWithPopup(provider);
             if (cred && cred.user) {
