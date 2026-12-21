@@ -3132,6 +3132,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </svg>
           <span>Continue with Google</span>
         </button>
+        <div id="fbAuthStatusMsg" class="hidden text-left text-[11px] leading-relaxed rounded-lg p-2.5 bg-rose-50 border border-rose-200 text-rose-800 break-words"></div>
       </div>
 
       <!-- Offline Local Gmail Profile Fallback -->
@@ -10729,29 +10730,67 @@ Check your Browserslist config to be sure that your targets are set up correctly
           showToast('Sign-In failed: ' + (err && err.message ? err.message : 'Please check Firebase Authorized Domains'), 'error');
         }
       });
+      const showFbAuthError = (msg) => {
+        const box = el('fbAuthStatusMsg');
+        if (box) {
+          box.textContent = msg;
+          box.classList.remove('hidden');
+        }
+        showToast(msg, 'error');
+      };
       if (el('btnGoogleOAuthSignIn')) {
         el('btnGoogleOAuthSignIn').addEventListener('click', async () => {
-          if (!initFirebaseIfConfigured() || !fbAuth) {
-            showToast('Firebase SDK not ready. Please check your internet connection.', 'error');
+          const box = el('fbAuthStatusMsg');
+          if (box) box.classList.add('hidden');
+          if (window.location.protocol === 'file:') {
+            showFbAuthError('Google Sign-In cannot run from a local file (file://). Open EngiCore from your https:// hosted URL or http://localhost, or use Offline Local Profile below.');
             return;
           }
+          if (!initFirebaseIfConfigured() || !fbAuth) {
+            showFbAuthError('Firebase SDK not loaded. Check your internet connection or disable ad-blockers blocking cdn.jsdelivr.net.');
+            return;
+          }
+          const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+          const provider = new window.firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
           try {
-            try { await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL); } catch {}
-            const provider = new window.firebase.auth.GoogleAuthProvider();
-            provider.setCustomParameters({ prompt: 'select_account' });
-            await fbAuth.signInWithPopup(provider);
+            await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL);
+          } catch {}
+          if (isStandalone) {
+            try {
+              await fbAuth.signInWithRedirect(provider);
+              return;
+            } catch (redErr) {
+              const code = (redErr && redErr.code) || 'redirect-failed';
+              showFbAuthError(`Sign-In failed (${code}). Add "${window.location.hostname}" to Firebase Console → Authentication → Settings → Authorized domains.`);
+              return;
+            }
+          }
+          try {
+            const cred = await fbAuth.signInWithPopup(provider);
+            if (cred && cred.user) {
+              currentGoogleUser = cred.user;
+              updateAuthUI(cred.user);
+            }
             el('firebaseModal').classList.add('hidden');
             el('firebaseModal').classList.remove('flex');
             showToast('Google Sign-In successful! Auto-sync active.');
           } catch (err) {
-            if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            const code = (err && err.code) || 'unknown';
+            if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
               try {
-                const provider = new window.firebase.auth.GoogleAuthProvider();
                 await fbAuth.signInWithRedirect(provider);
                 return;
-              } catch {}
+              } catch (r2) {
+                showFbAuthError(`Redirect Sign-In failed (${(r2 && r2.code) || code}). Host: ${window.location.hostname || window.location.protocol}`);
+                return;
+              }
             }
-            showToast('Sign-In failed: ' + (err && err.message ? err.message : 'Check Authorized Domains in Firebase'), 'error');
+            if (code === 'auth/unauthorized-domain') {
+              showFbAuthError(`Domain not authorized (${window.location.hostname}). Add "${window.location.hostname}" to Firebase Console → Authentication → Settings → Authorized domains.`);
+              return;
+            }
+            showFbAuthError(`Sign-In failed (${code}): ${(err && err.message) || 'Check Firebase Authentication settings.'}`);
           }
         });
       }
