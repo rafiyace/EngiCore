@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EngiCore — Construction & Engineering Suite</title>
   <meta name="theme-color" content="#3848BA" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
@@ -8442,26 +8443,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     let currentGoogleUser = null;
 
     function loadStoredFbConfig() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const fbParam = params.get('fb');
-        if (fbParam) {
-          const decoded = JSON.parse(atob(decodeURIComponent(fbParam)));
-          if (decoded && decoded.apiKey && decoded.authDomain && decoded.projectId) {
-            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(decoded));
-            params.delete('fb');
-            const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
-            window.history.replaceState({}, '', cleanUrl);
-          }
-        }
-      } catch {}
-      try {
-        const raw = localStorage.getItem(FB_CONFIG_KEY);
-        const parsed = raw ? JSON.parse(raw) : null;
-        return (parsed && parsed.apiKey && parsed.authDomain && parsed.projectId) ? parsed : DEFAULT_FIREBASE_CONFIG;
-      } catch {
-        return DEFAULT_FIREBASE_CONFIG;
-      }
+      // Old/URL-supplied configs could break sign-in or redirect data to another project
+      try { localStorage.removeItem(FB_CONFIG_KEY); } catch {}
+      return DEFAULT_FIREBASE_CONFIG;
     }
 
     function initFirebaseIfConfigured() {
@@ -8481,7 +8465,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 currentGoogleUser = res.user;
                 updateAuthUI(res.user);
                 showToast('Google Sign-In successful!');
-                await syncProjectsFromCloud();
               }
             })
             .catch((err) => {
@@ -8544,6 +8527,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (!activeGmail) {
           if (pName) pName.textContent = 'Profile';
           if (bLbl) bLbl.textContent = 'Profile';
+          if (pSub) pSub.textContent = 'Rafiya Construction & Engineering';
+          if (pAvatar) pAvatar.textContent = 'R';
         }
       }
       if (typeof updateDashboardSavedCount === 'function') updateDashboardSavedCount();
@@ -8571,7 +8556,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const cloudById = new Map(cloudList.map((c) => [c.id, c]));
         for (const item of merged) {
           const cItem = cloudById.get(item.id);
-          if (!cItem || (item.updatedAt || 0) > (cItem.updatedAt || 0)) {
+          if (item.id && (!cItem || (item.updatedAt || 0) > (cItem.updatedAt || 0))) {
             const cleanItem = JSON.parse(JSON.stringify(item));
             await colRef.doc(item.id).set(cleanItem);
           }
@@ -8583,6 +8568,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         showToast(`Synced ${merged.length} project(s) with Google Cloud!`);
       } catch (err) {
         console.warn('Cloud sync warning:', err);
+        showToast(`Cloud sync failed (${(err && err.code) || 'error'})`, 'error');
       }
     }
 
@@ -8596,6 +8582,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     async function deleteProjectFromCloud(projId) {
       deleteSupabaseProject(projId);
+      try {
+        const master = JSON.parse(localStorage.getItem(MASTER_STORAGE_KEY) || '[]');
+        localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(master.filter((p) => p && p.id !== projId)));
+      } catch {}
       if (!fbDb || !currentGoogleUser) return;
       try {
         await fbDb.collection('users').doc(currentGoogleUser.uid).collection('projects').doc(projId).delete();
@@ -8673,6 +8663,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (pAvatar) pAvatar.textContent = 'R';
         if (bLbl) bLbl.textContent = 'Profile';
         if (panel) panel.classList.add('hidden');
+        if (currentGoogleUser) updateAuthUI(currentGoogleUser);
       }
       renderGmailAccountsList();
       if (typeof updateDashboardSavedCount === 'function') updateDashboardSavedCount();
@@ -10750,12 +10741,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
             showFbAuthError('Firebase SDK not loaded. Check your internet connection or disable ad-blockers blocking cdn.jsdelivr.net.');
             return;
           }
+          if (/; wv\)|FBAN|FBAV|FB_IAB|Instagram|Line\//i.test(navigator.userAgent)) {
+            showFbAuthError('এই অ্যাপের ভেতরের ব্রাউজারে Google লগইন কাজ করে না। লিংকটি Chrome বা Safari-তে খুলুন।');
+            return;
+          }
           const provider = new window.firebase.auth.GoogleAuthProvider();
           provider.setCustomParameters({ prompt: 'select_account' });
           try {
-            await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL);
-          } catch {}
-          try {
+            // No await before the popup, otherwise browsers may block it
             const cred = await fbAuth.signInWithPopup(provider);
             if (cred && cred.user) {
               currentGoogleUser = cred.user;
@@ -10766,20 +10759,20 @@ Check your Browserslist config to be sure that your targets are set up correctly
             showToast('Google Sign-In successful! Auto-sync active.');
           } catch (err) {
             const code = (err && err.code) || 'unknown';
-            if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-              try {
-                await fbAuth.signInWithRedirect(provider);
-                return;
-              } catch (r2) {
-                showFbAuthError(`Redirect Sign-In failed (${(r2 && r2.code) || code}). Host: ${window.location.hostname || window.location.protocol}`);
-                return;
-              }
-            }
-            if (code === 'auth/unauthorized-domain') {
-              showFbAuthError(`Domain not authorized (${window.location.hostname}). Add "${window.location.hostname}" to Firebase Console → Authentication → Settings → Authorized domains.`);
+            const host = window.location.hostname;
+            // Redirect is reliable only when the app is served from authDomain
+            if ((code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') && host === DEFAULT_FIREBASE_CONFIG.authDomain) {
+              fbAuth.signInWithRedirect(provider).catch((e) => showFbAuthError(`Sign-In failed (${e.code})`));
               return;
             }
-            showFbAuthError(`Sign-In failed (${code}): ${(err && err.message) || 'Check Firebase Authentication settings.'}`);
+            const messages = {
+              'auth/unauthorized-domain': `ডোমেইন অনুমোদিত নয়। Firebase Console → Authentication → Settings → Authorized domains-এ "${host}" যোগ করুন।`,
+              'auth/operation-not-allowed': 'Firebase Console → Authentication → Sign-in method থেকে Google চালু করুন।',
+              'auth/popup-blocked': 'ব্রাউজার পপ-আপ আটকেছে। এই সাইটের জন্য পপ-আপ Allow করে আবার চেষ্টা করুন।',
+              'auth/popup-closed-by-user': 'লগইন শেষ হওয়ার আগেই পপ-আপ বন্ধ হয়েছে। আবার চেষ্টা করুন।',
+              'auth/network-request-failed': 'ইন্টারনেট সংযোগ বা অ্যাড-ব্লকার পরীক্ষা করুন।'
+            };
+            showFbAuthError(`${messages[code] || (err && err.message) || 'Sign-In failed.'} (${code})`);
           }
         });
       }
