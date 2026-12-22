@@ -1161,7 +1161,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3 flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-3 text-xs">
                 <div>
-                  <span class="block text-[10px] font-semibold text-slate-600">Owner Baseline (শুধু মালিকের)</span>
+                  <span class="block text-[10px] font-semibold text-slate-600">Consultant Baseline Rate (শুধু মালিকের জন্য)</span>
                   <span id="agrBaselineLbl" class="text-sm font-extrabold text-slate-900 tabular-nums">৳0 / sft</span>
                 </div>
                 <div class="h-7 w-px bg-indigo-200 hidden sm:block"></div>
@@ -1198,13 +1198,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
             <!-- Scope & Sub-Item Rates -->
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
-              <label class="block"><span class="font-semibold text-slate-600">কাজের সময়সীমা (মাস)</span><input id="agrDuration" type="number" min="1" value="8" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
+              <label class="block"><span class="font-semibold text-slate-600">কাজের সময়সীমা (মাস)</span><input id="agrDuration" type="number" min="1" value="" placeholder="ফাঁকা (হাতে লিখুন)" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
               <label class="block"><span class="font-semibold text-slate-600">শুরুর তারিখ</span><input id="agrStartDate" type="date" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold" /></label>
-              <label class="block"><span class="font-semibold text-slate-600">পেমেন্ট চক্র</span><select id="agrPayCycle" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold"><option value="প্রতি সপ্তাহে">প্রতি সপ্তাহে</option><option value="১০ দিন অন্তর">১০ দিন অন্তর</option><option value="১৫ দিন অন্তর" selected>১৫ দিন অন্তর</option><option value="৩০ দিন অন্তর">৩০ দিন অন্তর</option></select></label>
-              <label class="block"><span class="font-semibold text-slate-600">ফাউন্ডেশন রেট (৳/sft)</span><input id="agrSubRate" type="number" min="0" value="0" placeholder="Optional" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
-              <label class="block"><span class="font-semibold text-slate-600">সেপটিক/রিজার্ভার (৳/sft)</span><input id="agrTankRate" type="number" min="0" value="0" placeholder="Optional" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
-              <label class="block"><span class="font-semibold text-slate-600">২য়+ তলা বৃদ্ধি (৳/sft)</span><input id="agrEscalation" type="number" min="0" value="0" placeholder="Optional" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
-              <label class="block col-span-2 sm:col-span-3 lg:col-span-6"><span class="font-semibold text-slate-600">টপ ফ্লোর রেলিং, সিঁড়িঘর, পারগোলা/প্যারাগন গাঁথুনি ও প্লাস্টার (৳ — আলাদা রেট)</span><input id="agrRoofRate" type="number" min="0" value="0" placeholder="Optional (ফাঁকা রাখলে প্রিন্টে ফাঁকা লাইন থাকবে)" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
+              <label class="block"><span class="font-semibold text-slate-600">পেমেন্ট চক্র</span><select id="agrPayCycle" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold"><option value="" selected>— প্রিন্টের পর হাতে লিখুন —</option><option value="প্রতি সপ্তাহে">প্রতি সপ্তাহে</option><option value="১০ দিন অন্তর">১০ দিন অন্তর</option><option value="১৫ দিন অন্তর">১৫ দিন অন্তর</option><option value="৩০ দিন অন্তর">৩০ দিন অন্তর</option></select></label>
+              <label class="block"><span class="font-semibold text-slate-600">ফাউন্ডেশন রেট (৳/sft)</span><input id="agrSubRate" type="number" min="0" value="" placeholder="ফাঁকা" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
+              <label class="block"><span class="font-semibold text-slate-600">সেপটিক/রিজার্ভার (৳/sft)</span><input id="agrTankRate" type="number" min="0" value="" placeholder="ফাঁকা" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
+              <label class="block"><span class="font-semibold text-slate-600">২য়+ তলা বৃদ্ধি (৳/sft)</span><input id="agrEscalation" type="number" min="0" value="" placeholder="ফাঁকা" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
+              <label class="block col-span-2 sm:col-span-3 lg:col-span-6"><span class="font-semibold text-slate-600">টপ ফ্লোর রেলিং, সিঁড়িঘর, পারগোলা/প্যারাগন গাঁথুনি ও প্লাস্টার (৳ — আলাদা রেট)</span><input id="agrRoofRate" type="number" min="0" value="" placeholder="ফাঁকা (প্রিন্টে ফাঁকা লাইন থাকবে)" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
             </div>
 
             <div class="rounded-xl bg-amber-50/70 border border-amber-200 px-3 py-2 text-[11px] text-amber-950">
@@ -8185,7 +8185,33 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (localSandTotal > 0) {
           rows.push({ id: 'sand_local', name: 'Local Sand (50% of RCC + 100% Masonry & Plaster)', unit: 'CFT', qty: localSandTotal, rate: d.rates.sand, cost: localSandTotal * d.rates.sand, cat: 'masonry', custom: false });
         }
-        rows.push({ id: 'labor', name: 'Masonry, rebar binding & shuttering labor', unit: 'Sq.Ft', qty: Math.round(area), rate: d.rates.labor, cost: Math.round(area * d.rates.labor), cat: 'labor', custom: false });
+        const pushSplitLaborRows = () => {
+          const flNum = Math.max(1, Number(d.floors) || 1);
+          const totLaborArea = Math.round(area);
+          const perFlrArea = Math.round(totLaborArea / flNum);
+          const totLaborCost = Math.round(totLaborArea * d.rates.labor);
+          if (flNum <= 1) {
+            rows.push({ id: 'labor_gf', name: 'Ground Floor Labor (incl. Foundation / Sub-structure)', unit: 'Sq.Ft', qty: totLaborArea, floorsMult: 1, rate: d.rates.labor, cost: totLaborCost, cat: 'labor', custom: false });
+            return;
+          }
+          const upFloors = flNum - 1;
+          const sp = window.__ecCraSplit;
+          let gfRate;
+          if (sp && sp.gfRate > 0 && sp.typRate > 0) {
+            const wAvg = (sp.gfRate + upFloors * sp.typRate) / flNum;
+            const scale = wAvg > 0 ? (d.rates.labor / wAvg) : 1;
+            gfRate = Math.round(sp.gfRate * scale);
+          } else {
+            gfRate = Math.round((totLaborCost * (1.3 / (1.3 + upFloors))) / Math.max(1, perFlrArea));
+          }
+          const gfCost = Math.min(totLaborCost, Math.max(0, Math.round(perFlrArea * gfRate)));
+          const upCost = Math.max(0, totLaborCost - gfCost);
+          const upQty = Math.max(1, totLaborArea - perFlrArea);
+          const typRate = Math.round(upCost / upQty);
+          rows.push({ id: 'labor_gf', name: 'Ground Floor Labor (incl. Foundation / Sub-structure)', unit: 'Sq.Ft', qty: perFlrArea, floorsMult: 1, rate: gfRate, cost: gfCost, cat: 'labor', custom: false });
+          rows.push({ id: 'labor_typ', name: 'Typical Upper Floors Labor (per floor)', unit: 'Sq.Ft', qty: upQty, floorsMult: upFloors, rate: typRate, cost: upCost, cat: 'labor', custom: false });
+        };
+        pushSplitLaborRows();
 
         if (st.byCategory.pile && st.byCategory.pile.wetCft > 0) {
           const pileLenTotal = (structuralData.pile || []).reduce((s, p) => s + (Number(p.nos) || 0) * (Number(p.lenFt) || 0), 0);
@@ -8270,7 +8296,33 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const qkLocSand = Math.ceil(qkRccSand * 0.5) + qkMasSand;
         rows.push({ id: 'sand_selection', name: 'Selection / Sylhet Sand (RCC Only — 50%)', unit: 'CFT', qty: qkSelSand, rate: d.rates.selectionSand, cost: qkSelSand * d.rates.selectionSand, cat: 'structure', custom: false });
         rows.push({ id: 'sand_local', name: 'Local Sand (50% of RCC + 100% Masonry & Plaster)', unit: 'CFT', qty: qkLocSand, rate: d.rates.sand, cost: qkLocSand * d.rates.sand, cat: 'masonry', custom: false });
-        rows.push({ id: 'labor', name: 'Masonry, rebar binding & shuttering labor', unit: 'Sq.Ft', qty: Math.round(area), rate: d.rates.labor, cost: Math.round(area * d.rates.labor), cat: 'labor', custom: false });
+        const pushSplitLaborRows = () => {
+          const flNum = Math.max(1, Number(d.floors) || 1);
+          const totLaborArea = Math.round(area);
+          const perFlrArea = Math.round(totLaborArea / flNum);
+          const totLaborCost = Math.round(totLaborArea * d.rates.labor);
+          if (flNum <= 1) {
+            rows.push({ id: 'labor_gf', name: 'Ground Floor Labor (incl. Foundation / Sub-structure)', unit: 'Sq.Ft', qty: totLaborArea, floorsMult: 1, rate: d.rates.labor, cost: totLaborCost, cat: 'labor', custom: false });
+            return;
+          }
+          const upFloors = flNum - 1;
+          const sp = window.__ecCraSplit;
+          let gfRate;
+          if (sp && sp.gfRate > 0 && sp.typRate > 0) {
+            const wAvg = (sp.gfRate + upFloors * sp.typRate) / flNum;
+            const scale = wAvg > 0 ? (d.rates.labor / wAvg) : 1;
+            gfRate = Math.round(sp.gfRate * scale);
+          } else {
+            gfRate = Math.round((totLaborCost * (1.3 / (1.3 + upFloors))) / Math.max(1, perFlrArea));
+          }
+          const gfCost = Math.min(totLaborCost, Math.max(0, Math.round(perFlrArea * gfRate)));
+          const upCost = Math.max(0, totLaborCost - gfCost);
+          const upQty = Math.max(1, totLaborArea - perFlrArea);
+          const typRate = Math.round(upCost / upQty);
+          rows.push({ id: 'labor_gf', name: 'Ground Floor Labor (incl. Foundation / Sub-structure)', unit: 'Sq.Ft', qty: perFlrArea, floorsMult: 1, rate: gfRate, cost: gfCost, cat: 'labor', custom: false });
+          rows.push({ id: 'labor_typ', name: 'Typical Upper Floors Labor (per floor)', unit: 'Sq.Ft', qty: upQty, floorsMult: upFloors, rate: typRate, cost: upCost, cat: 'labor', custom: false });
+        };
+        pushSplitLaborRows();
 
         if (d.foundationType === 'pile') {
           const pQkRate = d.rates.pileQuickSqft || DEFAULT_RATES.pileQuickSqft;
@@ -14115,6 +14167,7 @@ function exportTabPdf(tabType) {
 
     const gfPick = incMasonry ? gfRates.withMasonry : gfRates.noMasonry;
     const typPick = incMasonry ? typRates.withMasonry : typRates.noMasonry;
+    window.__ecCraSplit = { gfRate: gfPick, typRate: typPick };
 
     out.innerHTML = `
       <div class="rounded-xl border border-amber-300 bg-amber-50/70 p-4">
@@ -14612,13 +14665,8 @@ function exportTabPdf(tabType) {
         });
       }
     } catch {}
-    // Auto-fill Owner Name/Address from Project Info if blank
-    if ($('agrOwnerName') && !$('agrOwnerName').value.trim()) {
-      $('agrOwnerName').value = $('ownerName')?.value.trim() || '';
-    }
-    if ($('agrOwnerAddr') && !$('agrOwnerAddr').value.trim()) {
-      $('agrOwnerAddr').value = $('projectLocation')?.value.trim() || '';
-    }
+    // Always sync Owner Name & full combined Address from Dashboard
+    syncOwnerFromDashboard();
   }
 
   function saveAgr() {
@@ -14629,6 +14677,22 @@ function exportTabPdf(tabType) {
       obj[id] = el.type === 'checkbox' ? el.checked : el.value;
     });
     try { localStorage.setItem(AGR_KEY, JSON.stringify(obj)); } catch {}
+  }
+
+  function getDashboardOwner() {
+    const info = typeof window.getGlobalProjectInfo === 'function' ? window.getGlobalProjectInfo() : {};
+    const name = (info.cName || $('ownerName')?.value || $('clientName')?.value || '').trim();
+    const parts = [info.uni, info.upz, info.dist, info.div].map(x => String(x || '').trim()).filter(Boolean);
+    const loc = (info.loc || $('projectLocation')?.value || '').trim();
+    const extraParts = parts.filter(p => !loc.toLowerCase().includes(p.toLowerCase()));
+    const addr = loc ? [loc, ...extraParts].join(', ') : parts.join(', ');
+    return { name, addr };
+  }
+
+  function syncOwnerFromDashboard() {
+    const { name, addr } = getDashboardOwner();
+    if ($('agrOwnerName') && name) $('agrOwnerName').value = name;
+    if ($('agrOwnerAddr') && addr) $('agrOwnerAddr').value = addr;
   }
 
   function getActiveAreaAndFloors() {
@@ -14737,8 +14801,9 @@ function exportTabPdf(tabType) {
     const rateTxt = hasFinalRate ? `৳ ${fmt(finalRate)} / sft` : '৳ ___________ / sft';
     const totalBillTxt = hasFinalRate ? `৳ ${fmt(totalBill)}` : '৳ _______________';
 
-    const oName = $('agrOwnerName')?.value.trim() || $('ownerName')?.value.trim() || '______________________';
-    const oAddr = $('agrOwnerAddr')?.value.trim() || $('projectLocation')?.value.trim() || '______________________';
+    const _do = getDashboardOwner();
+    const oName = _do.name || $('agrOwnerName')?.value.trim() || '______________________';
+    const oAddr = _do.addr || $('agrOwnerAddr')?.value.trim() || '______________________';
     const oPhone = $('agrOwnerPhone')?.value.trim() || '______________________';
     const oNid = $('agrOwnerNid')?.value.trim() || '______________________';
 
@@ -14747,9 +14812,9 @@ function exportTabPdf(tabType) {
     const cPhone = $('agrCtrPhone')?.value.trim() || '______________________';
     const cNid = $('agrCtrNid')?.value.trim() || '______________________';
 
-    const dur = $('agrDuration')?.value || '—';
-    const sDate = $('agrStartDate')?.value || '____________';
-    const pCycle = $('agrPayCycle')?.value || '১৫ দিন অন্তর';
+    const dur = $('agrDuration')?.value?.trim() ? esc($('agrDuration').value.trim()) : '________';
+    const sDate = $('agrStartDate')?.value?.trim() ? esc($('agrStartDate').value.trim()) : '____________';
+    const pCycle = $('agrPayCycle')?.value?.trim() ? esc($('agrPayCycle').value.trim()) : '______________';
     const subR = parseFloat($('agrSubRate')?.value) || 0;
     const tankR = parseFloat($('agrTankRate')?.value) || 0;
     const escR = parseFloat($('agrEscalation')?.value) || 0;
@@ -14772,11 +14837,36 @@ function exportTabPdf(tabType) {
           </div>
         </div>
 
-        ${!hideBase ? `
-        <div class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2">
-          <span><b>Owner Internal Baseline (গোপনীয়):</b> ৳${fmt(baseRate)}/sft</span>
-          <span><b>চূড়ান্ত চুক্তির সাথে পার্থক্য:</b> ${hasFinalRate ? (finalRate - baseRate <= 0 ? `সাশ্রয় ৳${fmt(Math.abs(finalRate - baseRate))}/sft` : `+৳${fmt(finalRate - baseRate)}/sft`) : 'নেগোসিয়েশনের পর পূরণীয়'}</span>
-        </div>` : ''}
+        ${!hideBase ? (() => {
+          const wH = Math.max(0, parseFloat($('craWageHead')?.value) || 800);
+          const wM = Math.max(0, parseFloat($('craWageMason')?.value) || 700);
+          const wL = Math.max(0, parseFloat($('craWageHelper')?.value) || 550);
+          const mdRcc = Math.max(0, parseFloat($('craMdRcc')?.value) || 0.25);
+          const mdAll = Math.max(0, parseFloat($('craMdAll')?.value) || 0.38);
+          const ohPct = Math.min(100, Math.max(0, parseFloat($('craMdOverhead')?.value) || 0));
+          const avgW = (wH + 2 * wM + 4 * wL) / 7;
+          const mult = 1 + ohPct / 100;
+          const rccMdRate = Math.round(mdRcc * avgW * mult);
+          const allMdRate = Math.round(mdAll * avgW * mult);
+          const zLbl = $('craPwdBadge')?.textContent || 'PWD SoR 2022';
+          return `
+        <div class="space-y-2">
+          <div class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2">
+            <span><b>Consultant Baseline Rate (পরামর্শদাতা প্রদত্ত বেসলাইন রেট):</b> ৳${fmt(baseRate)}/sft</span>
+            <span><b>চূড়ান্ত চুক্তির সাথে পার্থক্য:</b> ${hasFinalRate ? (finalRate - baseRate <= 0 ? `সাশ্রয় ৳${fmt(Math.abs(finalRate - baseRate))}/sft` : `+৳${fmt(finalRate - baseRate)}/sft`) : 'নেগোসিয়েশনের পর পূরণীয়'}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl border border-amber-300 bg-amber-50/70 p-3 flex items-center justify-between gap-2">
+              <span class="font-bold text-amber-950">শুধু RCC</span>
+              <span class="text-lg font-extrabold text-amber-950 tabular-nums">৳ ${fmt(rccMdRate)} <span class="text-[11px] font-semibold text-amber-700">/ sft</span></span>
+            </div>
+            <div class="rounded-xl border border-sky-300 bg-sky-50/70 p-3 flex items-center justify-between gap-2">
+              <span class="font-bold text-sky-950">গাথুনি ও প্লাস্টার সহ</span>
+              <span class="text-lg font-extrabold text-sky-950 tabular-nums">৳ ${fmt(allMdRate)} <span class="text-[11px] font-semibold text-sky-700">/ sft</span></span>
+            </div>
+          </div>
+        </div>`;
+        })() : ''}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div class="border border-slate-300 rounded-xl p-3 space-y-1">
@@ -14913,6 +15003,14 @@ function exportTabPdf(tabType) {
     // Re-render agreement report whenever opening Report tab
     document.querySelectorAll('[data-boq-sub="report"]').forEach((btn) => {
       btn.addEventListener('click', () => setTimeout(() => window.renderContractorAgreementReport(), 50));
+    });
+    ['ownerName','clientName','projectLocation','dashDivision','dashDistrict','dashUpazila','dashUnion'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      ['input','change'].forEach((evt) => el.addEventListener(evt, () => {
+        syncOwnerFromDashboard();
+        window.renderContractorAgreementReport();
+      }));
     });
     window.renderContractorAgreementReport();
   }
