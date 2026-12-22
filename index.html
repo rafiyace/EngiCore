@@ -653,7 +653,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </button>
             <button type="button" data-boq-sub="shuttering" class="boq-sub-btn px-3 py-2 rounded-xl text-xs sm:text-[13px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition inline-flex items-center justify-center lg:justify-start gap-1.5 whitespace-nowrap">
               <i data-lucide="layout-grid" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Shuttering</span>
+              <span>Contractor Rates</span>
             </button>
             <button type="button" data-boq-sub="boq" class="boq-sub-btn px-3 py-2 rounded-xl text-xs sm:text-[13px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition inline-flex items-center justify-center lg:justify-start gap-1.5 whitespace-nowrap">
               <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
@@ -661,7 +661,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </button>
             <button type="button" data-boq-sub="compare" class="boq-sub-btn px-3 py-2 rounded-xl text-xs sm:text-[13px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition inline-flex items-center justify-center lg:justify-start gap-1.5 whitespace-nowrap">
               <i data-lucide="git-compare" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Compare &amp; RA Bill</span>
+              <span>VE Compare</span>
             </button>
             <button type="button" data-boq-sub="report" class="boq-sub-btn px-3 py-2 rounded-xl text-xs sm:text-[13px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition inline-flex items-center justify-center lg:justify-start gap-1.5 whitespace-nowrap">
               <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
@@ -1015,6 +1015,203 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <div id="veCompareContainer" class="overflow-x-auto"></div>
           </div>
 
+        </div>
+
+        <div id="boq-sub-shuttering" class="boq-sub-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Shuttering &amp; Formwork Quantity Schedule (Wood/Bamboo vs. Steel)</h3>
+              <p class="text-xs text-slate-500">All contractor items in one place: Formwork, Site Consumables, Rate Analysis (Item &amp; Man-Day), and RA Bill</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="shutterWoodBadge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold tabular-nums">Wood/Bamboo: 0 Sq.Ft</span>
+              <span id="shutterSteelBadge" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 text-xs font-bold tabular-nums">Steel: 0 Sq.Ft</span>
+            </div>
+          </div>
+          <div id="boqShutteringContainer" class="space-y-3"></div>
+        </div>
+          <!-- Contractor Minimum Rate Analysis -->
+          <section id="contractorRateAnalysisCard" class="bg-white rounded-2xl border border-amber-200 shadow-sm p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="calculator" class="w-4 h-4 text-amber-600"></i>
+                  <span>কনট্রাক্টর সর্বনিম্ন রেট বিশ্লেষণ</span> <span class="px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[9px] font-extrabold uppercase tracking-wide">Owner Internal</span>
+                </h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">গাথুনি ও প্লাস্টার ছাড়া এবং সহ — ২টি স্পষ্ট সর্বনিম্ন ঠিকাদার রেট।</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                  <input id="chkCraIncludeMasonry" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+                  <span>গাথুনি ও প্লাস্টার সহ</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1">
+                  <span class="text-[11px]">Active Labor (৳/sft):</span>
+                  <input id="rateLabor" type="number" min="1" value="287" class="w-20 px-1.5 py-0.5 text-xs font-bold text-slate-900 rounded border border-slate-300 bg-white tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </label>
+                <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-700 cursor-pointer">
+                  <input id="chkAutoSyncLaborRate" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+                  <span>অটো রেট বসাও</span>
+                </label>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label for="craPwdZone" class="text-[11px] font-bold text-slate-700">PWD জোন:</label>
+                  <select id="craPwdZone" class="px-2 py-1 text-[11px] font-semibold rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                    <option value="auto" selected>Auto (Project Location)</option>
+                    <option value="A">Zone-A (Dhaka / Mymensingh)</option>
+                    <option value="B">Zone-B (Chattogram / Sylhet)</option>
+                    <option value="C">Zone-C (Khulna / Barishal / Gopalganj)</option>
+                    <option value="D">Zone-D (Rajshahi / Rangpur)</option>
+                  </select>
+                  <span id="craPwdBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[10px] font-bold text-indigo-800">PWD SoR 2022</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5 text-[10px] font-bold">
+                    <button type="button" id="btnCraModeItem" class="px-2.5 py-1 rounded-md bg-amber-600 text-white transition cursor-pointer">আইটেম রেট</button>
+                    <button type="button" id="btnCraModeManDay" class="px-2.5 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition cursor-pointer">হাজিরা ভিত্তিক (Man-Day)</button>
+                  </div>
+                  <button type="button" id="btnCraResetRates" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">জোন ডিফল্ট বসাও</button>
+                </div>
+              </div>
+              <div id="craItemInputsWrap" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
+                <label class="block">
+                  <span class="font-semibold text-slate-600">রড (৳/kg)</span>
+                  <input id="craRateRebar" type="number" min="0" step="0.5" value="11" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+                <label class="block">
+                  <span class="font-semibold text-slate-600">শাটারিং (৳/sft)</span>
+                  <input id="craRateShutter" type="number" min="0" step="1" value="32" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+                <label class="block">
+                  <span class="font-semibold text-slate-600">ঢালাই (৳/CFT)</span>
+                  <input id="craRateCasting" type="number" min="0" step="1" value="30" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+                <label class="block">
+                  <span class="font-semibold text-slate-600">মিসেলিনিয়াস (৳/sft)</span>
+                  <input id="craRateMisc" type="number" min="0" step="1" value="12" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+                <label class="block">
+                  <span class="font-semibold text-slate-600">তার/পেরেক (৳/kg)</span>
+                  <input id="craRateWire" type="number" min="0" step="0.1" value="2.5" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+                <label class="block">
+                  <span class="font-semibold text-slate-600">গাথুনি+প্লাস্টার (৳/sft)</span>
+                  <input id="craRateMasonry" type="number" min="0" step="1" value="85" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+              </div>
+              <div id="craManDayInputsWrap" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
+                <label class="block">
+                  <span class="font-semibold text-slate-600">হেড মিস্ত্রি (৳/দিন)</span>
+                  <input id="craWageHead" type="number" min="0" step="25" value="800" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+                <label class="block">
+                  <span class="font-semibold text-slate-600">মিস্ত্রি (৳/দিন)</span>
+                  <input id="craWageMason" type="number" min="0" step="25" value="700" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+                <label class="block">
+                  <span class="font-semibold text-slate-600">জোগালি (৳/দিন)</span>
+                  <input id="craWageHelper" type="number" min="0" step="25" value="550" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+                <label class="block">
+                  <span class="font-semibold text-slate-600">জনবল RCC (md/sft)</span>
+                  <input id="craMdRcc" type="number" min="0" step="0.01" value="0.25" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+                <label class="block">
+                  <span class="font-semibold text-slate-600">জনবল গাথুনি সহ (md/sft)</span>
+                  <input id="craMdAll" type="number" min="0" step="0.01" value="0.38" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+                <label class="block">
+                  <span class="font-semibold text-slate-600">ঠিকাদার/ভাড়া (+%)</span>
+                  <input id="craMdOverhead" type="number" min="0" max="100" step="1" value="0" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+                </label>
+              </div>
+              <p class="text-[10px] text-slate-500">PWD SoR 2022 (2nd Rev.) জোন অনুযায়ী হেড মিস্ত্রির হাজিরা (A/B: ৳800, C/D: ৳750/দিন) ডিফল্ট হিসেবে আসে। <b>হাজিরা ভিত্তিক</b> মোডে দল অনুপাত ১ হেড মিস্ত্রি : ২ মিস্ত্রি : ৪ জোগালি ধরে গড় হাজিরা হিসাব হয়; সব মান এডিটযোগ্য।</p>
+            </div>
+            <div id="craOutput" class="grid grid-cols-1 sm:grid-cols-2 gap-3 tabular-nums"></div>
+            <div id="craScopeNote" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></div>
+          </section>
+          <!-- Contractor Negotiation & Written Agreement (Owner-Contractor Contract) -->
+          <section id="contractorAgreementCard" class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+                  <i data-lucide="file-signature" class="w-4 h-4 text-indigo-600"></i>
+                  <span>Contractor Negotiation &amp; Agreement (মালিক–ঠিকাদার চুক্তিনামা)</span>
+                </h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">নেগোসিয়েশনের পর ফাইনাল রেট, কাজের পরিধি ও চুক্তির শর্তাবলী — ফাইনাল রিপোর্টে প্রিন্টের জন্য প্রস্তুত।</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                  <input id="chkAgrIncludeInReport" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+                  <span>Include in Report</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 font-semibold text-rose-700 cursor-pointer" title="প্রিন্ট করার সময় মালিকের গোপন সর্বনিম্ন রেট লুকিয়ে রাখবে">
+                  <input id="chkAgrHideBaseline" type="checkbox" checked class="w-4 h-4 accent-rose-600 rounded" />
+                  <span>Hide Internal Rate</span>
+                </label>
+                <button id="btnCopyAgreement" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition cursor-pointer">Copy Agreement</button>
+              </div>
+            </div>
+
+            <!-- Negotiation Bar -->
+            <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <div>
+                  <span class="block text-[10px] font-semibold text-slate-600">Owner Baseline (শুধু মালিকের)</span>
+                  <span id="agrBaselineLbl" class="text-sm font-extrabold text-slate-900 tabular-nums">৳0 / sft</span>
+                </div>
+                <div class="h-7 w-px bg-indigo-200 hidden sm:block"></div>
+                <label class="block">
+                  <span class="block text-[10px] font-bold text-indigo-900">Negotiated Final Rate (৳ / sft)</span>
+                  <input id="agrFinalRate" type="number" min="0" step="1" value="" placeholder="Enter agreed rate" class="mt-0.5 w-32 px-2.5 py-1 text-sm font-extrabold text-indigo-950 rounded-lg border border-indigo-300 bg-white tabular-nums focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </label>
+                <button id="btnApplyAgrRate" type="button" class="mt-3 sm:mt-4 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition cursor-pointer">Set as Active Rate</button>
+              </div>
+              <div id="agrRateDiffBadge" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-xs font-bold text-slate-700 tabular-nums">Final = Active Labor Rate</div>
+            </div>
+
+            <!-- Parties & Contract Metadata -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+                <div class="font-bold text-slate-900 border-b border-slate-200 pb-1">১ম পক্ষ — বাড়ির মালিক (Owner)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label class="block"><span class="text-[10px] font-semibold text-slate-600">নাম</span><input id="agrOwnerName" type="text" placeholder="Auto from Project Info" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs" /></label>
+                  <label class="block"><span class="text-[10px] font-semibold text-slate-600">মোবাইল নং</span><input id="agrOwnerPhone" type="text" placeholder="01XXX-XXXXXX" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs" /></label>
+                  <label class="block sm:col-span-2"><span class="text-[10px] font-semibold text-slate-600">ঠিকানা</span><input id="agrOwnerAddr" type="text" placeholder="Auto from Project Location" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs" /></label>
+                  <label class="block sm:col-span-2"><span class="text-[10px] font-semibold text-slate-600">জাতীয় পরিচয়পত্র (NID) নং</span><input id="agrOwnerNid" type="text" placeholder="NID number (optional)" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs" /></label>
+                </div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+                <div class="font-bold text-slate-900 border-b border-slate-200 pb-1">২য় পক্ষ — ঠিকাদার / মিস্ত্রি (Contractor)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label class="block"><span class="text-[10px] font-semibold text-slate-600">নাম</span><input id="agrCtrName" type="text" placeholder="Contractor Name" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs" /></label>
+                  <label class="block"><span class="text-[10px] font-semibold text-slate-600">মোবাইল নং</span><input id="agrCtrPhone" type="text" placeholder="01XXX-XXXXXX" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs" /></label>
+                  <label class="block sm:col-span-2"><span class="text-[10px] font-semibold text-slate-600">ঠিকানা</span><input id="agrCtrAddr" type="text" placeholder="Contractor Address" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs" /></label>
+                  <label class="block sm:col-span-2"><span class="text-[10px] font-semibold text-slate-600">জাতীয় পরিচয়পত্র (NID) নং</span><input id="agrCtrNid" type="text" placeholder="NID number (optional)" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs" /></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scope & Sub-Item Rates -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
+              <label class="block"><span class="font-semibold text-slate-600">কাজের সময়সীমা (মাস)</span><input id="agrDuration" type="number" min="1" value="8" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
+              <label class="block"><span class="font-semibold text-slate-600">শুরুর তারিখ</span><input id="agrStartDate" type="date" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold" /></label>
+              <label class="block"><span class="font-semibold text-slate-600">পেমেন্ট চক্র</span><select id="agrPayCycle" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold"><option value="প্রতি সপ্তাহে">প্রতি সপ্তাহে</option><option value="১০ দিন অন্তর">১০ দিন অন্তর</option><option value="১৫ দিন অন্তর" selected>১৫ দিন অন্তর</option><option value="৩০ দিন অন্তর">৩০ দিন অন্তর</option></select></label>
+              <label class="block"><span class="font-semibold text-slate-600">ফাউন্ডেশন রেট (৳/sft)</span><input id="agrSubRate" type="number" min="0" value="0" placeholder="Optional" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
+              <label class="block"><span class="font-semibold text-slate-600">সেপটিক/রিজার্ভার (৳/sft)</span><input id="agrTankRate" type="number" min="0" value="0" placeholder="Optional" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
+              <label class="block"><span class="font-semibold text-slate-600">২য়+ তলা বৃদ্ধি (৳/sft)</span><input id="agrEscalation" type="number" min="0" value="0" placeholder="Optional" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
+              <label class="block col-span-2 sm:col-span-3 lg:col-span-6"><span class="font-semibold text-slate-600">টপ ফ্লোর রেলিং, সিঁড়িঘর, পারগোলা/প্যারাগন গাঁথুনি ও প্লাস্টার (৳ — আলাদা রেট)</span><input id="agrRoofRate" type="number" min="0" value="0" placeholder="Optional (ফাঁকা রাখলে প্রিন্টে ফাঁকা লাইন থাকবে)" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
+            </div>
+
+            <div class="rounded-xl bg-amber-50/70 border border-amber-200 px-3 py-2 text-[11px] text-amber-950">
+              <b>কাজের পরিধি ও বাদ থাকা কাজ:</b> ফাউন্ডেশন/গ্রেড বীম থেকে শুরু করে কলাম, বীম, ছাদ, ইটের গাঁথুনি, প্লাস্টার, ফলস স্ল্যাব ও শাটারিং অন্তর্ভুক্ত। <b>স্যানিটারি, টাইলস, রং এবং ইলেকট্রিক কাজ</b> এই চুক্তির অন্তর্ভুক্ত নয়। <b>Polythene Sheet</b> সবসময় মালিকই দিবেন।
+            </div>
+          </section>
+
           <!-- Phase-Wise Payment Schedule / Contractor RA Bill -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1025,27 +1222,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 </h2>
                 <p class="text-xs text-slate-500">Contractor Labor Bill only (without materials) — editable milestone weights (%) &amp; Paid/Pending tracker</p>
               </div>
-              <button id="btnResetRaBill" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Reset 5 Phases</button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnLoad9PhaseAgreement" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition cursor-pointer">Load 9-Phase Agreement</button>
+                <button id="btnResetRaBill" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Reset 5 Phases</button>
+              </div>
             </div>
             <div id="raBillSummaryCards" class="grid grid-cols-1 sm:grid-cols-4 gap-3"></div>
             <div id="raBillContainer" class="overflow-x-auto"></div>
           </div>
-        </div>
-
-        <div id="boq-sub-shuttering" class="boq-sub-panel hidden space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 card-shadow">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-bold text-slate-900">Shuttering &amp; Formwork Quantity Schedule (Wood/Bamboo vs. Steel)</h3>
-              <p class="text-xs text-slate-500">Item-by-item formwork area (Sq.Ft), shuttering materials, and Site Consumables</p>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="shutterWoodBadge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold tabular-nums">Wood/Bamboo: 0 Sq.Ft</span>
-              <span id="shutterSteelBadge" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 text-xs font-bold tabular-nums">Steel: 0 Sq.Ft</span>
-            </div>
-          </div>
-          <div id="boqShutteringContainer" class="space-y-3"></div>
-        </div>
         </div>
 
         <div id="boq-sub-report" class="boq-sub-panel hidden space-y-5">
@@ -1067,6 +1251,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
         </div>
         <div id="reportTabContent" class="space-y-6"></div>
+        <div id="reportContractorAgreementSection" class="space-y-5 mt-6"></div>
       
         </div>
 
@@ -1126,10 +1311,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   <label for="rateExcavation" class="block text-[11px] font-semibold text-slate-600 mb-1">Backfilling / Earth (৳ / CFT)</label>
                   <input id="rateExcavation" type="number" min="5" value="18" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
                 </div>
-                <div>
-                  <label for="rateLabor" class="block text-[11px] font-semibold text-slate-600 mb-1">Masonry &amp; Labor (৳ / Sq.Ft)</label>
-                  <input id="rateLabor" type="number" min="150" value="380" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
-                </div>
+
               </div>
 
               <!-- Finishing & MEP Settings -->
@@ -1221,30 +1403,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <section class="bg-slate-900 text-white rounded-2xl p-4 space-y-2 shadow-sm">
             <div class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Active Rate Summary</div>
             <div id="ratesSummaryPreview" class="grid grid-cols-2 sm:grid-cols-5 gap-x-4 gap-y-1.5 text-xs text-slate-200 tabular-nums"></div>
-          </section>
-          <!-- Contractor Minimum Rate Analysis -->
-          <section id="contractorRateAnalysisCard" class="bg-white rounded-2xl border border-amber-200 shadow-sm p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <i data-lucide="calculator" class="w-4 h-4 text-amber-600"></i>
-                  <span>কনট্রাক্টর সর্বনিম্ন রেট বিশ্লেষণ</span>
-                </h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">গাথুনি ও প্লাস্টার ছাড়া এবং সহ — ২টি স্পষ্ট সর্বনিম্ন ঠিকাদার রেট।</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-3 text-xs">
-                <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-                  <input id="chkCraIncludeMasonry" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
-                  <span>গাথুনি ও প্লাস্টার সহ</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-700 cursor-pointer">
-                  <input id="chkAutoSyncLaborRate" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
-                  <span>অটো রেট বসাও</span>
-                </label>
-              </div>
-            </div>
-            <div id="craOutput" class="grid grid-cols-1 sm:grid-cols-2 gap-3 tabular-nums"></div>
-            <div id="craScopeNote" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></div>
           </section>
 
         </div>
@@ -5652,10 +5810,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
                       <input type="number" min="0" step="5" data-cons-rate="nailsRate" value="${sc.nailsRate}" class="w-20 px-2 py-0.5 rounded border border-amber-300 bg-white text-right font-bold tabular-nums" />
                     </div>` : ''}
                   </div>
-                  <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-1.5">
-                    <div class="flex items-center justify-between gap-1">
-                      <span class="text-xs font-bold text-emerald-950">Polythene Sheet (পলিথিন)</span>
-                      <span class="text-sm font-black text-emerald-900 tabular-nums">${sc.polySqft.toLocaleString('en-IN')} Sq.Ft (~${sc.polyKg} kg)${showCost ? ` • ${formatBDT(sc.polyCost)}` : ''}</span>
+                  <div class="rounded-xl border border-emerald-300 bg-emerald-50/70 p-3 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1 flex-wrap">
+                      <span class="text-xs font-bold text-emerald-950 inline-flex items-center gap-1.5">Polythene Sheet (পলিথিন) <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold">Always in BOQ</span></span>
+                      <span class="text-sm font-black text-emerald-900 tabular-nums">${sc.polySqft.toLocaleString('en-IN')} Sq.Ft (~${sc.polyKg} kg) • ${formatBDT(sc.polyCost)}</span>
                     </div>
                     <div class="flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] pt-1 border-t border-emerald-200/70">
                       ${sc.optDefs.map((od) => `
@@ -5665,11 +5823,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
                         </label>
                       `).join('')}
                     </div>
-                    ${showCost ? `
                     <div class="pt-1 border-t border-emerald-200/70 flex items-center justify-between text-[11px] no-print">
-                      <span class="text-slate-600 font-semibold">Rate (৳/kg):</span>
+                      <span class="text-slate-600 font-semibold">Rate (৳/kg) • Owner Supplied:</span>
                       <input type="number" min="0" step="5" data-cons-rate="polyRate" value="${sc.polyRate}" class="w-20 px-2 py-0.5 rounded border border-emerald-300 bg-white text-right font-bold tabular-nums" />
-                    </div>` : ''}
+                    </div>
                   </div>
                 </div>
               </div>`;
@@ -5678,7 +5835,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           boqBox.querySelectorAll('[data-poly-opt]').forEach((chk) => {
             chk.addEventListener('change', (e) => {
               polytheneOpts[e.target.dataset.polyOpt] = e.target.checked;
-              if (consumablesOpts.showCost && consumablesOpts.addToBoq && typeof calculateEstimate === 'function') {
+              if (typeof calculateEstimate === 'function') {
                 calculateEstimate();
               } else {
                 renderShutteringSchedule();
@@ -5703,7 +5860,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               if (el('rateWire')) el('rateWire').value = consumablesOpts.wireRate;
               if (el('rateNails')) el('rateNails').value = consumablesOpts.nailsRate;
               if (el('ratePoly')) el('ratePoly').value = consumablesOpts.polyRate;
-              if (consumablesOpts.addToBoq && typeof calculateEstimate === 'function') {
+              if ((e.target.dataset.consRate === 'polyRate' || consumablesOpts.addToBoq) && typeof calculateEstimate === 'function') {
                 calculateEstimate();
               } else {
                 renderShutteringSchedule();
@@ -8146,24 +8303,39 @@ Check your Browserslist config to be sure that your targets are set up correctly
         rows.push({ id: 'contingency', name: `Contingency / Miscellaneous Reserve (${d.contingencyPct}%)`, unit: 'Lump Sum', qty: 1, rate: contCost, cost: contCost, cat: 'extras', custom: false });
       }
 
-      if (consumablesOpts.showCost && consumablesOpts.addToBoq && typeof computeSiteConsumables === 'function') {
+      if (typeof computeSiteConsumables === 'function') {
         const scBoq = computeSiteConsumables();
-        if (scBoq.totalCost > 0) {
+        if (scBoq.polyCost > 0) {
           rows.push({
-            id: 'site_consumables',
-            name: `Site Consumables (24G Wire ${scBoq.wireKg}kg, Nails ${scBoq.nailsKg}kg, Polythene ${scBoq.polyKg}kg)`,
+            id: 'polythene_sheet',
+            name: `Polythene Sheet (${scBoq.polyKg}kg / ${scBoq.polySqft.toLocaleString('en-IN')} Sq.Ft — Owner Supplied)`,
             unit: 'Lump Sum',
             qty: 1,
-            rate: scBoq.totalCost,
-            cost: scBoq.totalCost,
+            rate: scBoq.polyCost,
+            cost: scBoq.polyCost,
             cat: 'extras',
             custom: false
           });
         }
+        if (consumablesOpts.showCost && consumablesOpts.addToBoq) {
+          const wnCost = Math.max(0, (scBoq.wireCost || 0) + (scBoq.nailsCost || 0));
+          if (wnCost > 0) {
+            rows.push({
+              id: 'site_consumables',
+              name: `Site Consumables (24G Wire ${scBoq.wireKg}kg, Nails ${scBoq.nailsKg}kg)`,
+              unit: 'Lump Sum',
+              qty: 1,
+              rate: wnCost,
+              cost: wnCost,
+              cat: 'extras',
+              custom: false
+            });
+          }
+        }
       }
 
       const totalFloorsNum = Math.max(1, Number(d.floors) || 1);
-      const oneTimeBoqIds = new Set(['excavation', 'piling', 'boundary', 'lift', 'contingency']);
+      const oneTimeBoqIds = new Set(['excavation', 'piling', 'boundary', 'lift', 'contingency', 'polythene_sheet']);
       rows.forEach((r) => {
         if (r.floorsMult != null) return;
         if (oneTimeBoqIds.has(r.id) || r.custom || r.unit === 'Lump Sum' || r.unit === 'Package') {
@@ -12134,11 +12306,22 @@ function exportTabPdf(tabType) {
     (function () {
       const RA_BILL_KEY = 'engicore_ra_bill_v1';
       const DEFAULT_RA_PHASES = [
-        { name: 'Phase 1: Mobilization, Excavation & Substructure (Footing / Pile)', pct: 20, paid: false },
-        { name: 'Phase 2: Ground Floor to Plinth & Grade Beam', pct: 15, paid: false },
-        { name: 'Phase 3: Superstructure RCC Frame (Columns, Beams & Slabs)', pct: 30, paid: false },
-        { name: 'Phase 4: Brickwork, Plaster & MEP Rough-In', pct: 15, paid: false },
-        { name: 'Phase 5: Finishing, Tiles, Paint, Sanitary & Handover', pct: 20, paid: false }
+        { name: 'Phase 1: Mobilization, Excavation & Substructure (Footing / Pile)', pct: 15, paid: false },
+        { name: 'Phase 2: Short Column, Plinth & Grade Beam', pct: 15, paid: false },
+        { name: 'Phase 3: Superstructure RCC Frame (Columns, Beams & Slabs)', pct: 35, paid: false },
+        { name: 'Phase 4: Brickwork, Lintels, False Slab & Parapet', pct: 15, paid: false },
+        { name: 'Phase 5: Inner & Outer Plaster, Cleaning & Retention (Civil Handover)', pct: 20, paid: false }
+      ];
+      const AGREEMENT_9_PHASES = [
+        { name: '১. Mobilization / অগ্রিম', pct: 5, paid: false },
+        { name: '২. ফাউন্ডেশন ও গ্রেড বিম সাটারিং ও ঢালাই', pct: 10, paid: false },
+        { name: '৩. কলাম সাটারিং ও ঢালাই', pct: 15, paid: false },
+        { name: '৪. বীম ও ছাদ ঢালাই (তলা প্রতি)', pct: 15, paid: false },
+        { name: '৫. ইটের গাঁথুনি (বাইরে বা ভেতরে)', pct: 12, paid: false },
+        { name: '৬. ভেতর প্লাস্টারিং (দরজা, জানালা গ্রীল সহ)', pct: 15, paid: false },
+        { name: '৭. বাহির প্লাস্টারিং', pct: 13, paid: false },
+        { name: '৮. ফলস স্ল্যাব, পারগোলা/প্যারাগন ইত্যাদি', pct: 10, paid: false },
+        { name: '৯. Retention / চূড়ান্ত পেমেন্ট (কাজ সমাপ্তির পর)', pct: 5, paid: false }
       ];
 
       function loadRaPhases() {
@@ -12146,7 +12329,10 @@ function exportTabPdf(tabType) {
           const raw = localStorage.getItem(RA_BILL_KEY);
           if (raw) {
             const arr = JSON.parse(raw);
-            if (Array.isArray(arr) && arr.length > 0) return arr;
+            if (Array.isArray(arr) && arr.length > 0) {
+              const hasNonCivil = arr.some((p) => /Tiles,\s*Paint,\s*Sanitary/i.test(String(p && p.name || '')));
+              if (!hasNonCivil) return arr;
+            }
           }
         } catch {}
         return DEFAULT_RA_PHASES.map((p) => ({ ...p }));
@@ -12318,7 +12504,17 @@ function exportTabPdf(tabType) {
         btnResetRa.addEventListener('click', () => {
           saveRaPhases(DEFAULT_RA_PHASES.map((p) => ({ ...p })));
           renderCompareAndRaBill();
+          if (typeof window.renderContractorAgreementReport === 'function') window.renderContractorAgreementReport();
           if (typeof showToast === 'function') showToast('RA Bill phases reset to default.');
+        });
+      }
+      const btnLoad9 = document.getElementById('btnLoad9PhaseAgreement');
+      if (btnLoad9) {
+        btnLoad9.addEventListener('click', () => {
+          saveRaPhases(AGREEMENT_9_PHASES.map((p) => ({ ...p })));
+          renderCompareAndRaBill();
+          if (typeof window.renderContractorAgreementReport === 'function') window.renderContractorAgreementReport();
+          if (typeof showToast === 'function') showToast('9-Phase Agreement Schedule loaded (100%)!');
         });
       }
 
@@ -13726,15 +13922,77 @@ function exportTabPdf(tabType) {
       totalShutter = subShutter + supShutter;
     }
 
-    // Bangladesh realistic minimum civil labor unit rates
-    const rebarLaborPerKg = 11;       // cutting, bending, binding (Tk/kg)
-    const shutterLaborPerSft = 32;    // centering, shuttering, de-shuttering (Tk/sft contact area)
-    const castingLaborPerCft = 30;    // batching, pouring, vibrating, curing (Tk/cft)
-    const miscPerSft = 12;            // layout, curing, hoisting
-    const brickPlasterRatePerSft = 85; // masonry + plaster labor (Tk/sft)
+    // PWD SoR 2022 (2nd Revised) Zone detection & editable unit labor rates
+    const PWD_ZONES = {
+      A: { label: 'Zone-A (Dhaka / Mymensingh)', headMason: 800, factor: 1.0 },
+      B: { label: 'Zone-B (Chattogram / Sylhet)', headMason: 800, factor: 1.0 },
+      C: { label: 'Zone-C (Khulna / Barishal / Gopalganj)', headMason: 750, factor: 750 / 800 },
+      D: { label: 'Zone-D (Rajshahi / Rangpur)', headMason: 750, factor: 750 / 800 }
+    };
+    const matchPwdZoneText = (txt) => {
+      const t = String(txt || '').toLowerCase();
+      if (!t.trim()) return null;
+      if (/gopalganj|গোপালগঞ্জ|khulna|খুলনা|barishal|barisal|বরিশাল|jessore|jashore|যশোর|satkhira|bagerhat|kushtia|ঝিনাইদহ|মাগুরা|পটুয়াখালী|ভোলা|বরগুনা|পিরোজপুর|ঝালকাঠি/.test(t)) return 'C';
+      if (/rajshahi|রাজশাহী|rangpur|রংপুর|pabna|পাবনা|bogra|bogura|বগুড়া|sirajganj|সিরাজগঞ্জ|natore|নাটোর|naogaon|নওগাঁ|chapai|দিনাজপুর|dinajpur|gaibandha|kurigram|nilphamari|panchagarh|thakurgaon|lalmonirhat|joypurhat|kashinathpur/.test(t)) return 'D';
+      if (/chattogram|chittagong|চট্টগ্রাম|sylhet|সিলেট|cox|কক্সবাজার|comilla|cumilla|কুমিল্লা|noakhali|feni|brahmanbaria|chandpur|lakshmipur|rangamati|bandarban|khagrachhari|moulvibazar|habiganj|sunamganj/.test(t)) return 'B';
+      if (/dhaka|ঢাকা|mymensingh|ময়মনসিংহ|gazipur|গাজীপুর|narayanganj|নারায়ণগঞ্জ|savar|সাভার|tangail|টাঙ্গাইল|faridpur|ফরিদপুর|manikganj|munshiganj|narsingdi|kishoreganj|jamalpur|netrokona|sherpur|rajbari|madaripur|shariatpur/.test(t)) return 'A';
+      return null;
+    };
+    const detectPwdZone = () => {
+      const sel = $('craPwdZone')?.value || 'auto';
+      if (sel !== 'auto' && PWD_ZONES[sel]) return sel;
+      return matchPwdZoneText(info.loc) || matchPwdZoneText(`${info.div || ''} ${info.dist || ''} ${info.upz || ''}`) || 'A';
+    };
+    const activeZoneKey = detectPwdZone();
+    const activeZone = PWD_ZONES[activeZoneKey];
+    const badgeEl = $('craPwdBadge');
+    if (badgeEl) badgeEl.textContent = `${activeZone.label} • Head Mason ৳${activeZone.headMason}/day`;
+
+    const CRA_BASE_RATES = { rebar: 11, shutter: 32, casting: 30, misc: 12, wire: 2.5, masonry: 85 };
+    const zoneChanged = window.__ecLastPwdZone !== activeZoneKey;
+    const manualMode = window.__ecCraManualOverride === true;
+    const applyZoneDefaults = (force = false) => {
+      const f = activeZone.factor;
+      const setNum = (id, base, dec = 0) => {
+        const node = $(id);
+        if (!node) return;
+        const val = Number((base * f).toFixed(dec));
+        node.value = String(val);
+      };
+      if (force || (!manualMode && (zoneChanged || !window.__ecCraInitDone))) {
+        setNum('craRateRebar', CRA_BASE_RATES.rebar, 1);
+        setNum('craRateShutter', CRA_BASE_RATES.shutter, 0);
+        setNum('craRateCasting', CRA_BASE_RATES.casting, 0);
+        setNum('craRateMisc', CRA_BASE_RATES.misc, 0);
+        setNum('craRateWire', CRA_BASE_RATES.wire, 1);
+        setNum('craRateMasonry', CRA_BASE_RATES.masonry, 0);
+        if ($('craWageHead')) $('craWageHead').value = String(activeZone.headMason);
+        if ($('craWageMason')) $('craWageMason').value = String(activeZone.headMason === 800 ? 700 : 650);
+        if ($('craWageHelper')) $('craWageHelper').value = String(activeZone.headMason === 800 ? 550 : 500);
+        if (force) {
+          if ($('craMdRcc')) $('craMdRcc').value = '0.25';
+          if ($('craMdAll')) $('craMdAll').value = '0.38';
+          if ($('craMdOverhead')) $('craMdOverhead').value = '0';
+        }
+      }
+      window.__ecLastPwdZone = activeZoneKey;
+      window.__ecCraInitDone = true;
+    };
+    window.__applyCraZoneDefaults = applyZoneDefaults;
+    applyZoneDefaults(false);
+
+    const readNum = (id, fallback) => {
+      const v = parseFloat($(id)?.value);
+      return Number.isFinite(v) && v >= 0 ? v : fallback;
+    };
+    const rebarLaborPerKg = readNum('craRateRebar', CRA_BASE_RATES.rebar * activeZone.factor);
+    const shutterLaborPerSft = readNum('craRateShutter', CRA_BASE_RATES.shutter * activeZone.factor);
+    const castingLaborPerCft = readNum('craRateCasting', CRA_BASE_RATES.casting * activeZone.factor);
+    const miscPerSft = readNum('craRateMisc', CRA_BASE_RATES.misc * activeZone.factor);
+    const brickPlasterRatePerSft = readNum('craRateMasonry', CRA_BASE_RATES.masonry * activeZone.factor);
 
     const ownerCostChecked = (typeof consumablesOpts !== 'undefined' && consumablesOpts && !!consumablesOpts.showCost);
-    const wirePerKgRebar = 2.5; // GI wire + nails when contractor supplies them
+    const wirePerKgRebar = readNum('craRateWire', CRA_BASE_RATES.wire * activeZone.factor);
 
     // Per-floor repeating superstructure share
     const typRebar = supRebar / floors;
@@ -13768,6 +14026,91 @@ function exportTabPdf(tabType) {
 
     const incMasonry = $('chkCraIncludeMasonry')?.checked !== false;
     const autoSync = $('chkAutoSyncLaborRate')?.checked !== false;
+    const craMode = window.__ecCraMode === 'manday' ? 'manday' : 'item';
+
+    if ($('craItemInputsWrap')) $('craItemInputsWrap').classList.toggle('hidden', craMode === 'manday');
+    if ($('craManDayInputsWrap')) $('craManDayInputsWrap').classList.toggle('hidden', craMode !== 'manday');
+    if ($('btnCraModeItem')) {
+      $('btnCraModeItem').className = craMode === 'item'
+        ? 'px-2.5 py-1 rounded-md bg-amber-600 text-white transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition cursor-pointer';
+    }
+    if ($('btnCraModeManDay')) {
+      $('btnCraModeManDay').className = craMode === 'manday'
+        ? 'px-2.5 py-1 rounded-md bg-amber-600 text-white transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition cursor-pointer';
+    }
+
+    if (craMode === 'manday') {
+      const wHead = readNum('craWageHead', activeZone.headMason);
+      const wMason = readNum('craWageMason', activeZone.headMason === 800 ? 700 : 650);
+      const wHelper = readNum('craWageHelper', activeZone.headMason === 800 ? 550 : 500);
+      const mdRcc = readNum('craMdRcc', 0.25);
+      const mdAll = readNum('craMdAll', 0.38);
+      const overheadPct = Math.min(100, Math.max(0, readNum('craMdOverhead', 0)));
+      const avgWage = (1 * wHead + 2 * wMason + 4 * wHelper) / 7;
+      const mult = 1 + (overheadPct / 100);
+      const mdRccRate = Math.round(mdRcc * avgWage * mult);
+      const mdAllRate = Math.round(mdAll * avgWage * mult);
+      const mdSelected = incMasonry ? mdAllRate : mdRccRate;
+
+      out.innerHTML = `
+        <div class="rounded-xl border border-amber-300 bg-amber-50/70 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-900">শুধু RCC লেবার (Man-Day)</span>
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-[10px] font-bold text-amber-800">${mdRcc.toFixed(2)} md/sft</span>
+          </div>
+          <div class="text-2xl font-extrabold text-amber-950 mt-1">৳ ${mdRccRate} <span class="text-xs font-semibold text-amber-700">/ বর্গফুট</span></div>
+          <div class="text-[11px] text-slate-600 mt-1">সূত্র: ${mdRcc.toFixed(2)} × ৳${Math.round(avgWage)}${overheadPct > 0 ? ` (+${overheadPct}%)` : ''}</div>
+          <div class="text-[10px] font-semibold text-amber-900 mt-1">মোট RCC বিল (${fmt(totalArea)} sft): ৳ ${fmt(mdRccRate * totalArea)}</div>
+        </div>
+
+        <div class="rounded-xl border border-sky-300 bg-sky-50/70 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-sky-900">গাথুনি ও প্লাস্টার সহ (Man-Day)</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-[10px] font-bold text-sky-800">${mdAll.toFixed(2)} md/sft</span>
+          </div>
+          <div class="text-2xl font-extrabold text-sky-950 mt-1">৳ ${mdAllRate} <span class="text-xs font-semibold text-sky-700">/ বর্গফুট</span></div>
+          <div class="text-[11px] text-slate-600 mt-1">সূত্র: ${mdAll.toFixed(2)} × ৳${Math.round(avgWage)}${overheadPct > 0 ? ` (+${overheadPct}%)` : ''}</div>
+          <div class="text-[10px] font-semibold text-sky-900 mt-1">মোট বিল (${fmt(totalArea)} sft): ৳ ${fmt(mdAllRate * totalArea)}</div>
+        </div>
+
+        <div class="sm:col-span-2 rounded-xl border border-emerald-400 bg-emerald-50 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-emerald-900">গড় দৈনিক হাজিরা: ৳${Math.round(avgWage)}/দিন (১ হেড মিস্ত্রি ৳${wHead} : ২ মিস্ত্রি ৳${wMason} : ৪ জোগালি ৳${wHelper})</div>
+            <div class="text-[11px] text-emerald-800 mt-0.5">মোট ${floors} তলা (${fmt(totalArea)} sft) • ${incMasonry ? 'গাথুনি ও প্লাস্টার সহ' : 'শুধু RCC'}${overheadPct > 0 ? ` • ঠিকাদার/ভাড়া +${overheadPct}%` : ' • সরাসরি হাজিরা (০% ওভারহেড)'}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xl font-extrabold text-emerald-950">৳ ${mdSelected} <span class="text-xs font-semibold text-emerald-700">/ sft</span></div>
+            <div class="text-[10px] font-semibold text-emerald-800">মোট লেবার বিল: ৳ ${fmt(mdSelected * totalArea)}</div>
+          </div>
+        </div>
+      `;
+
+      const noteMd = $('craScopeNote');
+      if (noteMd) {
+        noteMd.innerHTML = `• পদ্ধতি: <b>হাজিরা ভিত্তিক (Man-Day × গড় দৈনিক হাজিরা)</b> • জোন: <b>${activeZone.label}</b> • ঠিকাদারি চুক্তির জন্য শাটারিং ভাড়া ও লাভ যোগ করতে <b>ঠিকাদার/ভাড়া (+%)</b> ঘরে ১৫–২৫% দিন।`;
+      }
+      if (autoSync) {
+        const laborInp = $('rateLabor');
+        if (laborInp && Number(laborInp.value) !== mdSelected) {
+          window.__ecSyncingLaborRate = true;
+          try {
+            laborInp.value = String(mdSelected);
+            laborInp.dispatchEvent(new Event('input', { bubbles: true }));
+            laborInp.dispatchEvent(new Event('change', { bubbles: true }));
+          } finally {
+            window.__ecSyncingLaborRate = false;
+          }
+        }
+      }
+      if (!window.__ecSyncingRaBill && typeof window.renderCompareAndRaBill === 'function') {
+        window.__ecSyncingRaBill = true;
+        try { window.renderCompareAndRaBill(); } finally { window.__ecSyncingRaBill = false; }
+      }
+      return;
+    }
+
     const selectedRate = incMasonry ? avgRates.withMasonry : avgRates.noMasonry;
 
     const gfPick = incMasonry ? gfRates.withMasonry : gfRates.noMasonry;
@@ -13828,6 +14171,10 @@ function exportTabPdf(tabType) {
           window.__ecSyncingLaborRate = false;
         }
       }
+    }
+    if (!window.__ecSyncingRaBill && typeof window.renderCompareAndRaBill === 'function') {
+      window.__ecSyncingRaBill = true;
+      try { window.renderCompareAndRaBill(); } finally { window.__ecSyncingRaBill = false; }
     }
   };
 
@@ -14043,9 +14390,86 @@ function exportTabPdf(tabType) {
       });
     }
 
-    // Contractor Minimum Rate Analysis listeners
+    // Contractor Minimum Rate Analysis listeners (PWD Zone + editable unit rates)
+    try {
+      const savedCra = JSON.parse(localStorage.getItem('engicore_cra_rates_v1') || 'null');
+      if (savedCra && typeof savedCra === 'object') {
+        if (savedCra.zone && $('craPwdZone')) $('craPwdZone').value = savedCra.zone;
+        if (savedCra.mode === 'manday' || savedCra.mode === 'item') window.__ecCraMode = savedCra.mode;
+        if (savedCra.manual) {
+          window.__ecCraManualOverride = true;
+          ['Rebar','Shutter','Casting','Misc','Wire','Masonry'].forEach(k => {
+            if (savedCra[k] !== undefined && $('craRate' + k)) $('craRate' + k).value = savedCra[k];
+          });
+          ['craWageHead','craWageMason','craWageHelper','craMdRcc','craMdAll','craMdOverhead'].forEach(id => {
+            if (savedCra[id] !== undefined && $(id)) $(id).value = savedCra[id];
+          });
+          window.__ecCraInitDone = true;
+        }
+      }
+    } catch {}
+    const saveCraPrefs = () => {
+      try {
+        localStorage.setItem('engicore_cra_rates_v1', JSON.stringify({
+          zone: $('craPwdZone')?.value || 'auto',
+          mode: window.__ecCraMode === 'manday' ? 'manday' : 'item',
+          manual: !!window.__ecCraManualOverride,
+          Rebar: $('craRateRebar')?.value,
+          Shutter: $('craRateShutter')?.value,
+          Casting: $('craRateCasting')?.value,
+          Misc: $('craRateMisc')?.value,
+          Wire: $('craRateWire')?.value,
+          Masonry: $('craRateMasonry')?.value,
+          craWageHead: $('craWageHead')?.value,
+          craWageMason: $('craWageMason')?.value,
+          craWageHelper: $('craWageHelper')?.value,
+          craMdRcc: $('craMdRcc')?.value,
+          craMdAll: $('craMdAll')?.value,
+          craMdOverhead: $('craMdOverhead')?.value
+        }));
+      } catch {}
+    };
     ['chkCraIncludeMasonry','chkAutoSyncLaborRate'].forEach(id => {
       if ($(id)) $(id).addEventListener('change', window.calcSimplifiedContractorRates);
+    });
+    if ($('craPwdZone')) {
+      $('craPwdZone').addEventListener('change', () => {
+        window.__ecCraManualOverride = false;
+        window.__ecLastPwdZone = null;
+        window.calcSimplifiedContractorRates();
+        saveCraPrefs();
+      });
+    }
+    if ($('btnCraResetRates')) {
+      $('btnCraResetRates').addEventListener('click', () => {
+        window.__ecCraManualOverride = false;
+        if (typeof window.__applyCraZoneDefaults === 'function') window.__applyCraZoneDefaults(true);
+        window.calcSimplifiedContractorRates();
+        saveCraPrefs();
+      });
+    }
+    if ($('btnCraModeItem')) {
+      $('btnCraModeItem').addEventListener('click', () => {
+        window.__ecCraMode = 'item';
+        window.calcSimplifiedContractorRates();
+        saveCraPrefs();
+      });
+    }
+    if ($('btnCraModeManDay')) {
+      $('btnCraModeManDay').addEventListener('click', () => {
+        window.__ecCraMode = 'manday';
+        window.calcSimplifiedContractorRates();
+        saveCraPrefs();
+      });
+    }
+    ['craRateRebar','craRateShutter','craRateCasting','craRateMisc','craRateWire','craRateMasonry','craWageHead','craWageMason','craWageHelper','craMdRcc','craMdAll','craMdOverhead'].forEach(id => {
+      if ($(id)) {
+        ['input','change'].forEach(evt => $(id).addEventListener(evt, () => {
+          window.__ecCraManualOverride = true;
+          window.calcSimplifiedContractorRates();
+          saveCraPrefs();
+        }));
+      }
     });
     document.addEventListener('input', (e) => {
       if (e.target && e.target.closest && e.target.closest('#boq-sub-bbs')) {
@@ -14158,6 +14582,343 @@ function exportTabPdf(tabType) {
     }
     setTimeout(() => window.syncDapZoneByAuthority(), 200);
   });
+})();
+</script>
+
+
+<script>
+(function() {
+  const AGR_KEY = 'engicore_contractor_agreement_v1';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = (n) => (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+
+  const FIELD_IDS = [
+    'agrFinalRate','agrOwnerName','agrOwnerPhone','agrOwnerAddr','agrOwnerNid',
+    'agrCtrName','agrCtrPhone','agrCtrAddr','agrCtrNid',
+    'agrDuration','agrStartDate','agrPayCycle','agrSubRate','agrTankRate','agrEscalation','agrRoofRate',
+    'chkAgrIncludeInReport','chkAgrHideBaseline'
+  ];
+
+  function loadAgr() {
+    try {
+      const data = JSON.parse(localStorage.getItem(AGR_KEY) || 'null');
+      if (data && typeof data === 'object') {
+        FIELD_IDS.forEach((id) => {
+          const el = $(id);
+          if (!el || data[id] === undefined) return;
+          if (el.type === 'checkbox') el.checked = Boolean(data[id]);
+          else el.value = String(data[id]);
+        });
+      }
+    } catch {}
+    // Auto-fill Owner Name/Address from Project Info if blank
+    if ($('agrOwnerName') && !$('agrOwnerName').value.trim()) {
+      $('agrOwnerName').value = $('ownerName')?.value.trim() || '';
+    }
+    if ($('agrOwnerAddr') && !$('agrOwnerAddr').value.trim()) {
+      $('agrOwnerAddr').value = $('projectLocation')?.value.trim() || '';
+    }
+  }
+
+  function saveAgr() {
+    const obj = {};
+    FIELD_IDS.forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      obj[id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    try { localStorage.setItem(AGR_KEY, JSON.stringify(obj)); } catch {}
+  }
+
+  function getActiveAreaAndFloors() {
+    const info = typeof window.getGlobalProjectInfo === 'function' ? window.getGlobalProjectInfo() : { area: 1200, floors: 1 };
+    const floorArea = Math.max(100, Number(info.area) || 1200);
+    const floors = Math.max(1, Number(info.floors) || 1);
+    return { floorArea, floors, totalArea: floorArea * floors };
+  }
+
+  function getBaselineRate() {
+    return Math.max(0, Number(window.__ecOwnerBaselineRate || $('rateLabor')?.value) || 0);
+  }
+
+  function updateNegotiationUI() {
+    const base = getBaselineRate();
+    if ($('agrBaselineLbl')) $('agrBaselineLbl').textContent = `৳${fmt(base)} / sft`;
+    const finalVal = parseFloat($('agrFinalRate')?.value);
+    const hasFinal = Number.isFinite(finalVal) && finalVal > 0;
+    const activeRate = hasFinal ? finalVal : 0;
+    const badge = $('agrRateDiffBadge');
+    if (badge) {
+      if (!hasFinal) {
+        badge.className = 'px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-600';
+        badge.textContent = 'প্রিন্টের পর নেগোসিয়েশনের জন্য ফাঁকা থাকবে';
+      } else if (base > 0 && activeRate > 0) {
+        const diff = Math.round(activeRate - base);
+        const { totalArea } = getActiveAreaAndFloors();
+        if (diff === 0) {
+          badge.className = 'px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 tabular-nums';
+          badge.textContent = `চুক্তি = বেসলাইন (৳${fmt(activeRate)}/sft)`;
+        } else if (diff < 0) {
+          badge.className = 'px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-800 tabular-nums';
+          badge.textContent = `সাশ্রয়: ৳${fmt(Math.abs(diff))}/sft (মোট ৳${fmt(Math.abs(diff) * totalArea)})`;
+        } else {
+          badge.className = 'px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900 tabular-nums';
+          badge.textContent = `বেসলাইনের চেয়ে +৳${fmt(diff)}/sft (+৳${fmt(diff * totalArea)})`;
+        }
+      } else {
+        badge.textContent = `প্রিন্টের পর নেগোসিয়েশনের জন্য ফাঁকা থাকবে`;
+      }
+    }
+  }
+
+  function getTermsLists() {
+    const ownerCostChecked = (typeof consumablesOpts !== 'undefined' && consumablesOpts && !!consumablesOpts.showCost);
+    const wireClause = ownerCostChecked
+      ? 'তার ও তারকাটা (২৪G GI Wire ও Nails) ১ম পক্ষ (মালিক) সরবরাহ করবেন।'
+      : 'তার ও তারকাটা (২৪G GI Wire ও Nails) ২য় পক্ষ (ঠিকাদার) নিজ খরচে সরবরাহ করবেন।';
+    const ownerTerms = [
+      'ইট, বালি, রড, সিমেন্ট ও খোয়া সহ সকল নির্মাণ মালামাল এবং <b>Polythene Sheet (পলিথিন)</b> সবসময় ১ম পক্ষ (মালিক) সরবরাহ করবেন।',
+      wireClause,
+      'সাইটে পানির পাম্প, বিদ্যুৎ, নিরাপত্তা শেড এবং প্রয়োজনে শ্রমিকদের থাকার ব্যবস্থা (বাথরুমসহ) ১ম পক্ষ করবেন।',
+      'লে-আউটের সরঞ্জামাদি ও লে-আউটের দিনের মিস্ত্রি/লেবারদের দৈনিক হাজিরা এবং ৪র্থ তলা থেকে মালামাল উত্তোলন খরচ ১ম পক্ষ বহন করবেন।',
+      'নির্মাণ সাইট থেকে ১৫০ ফুটের বাইরের মালামাল বহনের অতিরিক্ত মজুরি ১ম পক্ষ দিবেন।',
+      'সঠিক নিয়মে কিউরিং (Curing) ১ম পক্ষ করবেন; পাইলিং থাকলে পাইল হেড ভাঙার খরচ ১ম পক্ষের।',
+      'ডিজাইনের বাইরের অতিরিক্ত কাজের দর আগে থেকেই নির্ধারণ করতে হবে; কোনো জটিলতায় কাজ বন্ধ হলে ৭ দিনের মধ্যে বকেয়া বিল পরিশোধযোগ্য।'
+    ];
+    const contractorTerms = [
+      'কাঠ, বাঁশ, বাহিরের মাচান, কলামের স্টিল শাটার, বালতি, কোদাল, কাটার মেশিন, ভাইব্রেটর ও মিক্সার মেশিন ২য় পক্ষ নিজ দায়িত্বে আনবেন।',
+      '৩য় তলা পর্যন্ত এবং ১৫০ ফুটের ভেতরে মালামাল (ইট, বালি, সিমেন্ট, রড) বহন খরচ ২য় পক্ষ বহন করবেন।',
+      'ইট ও খোয়া কাজের ২৪ ঘণ্টা আগে ভেজানো, বালি ২ বার চালা, মসলা ৪৫ মিনিটের মধ্যে ব্যবহার এবং বাহিরের প্লাস্টার আগে করার নিয়ম মানতে হবে।',
+      'কাজের গুণগত মান খারাপ বা ভুল হলে ২য় পক্ষ নিজ খরচে পুনরায় করে দিতে বাধ্য থাকবেন; মালামাল অপচয় করলে ক্ষতিপূরণ দিতে হবে।',
+      'নিজ ইচ্ছায় ডিজাইন পরিবর্তন করা যাবে না; ১৮ বছরের নিচে বা অসুস্থ ব্যক্তিকে কাজে রাখা যাবে না।',
+      'শ্রমিকদের সকল বকেয়া মজুরি ও শৃঙ্খলার দায় ২য় পক্ষের; না জানিয়ে কাজ বন্ধ করা চুক্তি ভঙ্গ হিসেবে গণ্য হবে।',
+      'প্রতি পেমেন্ট চক্র শেষে লিখিত হিসাব ও উভয় পক্ষের স্বাক্ষরিত লেজার খাতা সংরক্ষণ করতে হবে।'
+    ];
+    return { ownerTerms, contractorTerms };
+  }
+
+  function loadActivePhases() {
+    try {
+      const raw = localStorage.getItem('engicore_ra_bill_v1');
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      }
+    } catch {}
+    return [
+      { name: '১. Mobilization / অগ্রিম', pct: 5 },
+      { name: '২. ফাউন্ডেশন ও গ্রেড বিম সাটারিং ও ঢালাই', pct: 10 },
+      { name: '৩. কলাম সাটারিং ও ঢালাই', pct: 15 },
+      { name: '৪. বীম ও ছাদ ঢালাই (তলা প্রতি)', pct: 15 },
+      { name: '৫. ইটের গাঁথুনি (বাইরে বা ভেতরে)', pct: 12 },
+      { name: '৬. ভেতর প্লাস্টারিং (দরজা, জানালা গ্রীল সহ)', pct: 15 },
+      { name: '৭. বাহির প্লাস্টারিং', pct: 13 },
+      { name: '৮. ফলস স্ল্যাব, পারগোলা/প্যারাগন ইত্যাদি', pct: 10 },
+      { name: '৯. Retention / চূড়ান্ত পেমেন্ট (কাজ সমাপ্তির পর)', pct: 5 }
+    ];
+  }
+
+  window.renderContractorAgreementReport = function() {
+    updateNegotiationUI();
+    const host = $('reportContractorAgreementSection');
+    if (!host) return;
+    if ($('chkAgrIncludeInReport') && !$('chkAgrIncludeInReport').checked) {
+      host.innerHTML = '';
+      return;
+    }
+    const { floorArea, floors, totalArea } = getActiveAreaAndFloors();
+    const baseRate = getBaselineRate();
+    const hideBase = Boolean($('chkAgrHideBaseline')?.checked);
+    const finalInput = parseFloat($('agrFinalRate')?.value);
+    const hasFinalRate = Number.isFinite(finalInput) && finalInput > 0;
+    const finalRate = hasFinalRate ? finalInput : 0;
+    const totalBill = hasFinalRate ? Math.round(finalRate * totalArea) : 0;
+    const rateTxt = hasFinalRate ? `৳ ${fmt(finalRate)} / sft` : '৳ ___________ / sft';
+    const totalBillTxt = hasFinalRate ? `৳ ${fmt(totalBill)}` : '৳ _______________';
+
+    const oName = $('agrOwnerName')?.value.trim() || $('ownerName')?.value.trim() || '______________________';
+    const oAddr = $('agrOwnerAddr')?.value.trim() || $('projectLocation')?.value.trim() || '______________________';
+    const oPhone = $('agrOwnerPhone')?.value.trim() || '______________________';
+    const oNid = $('agrOwnerNid')?.value.trim() || '______________________';
+
+    const cName = $('agrCtrName')?.value.trim() || '______________________';
+    const cAddr = $('agrCtrAddr')?.value.trim() || '______________________';
+    const cPhone = $('agrCtrPhone')?.value.trim() || '______________________';
+    const cNid = $('agrCtrNid')?.value.trim() || '______________________';
+
+    const dur = $('agrDuration')?.value || '—';
+    const sDate = $('agrStartDate')?.value || '____________';
+    const pCycle = $('agrPayCycle')?.value || '১৫ দিন অন্তর';
+    const subR = parseFloat($('agrSubRate')?.value) || 0;
+    const tankR = parseFloat($('agrTankRate')?.value) || 0;
+    const escR = parseFloat($('agrEscalation')?.value) || 0;
+    const roofR = parseFloat($('agrRoofRate')?.value) || 0;
+
+    const phases = loadActivePhases();
+    const { ownerTerms, contractorTerms } = getTermsLists();
+
+    host.innerHTML = `
+      <div class="bg-white rounded-2xl border border-slate-300 shadow-sm p-6 space-y-5" style="page-break-before: always;">
+        <div class="border-b-2 border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">ভবন নির্মাণ শ্রম চুক্তিনামা ও Contractor Rates সারাংশ</h2>
+            <p class="text-xs text-slate-600">কাজের ধরন: ${floors} তলা ভবন নির্মাণ (${fmt(floorArea)} sft/তলা • মোট ${fmt(totalArea)} sft) • সময়সীমা: ${esc(dur)} মাস • শুরু: ${esc(sDate)}</p>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold uppercase text-slate-500">চূড়ান্ত চুক্তিকৃত রেট</div>
+            <div class="text-xl font-black text-indigo-900 tabular-nums">${rateTxt}</div>
+            <div class="text-xs font-bold text-slate-700 tabular-nums">মোট বিল: ${totalBillTxt}</div>
+          </div>
+        </div>
+
+        ${!hideBase ? `
+        <div class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2">
+          <span><b>Owner Internal Baseline (গোপনীয়):</b> ৳${fmt(baseRate)}/sft</span>
+          <span><b>চূড়ান্ত চুক্তির সাথে পার্থক্য:</b> ${hasFinalRate ? (finalRate - baseRate <= 0 ? `সাশ্রয় ৳${fmt(Math.abs(finalRate - baseRate))}/sft` : `+৳${fmt(finalRate - baseRate)}/sft`) : 'নেগোসিয়েশনের পর পূরণীয়'}</span>
+        </div>` : ''}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="border border-slate-300 rounded-xl p-3 space-y-1">
+            <div class="font-bold text-slate-900 border-b border-slate-200 pb-1">প্রথম পক্ষ (মালিক)</div>
+            <div><b>নাম:</b> ${esc(oName)}</div>
+            <div><b>ঠিকানা:</b> ${esc(oAddr)}</div>
+            <div><b>মোবাইল:</b> ${esc(oPhone)}</div>
+            <div><b>NID নং:</b> ${esc(oNid)}</div>
+          </div>
+          <div class="border border-slate-300 rounded-xl p-3 space-y-1">
+            <div class="font-bold text-slate-900 border-b border-slate-200 pb-1">দ্বিতীয় পক্ষ (ঠিকাদার / মিস্ত্রি)</div>
+            <div><b>নাম:</b> ${esc(cName)}</div>
+            <div><b>ঠিকানা:</b> ${esc(cAddr)}</div>
+            <div><b>মোবাইল:</b> ${esc(cPhone)}</div>
+            <div><b>NID নং:</b> ${esc(cNid)}</div>
+          </div>
+        </div>
+
+        <div class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+          <div class="font-bold text-slate-900 border-b border-slate-200 pb-1">কাজের পরিধি ও আলাদা নেগোসিয়েশন দর (পেমেন্ট চক্র: ${esc(pCycle)})</div>
+          <ul class="list-disc pl-4 space-y-1 text-slate-800">
+            <li>ছাদের স্কয়ার ফুট অনুযায়ী (মোট কাটা বালি, ফুটিং, শর্ট কলাম, গ্রেড বীম, সলিং, ঢালাই, সাটারিং) ফ্লোর লেভেল পর্যন্ত প্রতি স্কয়ার ফুট <b>${subR > 0 ? `৳ ${fmt(subR)}` : '৳ _______________'}</b> টাকা মাত্র।</li>
+            <li>স্কয়ার ফুট অনুযায়ী সেপটিক ট্যাংকি, ওয়াটার রিজার্ভার, প্রতি স্কয়ার ফুট <b>${tankR > 0 ? `৳ ${fmt(tankR)}` : '৳ _______________'}</b> টাকা মাত্র।</li>
+            <li>ছাদের স্কয়ার ফুট অনুযায়ী (ফ্লোরের উপর থেকে কলাম, ছাদের বীম, ছাদ, ফলস স্ল্যাব, লিন্টেল, ইটের গাঁথুনি, প্লাস্টার, সাটারিং সহ) প্রতি স্কয়ার ফুট <b>${hasFinalRate ? `৳ ${fmt(finalRate)}` : '৳ _______________'}</b> টাকা মাত্র।</li>
+            <li>টপ ফ্লোর রেলিং গাঁথুনি, সিঁড়ি ঘর গাঁথুনি, পারগোলা/প্যারাগন গাঁথুনি, প্লাস্টার <b>${roofR > 0 ? `৳ ${fmt(roofR)}` : '৳ _______________'}</b> টাকা মাত্র।</li>
+            <li>২য় তলার পরবর্তী সকল তলার দর <b>${escR > 0 ? `৳ ${fmt(escR)} / sft` : '৳ _______________'}</b> বৃদ্ধি পাবে।</li>
+          </ul>
+          <div class="text-slate-600 pt-1"><b>ব্যতিক্রম:</b> এই চুক্তি স্যানিটারি, টাইলস, রং এবং ইলেকট্রিক কাজের জন্য প্রযোজ্য নয়। পাইলিং বা তালিকাভুক্ত নয় এমন কাজের দর উভয় পক্ষ আলোচনায় নির্ধারণ করবেন।</div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold text-slate-900 mb-2">পেমেন্ট শিডিউল (কন্ট্রাক্টরের বিল শতাংশ অনুযায়ী)</h3>
+          <table class="w-full text-xs border border-slate-300 border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800">
+                <th class="border border-slate-300 px-2.5 py-1.5 text-left">কাজের ধাপ</th>
+                <th class="border border-slate-300 px-2.5 py-1.5 text-center w-20">শতাংশ</th>
+                <th class="border border-slate-300 px-2.5 py-1.5 text-right w-32">টাকার পরিমাণ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${phases.map((p) => `
+                <tr>
+                  <td class="border border-slate-300 px-2.5 py-1.5">${esc(p.name)}</td>
+                  <td class="border border-slate-300 px-2.5 py-1.5 text-center font-semibold tabular-nums">${p.pct}%</td>
+                  <td class="border border-slate-300 px-2.5 py-1.5 text-right font-semibold tabular-nums">${hasFinalRate ? `৳ ${fmt(totalBill * (Number(p.pct) || 0) / 100)}` : `৳ ____________`}</td>
+                </tr>
+              `).join('')}
+              <tr class="bg-slate-50 font-bold">
+                <td class="border border-slate-300 px-2.5 py-1.5 text-right">সর্বমোট:</td>
+                <td class="border border-slate-300 px-2.5 py-1.5 text-center tabular-nums">${phases.reduce((s, p) => s + (Number(p.pct) || 0), 0).toFixed(0)}%</td>
+                <td class="border border-slate-300 px-2.5 py-1.5 text-right tabular-nums">${hasFinalRate ? `৳ ${fmt(totalBill)}` : `৳ _______________`}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] leading-relaxed">
+          <div class="space-y-1">
+            <div class="font-bold text-slate-900 border-b border-slate-200 pb-1">প্রথম পক্ষের (মালিক) দায়িত্ব ও শর্তাবলী</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700">${ownerTerms.map((t) => `<li>${t}</li>`).join('')}</ul>
+          </div>
+          <div class="space-y-1">
+            <div class="font-bold text-slate-900 border-b border-slate-200 pb-1">দ্বিতীয় পক্ষের (ঠিকাদার/মিস্ত্রি) দায়িত্ব ও শর্তাবলী</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700">${contractorTerms.map((t) => `<li>${t}</li>`).join('')}</ul>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 text-[11px] text-slate-700 space-y-6">
+          <p class="italic text-slate-600">উল্লেখিত চুক্তিনামা আমরা উভয় পক্ষ সাক্ষীগণের সম্মুখে নিজে পড়ে, বুঝে এবং অন্যের বিনা প্ররোচনায় সহি স্বাক্ষর প্রদান করলাম। আইনগত ভিত্তি মজবুত করতে স্ট্যাম্পে লিখিত চুক্তি নোটারি পাবলিক নিবন্ধন করে নেওয়া উত্তম।</p>
+          <div class="grid grid-cols-2 gap-8 pt-6 text-center font-bold">
+            <div class="border-t border-slate-700 pt-1.5">প্রথম পক্ষের স্বাক্ষর (মালিক)</div>
+            <div class="border-t border-slate-700 pt-1.5">দ্বিতীয় পক্ষের স্বাক্ষর (ঠিকাদার)</div>
+          </div>
+          <div class="grid grid-cols-3 gap-6 pt-4 text-center text-[11px] font-semibold">
+            <div class="border-t border-dashed border-slate-400 pt-1">সাক্ষী ১</div>
+            <div class="border-t border-dashed border-slate-400 pt-1">সাক্ষী ২</div>
+            <div class="border-t border-dashed border-slate-400 pt-1">সাক্ষী ৩</div>
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  function bindAgreement() {
+    loadAgr();
+    FIELD_IDS.forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      ['input','change'].forEach((evt) => el.addEventListener(evt, () => {
+        saveAgr();
+        window.renderContractorAgreementReport();
+      }));
+    });
+    if ($('btnApplyAgrRate')) {
+      $('btnApplyAgrRate').addEventListener('click', () => {
+        const val = parseFloat($('agrFinalRate')?.value);
+        if (!Number.isFinite(val) || val <= 0) return;
+        if ($('chkAutoSyncLaborRate')) $('chkAutoSyncLaborRate').checked = false;
+        if ($('rateLabor')) {
+          $('rateLabor').value = String(Math.round(val));
+          $('rateLabor').dispatchEvent(new Event('input', { bubbles: true }));
+          $('rateLabor').dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        saveAgr();
+        if (typeof window.renderCompareAndRaBill === 'function') window.renderCompareAndRaBill();
+        window.renderContractorAgreementReport();
+        if (typeof showToast === 'function') showToast(`Final negotiated rate ৳${Math.round(val)}/sft set as Active Labor Rate!`);
+      });
+    }
+    if ($('btnCopyAgreement')) {
+      $('btnCopyAgreement').addEventListener('click', () => {
+        const sec = $('reportContractorAgreementSection');
+        if (!sec) return;
+        window.renderContractorAgreementReport();
+        const text = sec.innerText || sec.textContent || '';
+        if (navigator.clipboard && text) navigator.clipboard.writeText(text).catch(() => {});
+        if (typeof showToast === 'function') showToast('Contractor Agreement copied!');
+      });
+    }
+    // Hook into calcSimplifiedContractorRates to remember Owner Internal Baseline rate
+    const origCalc = window.calcSimplifiedContractorRates;
+    if (typeof origCalc === 'function') {
+      window.calcSimplifiedContractorRates = function() {
+        origCalc.apply(this, arguments);
+        const curLbl = $('craOutput')?.querySelector('.text-xl.font-extrabold');
+        if (curLbl) {
+          const m = curLbl.textContent.replace(/,/g, '').match(/[\d.]+/);
+          if (m) window.__ecOwnerBaselineRate = parseFloat(m[0]) || 0;
+        }
+        window.renderContractorAgreementReport();
+      };
+    }
+    // Re-render agreement report whenever opening Report tab
+    document.querySelectorAll('[data-boq-sub="report"]').forEach((btn) => {
+      btn.addEventListener('click', () => setTimeout(() => window.renderContractorAgreementReport(), 50));
+    });
+    window.renderContractorAgreementReport();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bindAgreement, 100));
+  else setTimeout(bindAgreement, 100);
 })();
 </script>
 
