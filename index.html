@@ -453,8 +453,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <input id="clientName" type="text" value="Mr. Md. Abdur Rahman" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div>
-            <label for="projectLocation" class="block text-xs font-semibold text-slate-600 mb-1">Project Location</label>
+            <label for="projectLocation" class="block text-xs font-semibold text-slate-600 mb-1">Site / Street / Holding</label>
             <input id="projectLocation" type="text" value="Kashinathpur, Pabna" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="clientPhone" class="block text-xs font-semibold text-slate-600 mb-1">Client Phone (মোবাইল)</label>
+            <input id="clientPhone" type="text" placeholder="01XXX-XXXXXX" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label for="clientEmail" class="block text-xs font-semibold text-slate-600 mb-1">Client Email</label>
+            <input id="clientEmail" type="email" placeholder="client@email.com" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label for="clientNid" class="block text-xs font-semibold text-slate-600 mb-1">Client NID (চুক্তিপত্রের জন্য)</label>
+            <input id="clientNid" type="text" placeholder="NID number (optional)" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
         </div>
 
@@ -486,23 +500,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="buildingType" class="block text-xs font-semibold text-slate-600 mb-1">Building Type</label>
-            <select id="buildingType" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-              <option value="residential">Residential</option>
-              <option value="duplex">Duplex (Duplex)</option>
-              <option value="commercial">Commercial</option>
-            </select>
-          </div>
-          <div>
-            <label for="finishTier" class="block text-xs font-semibold text-slate-600 mb-1">Finishing Grade</label>
-            <select id="finishTier" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-              <option value="standard">Standard</option>
-              <option value="premium" selected>Medium / Premium</option>
-              <option value="luxury">Luxury</option>
-            </select>
-          </div>
+        <div>
+          <label for="buildingType" class="block text-xs font-semibold text-slate-600 mb-1">Building Type</label>
+          <select id="buildingType" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="residential">Residential</option>
+            <option value="duplex">Duplex (Duplex)</option>
+            <option value="commercial">Commercial</option>
+          </select>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -3612,6 +3616,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     let autoFootingExc = {
       enabled: true,
       depthFt: 6,
+      matDepthFt: '',
+      overlapStepped: false,
       clearanceFt: 1
     };
     const CUSTOM_STRUCT_CATS = ['excavation', 'pile', 'footing'];
@@ -4840,6 +4846,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function computeAutoFootingExc() {
       if (!autoFootingExc.enabled) return { totalCft: 0, items: [] };
       const depth = Math.max(0, Number(autoFootingExc.depthFt) || 0);
+      const hasCustomMatDepth = autoFootingExc.matDepthFt !== '' && autoFootingExc.matDepthFt !== null && autoFootingExc.matDepthFt !== undefined && Number(autoFootingExc.matDepthFt) > 0;
+      const matDepth = hasCustomMatDepth ? Math.max(0, Number(autoFootingExc.matDepthFt)) : depth;
+      const hasMatItem = (customCategories || []).some((cc) => (cc.items || []).some((r) => /\bmat\b|raft/i.test(String(r.name || '')) && (Number(r.nos) || 0) > 0 && (Number(r.l) || 0) > 0 && (Number(r.w) || 0) > 0));
+      const stepped = Boolean(autoFootingExc.overlapStepped) && hasMatItem;
+      const footingEffDepth = stepped ? Math.max(0, depth - matDepth) : depth;
       const clr = Math.max(0, Number(autoFootingExc.clearanceFt) ?? 1);
       const items = [];
       if (activeCategories.footing !== false) {
@@ -4847,8 +4858,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const nos = Math.max(0, Number(f.nos) || 0);
           const l = (Number(f.l) || 0) + clr;
           const w = (Number(f.w) || 0) + clr;
-          const cft = nos * l * w * depth;
-          if (cft > 0) items.push({ name: f.name || 'Footing', nos, l, w, depth, cft });
+          const cft = nos * l * w * footingEffDepth;
+          if (cft > 0) items.push({ name: (f.name || 'Footing') + (stepped ? ' (Stepped)' : ''), nos, l, w, depth: footingEffDepth, note: stepped ? `${depth}'-${matDepth}'` : '', cft });
         });
       }
       if (activeCategories.septicTank !== false) {
@@ -4871,7 +4882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const nos = Math.max(0, Number(r.nos) || 0);
           const l = (Number(r.l) || 0) + clr;
           const w = (Number(r.w) || 0) + clr;
-          const rDepth = (Number(r.h) || 0) >= 2 ? Number(r.h) : depth;
+          const rDepth = isMat ? matDepth : ((Number(r.h) || 0) >= 2 ? Number(r.h) : depth);
           const cft = nos * l * w * rDepth;
           if (cft > 0) items.push({ name: nm, nos, l, w, depth: rDepth, cft });
         });
@@ -6692,12 +6703,20 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 </label>
                 <div class="flex flex-wrap items-center gap-2 text-xs no-print">
                   <label class="inline-flex items-center gap-1 text-slate-700">
-                    <span>Depth (ft):</span>
-                    <input id="inpAutoExcDepth" type="number" min="1" step="0.5" value="${autoFootingExc.depthFt}" class="w-16 px-2 py-1 rounded border border-slate-300 bg-white tabular-nums" />
+                    <span>Footing Depth (ft):</span>
+                    <input id="inpAutoExcDepth" type="number" min="0" step="0.5" value="${autoFootingExc.depthFt}" class="w-16 px-2 py-1 rounded border border-slate-300 bg-white tabular-nums" />
+                  </label>
+                  <label class="inline-flex items-center gap-1 text-slate-700" title="Leave blank to use Footing Depth">
+                    <span>Mat Depth (ft):</span>
+                    <input id="inpAutoExcMatDepth" type="number" min="0" step="0.5" placeholder="auto" value="${autoFootingExc.matDepthFt !== undefined && autoFootingExc.matDepthFt !== null ? autoFootingExc.matDepthFt : ''}" class="w-16 px-2 py-1 rounded border border-slate-300 bg-white tabular-nums" />
                   </label>
                   <label class="inline-flex items-center gap-1 text-slate-700">
                     <span>Clearance (+ft):</span>
                     <input id="inpAutoExcClr" type="number" min="0" step="0.5" value="${autoFootingExc.clearanceFt}" class="w-16 px-2 py-1 rounded border border-slate-300 bg-white tabular-nums" />
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 text-emerald-900 font-medium cursor-pointer bg-white px-2 py-1 rounded border border-emerald-200" title="Auto-subtracts Mat Depth from Footing Depth when both occupy the same footprint">
+                    <input id="chkAutoExcOverlap" type="checkbox" ${autoFootingExc.overlapStepped ? 'checked' : ''} class="w-3.5 h-3.5 accent-emerald-600 rounded" />
+                    <span>Same Site (Stepped)</span>
                   </label>
                 </div>
               </div>
@@ -7441,7 +7460,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       const chk = el('chkAutoFootingExc');
       const inpD = el('inpAutoExcDepth');
+      const inpMD = el('inpAutoExcMatDepth');
       const inpC = el('inpAutoExcClr');
+      const chkOv = el('chkAutoExcOverlap');
       if (chk) {
         chk.addEventListener('change', (e) => {
           autoFootingExc.enabled = e.target.checked;
@@ -7454,9 +7475,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
           calculateEstimate();
         });
       }
+      if (inpMD) {
+        inpMD.addEventListener('input', (e) => {
+          const v = e.target.value.trim();
+          autoFootingExc.matDepthFt = v === '' ? '' : (parseFloat(v) || 0);
+          calculateEstimate();
+        });
+      }
       if (inpC) {
         inpC.addEventListener('input', (e) => {
           autoFootingExc.clearanceFt = parseFloat(e.target.value) || 0;
+          calculateEstimate();
+        });
+      }
+      if (chkOv) {
+        chkOv.addEventListener('change', (e) => {
+          autoFootingExc.overlapStepped = e.target.checked;
           calculateEstimate();
         });
       }
@@ -7912,7 +7946,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
         clientName: (el('clientName') && el('clientName').value.trim()) || '',
         projectLocation: (el('projectLocation') && el('projectLocation').value.trim()) || '',
         buildingType: el('buildingType').value,
-        finishTier: el('finishTier').value,
         areaUnit,
         areaValue: areaVal,
         groundCoverage: coverage,
@@ -8053,7 +8086,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           autoExcSummaryEl.innerHTML = '<span class="text-slate-500">No Footing, Septic Tank, UGWT, or Mat/Raft added.</span>';
         } else {
           const breakdown = autoExc.items
-            .map((it) => `${it.name}: ${it.nos}×${it.l.toFixed(1)}'×${it.w.toFixed(1)}'×${it.depth}' = <strong>${it.cft.toFixed(1)} CFT</strong>`)
+            .map((it) => `${it.name}: ${it.nos}×${it.l.toFixed(1)}'×${it.w.toFixed(1)}'×${it.depth}'${it.note ? ` <span class="text-emerald-700">(${it.note})</span>` : ''} = <strong>${it.cft.toFixed(1)} CFT</strong>`)
             .join(' | ');
           autoExcSummaryEl.innerHTML = `<div>${breakdown}</div><div class="mt-1 font-bold text-emerald-800">Total Excavation (with clearance): ${autoExc.totalCft.toFixed(1)} CFT</div>`;
         }
@@ -9002,7 +9035,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
           clientName: d.clientName || '',
           projectLocation: d.projectLocation || '',
           buildingType: d.buildingType,
-          finishTier: d.finishTier,
           areaUnit: d.areaUnit,
           areaValue: d.areaValue,
           groundCoverage: d.groundCoverage,
@@ -9062,7 +9094,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (p.clientName !== undefined && el('clientName')) el('clientName').value = p.clientName;
         if (p.projectLocation !== undefined && el('projectLocation')) el('projectLocation').value = p.projectLocation;
         if (p.buildingType) el('buildingType').value = p.buildingType;
-        if (p.finishTier) el('finishTier').value = p.finishTier;
         if (p.areaUnit) el('areaUnit').value = p.areaUnit;
         if (p.areaValue) el('areaValue').value = p.areaValue;
         if (p.groundCoverage) el('groundCoverage').value = p.groundCoverage;
@@ -9144,7 +9175,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
         soilState: (typeof soilState !== 'undefined') ? JSON.parse(JSON.stringify(soilState)) : null,
         farState: (typeof collectFarState === 'function') ? collectFarState() : null,
         buildingType: d.buildingType,
-        finishTier: d.finishTier,
         areaUnit: d.areaUnit,
         areaValue: d.areaValue,
         groundCoverage: d.groundCoverage,
@@ -9222,7 +9252,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
         applyFarState(p.farState);
       }
       el('buildingType').value = p.buildingType;
-      el('finishTier').value = p.finishTier;
       el('areaUnit').value = p.areaUnit;
       el('areaValue').value = p.areaValue;
       el('groundCoverage').value = p.groundCoverage || 65;
@@ -9243,7 +9272,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (p.rates.labor !== undefined && el('rateLabor')) el('rateLabor').value = p.rates.labor;
         if (p.rates.finishing !== undefined && el('rateFinishing')) el('rateFinishing').value = p.rates.finishing;
       } else {
-        el('rateFinishing').value = DEFAULT_RATES.finishingByTier[p.finishTier] || 950;
+        el('rateFinishing').value = (DEFAULT_RATES.finishingByTier && DEFAULT_RATES.finishingByTier.premium) || 950;
       }
       if (p.autoFinishing !== undefined && el('autoFinishing')) el('autoFinishing').checked = Boolean(p.autoFinishing);
         if (p.finCombinedPct !== undefined && el('finCombinedPct')) el('finCombinedPct').value = p.finCombinedPct;
@@ -10434,7 +10463,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       });
 
       const inputIds = [
-        'projectName', 'buildingType', 'finishTier', 'areaUnit', 'areaValue',
+        'projectName', 'buildingType', 'areaUnit', 'areaValue',
         'groundCoverage', 'floors', 'foundationType', 'boundaryRft', 'contingencyPct',
         'includeLift', 'rateRod', 'rateCement', 'rateBrick', 'rateSand', 'rateSelectionSand',
         'rateStone', 'rateKhoa', 'rateExcavation', 'rateLabor', 'rateFinishing', 'finCombinedPct'
@@ -10442,9 +10471,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       inputIds.forEach((id) => {
         ['input', 'change'].forEach((evtName) => el(id).addEventListener(evtName, () => {
-          if (id === 'finishTier') {
-            el('rateFinishing').value = DEFAULT_RATES.finishingByTier[el('finishTier').value] || 950;
-          }
           if (id === 'areaUnit' || id === 'groundCoverage') {
             if (id === 'areaUnit') {
               const u = el('areaUnit').value;
@@ -10468,7 +10494,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (el('rateKhoa')) el('rateKhoa').value = DEFAULT_RATES.khoa;
         el('rateExcavation').value = DEFAULT_RATES.excavation;
         el('rateLabor').value = DEFAULT_RATES.labor;
-        el('rateFinishing').value = DEFAULT_RATES.finishingByTier[el('finishTier').value] || 950;
+        el('rateFinishing').value = (DEFAULT_RATES.finishingByTier && DEFAULT_RATES.finishingByTier.premium) || 950;
         calculateEstimate();
         showToast('2026 default market rates reset');
       });
@@ -13746,8 +13772,13 @@ function exportTabPdf(tabType) {
       ? (_aUnit === 'katha' ? _aVal * 720 * _cov : _aUnit === 'decimal' ? _aVal * 435.6 * _cov : _aVal)
       : Math.max(0, parseFloat($('builtArea')?.value || $('floorArea')?.value || $('plotArea')?.value) || 0);
     const floors = Math.max(1, parseInt($('floors')?.value, 10) || 1);
-    const combinedLoc = [uni, upz, dist, div, loc].filter(Boolean).join(', ');
-    return { pName, cName, loc, div, dist, upz, uni, combinedLoc, area, floors };
+    const cPhone = $('clientPhone')?.value.trim() || '';
+    const cEmail = $('clientEmail')?.value.trim() || '';
+    const cNid = $('clientNid')?.value.trim() || '';
+    const _parts = [uni, upz, dist, div].map(x => String(x || '').trim()).filter(Boolean);
+    const _extra = _parts.filter(p => !loc.toLowerCase().includes(p.toLowerCase()));
+    const combinedLoc = loc ? [loc, ..._extra].join(', ') : _parts.join(', ');
+    return { pName, cName, cPhone, cEmail, cNid, loc, div, dist, upz, uni, combinedLoc, area, floors };
   };
 
   window.syncDashboardToAllTabs = function() {
@@ -13773,9 +13804,26 @@ function exportTabPdf(tabType) {
     if ($('dhaka-upazilaInput') && info.upz) setVal('dhaka-upazilaInput', info.upz);
     if ($('master-upazilaInput') && info.upz) setVal('master-upazilaInput', info.upz);
 
-    // Sync Quote/Site labels & checklist header
+    // Sync Soil Test metadata (Site & Land)
+    setVal('soil-input-proj-name', info.pName);
+    setVal('soil-input-proj-client', info.cName);
+    setVal('soil-input-proj-loc', info.combinedLoc);
+    if ($('soil-struct-stories') && info.floors > 0) setVal('soil-struct-stories', String(info.floors));
+    try { if (typeof soilUpdateProjectMeta === 'function') soilUpdateProjectMeta(); } catch {}
+
+    // Sync Contractor Agreement Owner fields (BOQ -> Contractor Rates)
+    if (info.cName) setVal('agrOwnerName', info.cName);
+    if (info.combinedLoc) setVal('agrOwnerAddr', info.combinedLoc);
+    if (info.cPhone) setVal('agrOwnerPhone', info.cPhone);
+    if (info.cNid) setVal('agrOwnerNid', info.cNid);
+
+    // Sync Quote/Site labels, Checklist header & Quote/Invoice Client fields
     if ($('quoteProjSyncLbl')) $('quoteProjSyncLbl').textContent = info.pName || 'Active Project';
     if ($('chkProjNameLbl')) $('chkProjNameLbl').textContent = info.pName || 'Active Project';
+    if (info.cName) setVal('inp-clientName', info.cName);
+    if (info.combinedLoc) setVal('inp-clientAddress', info.combinedLoc);
+    if (info.cPhone) setVal('inp-clientPhone', info.cPhone);
+    if (info.cEmail) setVal('inp-clientEmail', info.cEmail);
 
     // Trigger FAR metadata refresh if functions exist
     try { if (typeof dhakaUpdateMetaDisplay === 'function') dhakaUpdateMetaDisplay(); } catch {}
@@ -14409,7 +14457,7 @@ function exportTabPdf(tabType) {
   // =================================================================
   document.addEventListener('DOMContentLoaded', () => {
     // Dashboard -> All tabs sync
-    ['projectName','ownerName','projectLocation','dashDivision','dashDistrict','dashUpazila','dashUnion','areaUnit','areaValue','groundCoverage','floors','rateCement','rateRebar','rateBrick','rateSand','rateStone'].forEach(id => {
+    ['projectName','clientName','clientPhone','clientEmail','clientNid','ownerName','projectLocation','dashDivision','dashDistrict','dashUpazila','dashUnion','areaUnit','areaValue','groundCoverage','floors','rateCement','rateRebar','rateBrick','rateSand','rateStone'].forEach(id => {
       if ($(id)) {
         ['input','change'].forEach(evt => $(id).addEventListener(evt, () => {
           window.syncDashboardToAllTabs();
@@ -14690,9 +14738,12 @@ function exportTabPdf(tabType) {
   }
 
   function syncOwnerFromDashboard() {
+    const info = typeof window.getGlobalProjectInfo === 'function' ? window.getGlobalProjectInfo() : {};
     const { name, addr } = getDashboardOwner();
     if ($('agrOwnerName') && name) $('agrOwnerName').value = name;
     if ($('agrOwnerAddr') && addr) $('agrOwnerAddr').value = addr;
+    if ($('agrOwnerPhone') && info.cPhone) $('agrOwnerPhone').value = info.cPhone;
+    if ($('agrOwnerNid') && info.cNid) $('agrOwnerNid').value = info.cNid;
   }
 
   function getActiveAreaAndFloors() {
@@ -14806,8 +14857,8 @@ function exportTabPdf(tabType) {
     const _do = getDashboardOwner();
     const oName = _do.name || $('agrOwnerName')?.value.trim() || '______________________';
     const oAddr = _do.addr || $('agrOwnerAddr')?.value.trim() || '______________________';
-    const oPhone = $('agrOwnerPhone')?.value.trim() || '______________________';
-    const oNid = $('agrOwnerNid')?.value.trim() || '______________________';
+    const oPhone = $('clientPhone')?.value.trim() || $('agrOwnerPhone')?.value.trim() || '______________________';
+    const oNid = $('clientNid')?.value.trim() || $('agrOwnerNid')?.value.trim() || '______________________';
 
     const cName = $('agrCtrName')?.value.trim() || '______________________';
     const cAddr = $('agrCtrAddr')?.value.trim() || '______________________';
