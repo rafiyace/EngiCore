@@ -14737,6 +14737,7 @@ function exportTabPdf(tabType) {
   }
 
   function getTermsLists() {
+    const { floors } = getActiveAreaAndFloors();
     const ownerCostChecked = (typeof consumablesOpts !== 'undefined' && consumablesOpts && !!consumablesOpts.showCost);
     const wireClause = ownerCostChecked
       ? 'তার ও তারকাটা (২৪G GI Wire ও Nails) ১ম পক্ষ (মালিক) সরবরাহ করবেন।'
@@ -14745,14 +14746,14 @@ function exportTabPdf(tabType) {
       'ইট, বালি, রড, সিমেন্ট ও খোয়া সহ সকল নির্মাণ মালামাল এবং <b>Polythene Sheet (পলিথিন)</b> সবসময় ১ম পক্ষ (মালিক) সরবরাহ করবেন।',
       wireClause,
       'সাইটে পানির পাম্প, বিদ্যুৎ, নিরাপত্তা শেড এবং প্রয়োজনে শ্রমিকদের থাকার ব্যবস্থা (বাথরুমসহ) ১ম পক্ষ করবেন।',
-      'লে-আউটের সরঞ্জামাদি ও লে-আউটের দিনের মিস্ত্রি/লেবারদের দৈনিক হাজিরা এবং ৪র্থ তলা থেকে মালামাল উত্তোলন খরচ ১ম পক্ষ বহন করবেন।',
+      `লে-আউটের সরঞ্জামাদি ও লে-আউটের দিনের মিস্ত্রি/লেবারদের দৈনিক হাজিরা ১ম পক্ষ বহন করবেন। চুক্তিকৃত ${floors} তলার অতিরিক্ত কোনো তলা নির্মাণ হলে তার মালামাল উত্তোলন খরচ উভয় পক্ষ আলোচনায় নির্ধারণ করবেন।`,
       'নির্মাণ সাইট থেকে ১৫০ ফুটের বাইরের মালামাল বহনের অতিরিক্ত মজুরি ১ম পক্ষ দিবেন।',
       'সঠিক নিয়মে কিউরিং (Curing) ১ম পক্ষ করবেন; পাইলিং থাকলে পাইল হেড ভাঙার খরচ ১ম পক্ষের।',
       'ডিজাইনের বাইরের অতিরিক্ত কাজের দর আগে থেকেই নির্ধারণ করতে হবে; কোনো জটিলতায় কাজ বন্ধ হলে ৭ দিনের মধ্যে বকেয়া বিল পরিশোধযোগ্য।'
     ];
     const contractorTerms = [
       'কাঠ, বাঁশ, বাহিরের মাচান, কলামের স্টিল শাটার, বালতি, কোদাল, কাটার মেশিন, ভাইব্রেটর ও মিক্সার মেশিন ২য় পক্ষ নিজ দায়িত্বে আনবেন।',
-      '৩য় তলা পর্যন্ত এবং ১৫০ ফুটের ভেতরে মালামাল (ইট, বালি, সিমেন্ট, রড) বহন খরচ ২য় পক্ষ বহন করবেন।',
+      `চুক্তিকৃত মোট ${floors} তলা পর্যন্ত এবং ১৫০ ফুটের ভেতরে মালামাল (ইট, বালি, সিমেন্ট, রড) উত্তোলন ও বহন খরচ ২য় পক্ষ বহন করবেন।`,
       'ইট ও খোয়া কাজের ২৪ ঘণ্টা আগে ভেজানো, বালি ২ বার চালা, মসলা ৪৫ মিনিটের মধ্যে ব্যবহার এবং বাহিরের প্লাস্টার আগে করার নিয়ম মানতে হবে।',
       'কাজের গুণগত মান খারাপ বা ভুল হলে ২য় পক্ষ নিজ খরচে পুনরায় করে দিতে বাধ্য থাকবেন; মালামাল অপচয় করলে ক্ষতিপূরণ দিতে হবে।',
       'নিজ ইচ্ছায় ডিজাইন পরিবর্তন করা যাবে না; ১৮ বছরের নিচে বা অসুস্থ ব্যক্তিকে কাজে রাখা যাবে না।',
@@ -14784,6 +14785,7 @@ function exportTabPdf(tabType) {
   }
 
   window.renderContractorAgreementReport = function() {
+    syncOwnerFromDashboard();
     updateNegotiationUI();
     const host = $('reportContractorAgreementSection');
     if (!host) return;
@@ -15001,9 +15003,12 @@ function exportTabPdf(tabType) {
       };
     }
     // Re-render agreement report whenever opening Report tab
-    document.querySelectorAll('[data-boq-sub="report"]').forEach((btn) => {
-      btn.addEventListener('click', () => setTimeout(() => window.renderContractorAgreementReport(), 50));
+    document.querySelectorAll('[data-boq-sub="report"], [data-boq-sub="shuttering"], [data-tab="boq"]').forEach((btn) => {
+      btn.addEventListener('click', () => setTimeout(() => { syncOwnerFromDashboard(); window.renderContractorAgreementReport(); }, 50));
     });
+    if ($('floors')) {
+      ['input','change'].forEach((evt) => $('floors').addEventListener(evt, () => window.renderContractorAgreementReport()));
+    }
     ['ownerName','clientName','projectLocation','dashDivision','dashDistrict','dashUpazila','dashUnion'].forEach((id) => {
       const el = $(id);
       if (!el) return;
