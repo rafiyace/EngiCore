@@ -13491,7 +13491,12 @@ function exportTabPdf(tabType) {
     const dist = $('dashDistrict')?.value.trim() || '';
     const upz = $('dashUpazila')?.value.trim() || '';
     const uni = $('dashUnion')?.value.trim() || '';
-    const area = Math.max(0, parseFloat($('builtArea')?.value || $('floorArea')?.value || $('plotArea')?.value) || 0);
+    const _aUnit = $('areaUnit')?.value || 'sqft';
+    const _aVal = parseFloat($('areaValue')?.value) || 0;
+    const _cov = Math.max(10, Math.min(100, parseFloat($('groundCoverage')?.value) || 65)) / 100;
+    const area = _aVal > 0
+      ? (_aUnit === 'katha' ? _aVal * 720 * _cov : _aUnit === 'decimal' ? _aVal * 435.6 * _cov : _aVal)
+      : Math.max(0, parseFloat($('builtArea')?.value || $('floorArea')?.value || $('plotArea')?.value) || 0);
     const floors = Math.max(1, parseInt($('floors')?.value, 10) || 1);
     const combinedLoc = [uni, upz, dist, div, loc].filter(Boolean).join(', ');
     return { pName, cName, loc, div, dist, upz, uni, combinedLoc, area, floors };
@@ -13559,9 +13564,9 @@ function exportTabPdf(tabType) {
     const out = $('quickEstOutput');
     if (!out) return;
     const info = window.getGlobalProjectInfo();
-    const len = parseFloat($('plotLen')?.value) || 0;
-    const wid = parseFloat($('plotWid')?.value) || 0;
-    const floorArea = (len > 0 && wid > 0) ? (len * wid) : (info.area || 1200);
+    const floorArea = info.area > 0 ? info.area : 1200;
+    const len = Math.round(Math.sqrt(floorArea * 1.33));
+    const wid = Math.round(floorArea / Math.max(1, len));
     const floors = info.floors || 1;
     const totalArea = Math.max(100, floorArea * floors);
 
@@ -13593,7 +13598,7 @@ function exportTabPdf(tabType) {
       const aggCft = Math.ceil(totalArea * 1.65);
       const estCost = Math.round(totalArea * 2100);
       cards = [
-        ['Cement (সিমেন্ট)', `${cemBags.toLocaleString()} Bags`, 'bg-emerald-50 border-emerald-200 text-emerald-950'],
+        ['Cement (সিমেন্ট)', `${cemBags.toLocaleString()} Bags`, '50 kg bags'],
         ['Rebar (রড)', `${rebarTon} Ton`, `${rebarKg.toLocaleString()} kg`],
         ['Bricks (ইট)', `${(bricks/1000).toFixed(1)}k pcs`, `${bricks.toLocaleString()} pcs`],
         ['Sand (বালি)', `${sandCft.toLocaleString()} CFT`, 'Local + Sylhet'],
@@ -13662,11 +13667,9 @@ function exportTabPdf(tabType) {
     if (!out) return;
 
     const info = window.getGlobalProjectInfo();
-    const len = parseFloat($('plotLen')?.value) || 0;
-    const wid = parseFloat($('plotWid')?.value) || 0;
     const floors = Math.max(1, Number(info.floors) || 1);
     const upperFloors = Math.max(0, floors - 1);
-    const floorArea = (len > 0 && wid > 0) ? (len * wid) : Math.max(100, (info.area || 1200));
+    const floorArea = Math.max(100, info.area > 0 ? info.area : 1200);
     const totalArea = Math.max(100, floorArea * floors);
 
     // Read ACTUAL live BBS Rebar (kg), Wet Concrete (CFT), and Shuttering (Sq.Ft) split by Sub-structure vs Superstructure
@@ -13724,14 +13727,14 @@ function exportTabPdf(tabType) {
     }
 
     // Bangladesh realistic minimum civil labor unit rates
-    const rebarLaborPerKg = 14;       // cutting, bending, binding (Tk/kg)
-    const shutterLaborPerSft = 52;    // centering, shuttering, de-shuttering (Tk/sft)
-    const castingLaborPerCft = 45;    // batching, pouring, vibrating, curing (Tk/cft)
-    const miscPerSft = 22;            // layout, curing, hoisting
-    const brickPlasterRatePerSft = 105;
+    const rebarLaborPerKg = 11;       // cutting, bending, binding (Tk/kg)
+    const shutterLaborPerSft = 32;    // centering, shuttering, de-shuttering (Tk/sft contact area)
+    const castingLaborPerCft = 30;    // batching, pouring, vibrating, curing (Tk/cft)
+    const miscPerSft = 12;            // layout, curing, hoisting
+    const brickPlasterRatePerSft = 85; // masonry + plaster labor (Tk/sft)
 
     const ownerCostChecked = (typeof consumablesOpts !== 'undefined' && consumablesOpts && !!consumablesOpts.showCost);
-    const wirePerKgRebar = 3.2; // GI wire + nails when contractor supplies them
+    const wirePerKgRebar = 2.5; // GI wire + nails when contractor supplies them
 
     // Per-floor repeating superstructure share
     const typRebar = supRebar / floors;
@@ -14006,7 +14009,7 @@ function exportTabPdf(tabType) {
   // =================================================================
   document.addEventListener('DOMContentLoaded', () => {
     // Dashboard -> All tabs sync
-    ['projectName','ownerName','projectLocation','dashDivision','dashDistrict','dashUpazila','dashUnion','plotLen','plotWid','floors','rateCement','rateRebar','rateBrick','rateSand','rateStone'].forEach(id => {
+    ['projectName','ownerName','projectLocation','dashDivision','dashDistrict','dashUpazila','dashUnion','areaUnit','areaValue','groundCoverage','floors','rateCement','rateRebar','rateBrick','rateSand','rateStone'].forEach(id => {
       if ($(id)) {
         ['input','change'].forEach(evt => $(id).addEventListener(evt, () => {
           window.syncDashboardToAllTabs();
