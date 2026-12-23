@@ -3451,13 +3451,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
           { k: 'l', label: 'Length (ft)', type: 'number', step: '0.25', min: '1', w: 'w-20' },
           { k: 'w', label: 'Width (ft)', type: 'number', step: '0.25', min: '1', w: 'w-20' },
           { k: 'tIn', label: 'Thickness (in)', type: 'number', step: '1', min: '6', w: 'w-20' },
-          { k: 'barDia', label: 'Rebar (mm)', type: 'select', opts: [10, 12, 16, 20], w: 'w-20' },
-          { k: 'spacing', label: 'Spacing (in)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
+          { k: 'barDia', label: 'Main (mm)', type: 'select', opts: [10, 12, 16, 20], w: 'w-16' },
+          { k: 'spacing', label: 'Main Gap (in)', type: 'number', step: '0.5', min: '3', w: 'w-18' },
+          { k: 'binderDia', label: 'Binder (mm)', type: 'select', opts: [10, 12, 16, 20], w: 'w-16' },
+          { k: 'binderSpacing', label: 'Binder Gap (in)', type: 'number', step: '0.5', min: '3', w: 'w-18' },
           { k: 'mesh', label: 'Mesh', type: 'mesh', w: 'w-20' },
           { k: 'edgeWall', label: 'Edge Form / Wall', type: 'footingEdgeWall', w: 'w-28' },
           { k: 'ratio', label: 'Ratio', type: 'ratio', w: 'w-20' }
         ],
-        defaultRow: { name: 'F1 (Corner)', footingType: 'single', nos: 4, l: 5, w: 5, tIn: 15, barDia: 12, spacing: 6, mesh: 1, edgeWall: 'shutter', ratio: '1:1.5:3' }
+        defaultRow: { name: 'F1 (Corner)', footingType: 'single', nos: 4, l: 5, w: 5, tIn: 15, barDia: 12, spacing: 6, binderDia: 12, binderSpacing: 6, mesh: 1, edgeWall: 'shutter', ratio: '1:1.5:3' }
       },
       {
         key: 'shortColumn',
@@ -4100,23 +4102,32 @@ Check your Browserslist config to be sure that your targets are set up correctly
       } else if (catKey === 'footing') {
         const l = Number(r.l) || 0;
         const w = Number(r.w) || 0;
+        const isSquare = Math.abs(l - w) < 0.001;
+        const longFt = Math.max(l, w);
+        const shortFt = Math.min(l, w);
+        const longAxis = isSquare ? 'Square' : (l >= w ? `Long L=${longFt}'` : `Long W=${longFt}'`);
+        const shortAxis = isSquare ? 'Square' : (l >= w ? `Short W=${shortFt}'` : `Short L=${shortFt}'`);
         const tIn = Number(r.tIn) || 12;
         const sp = Math.max(2, Number(r.spacing) || 6);
+        const bSp = Math.max(2, Number(r.binderSpacing) || sp);
         const mesh = Number(r.mesh) || 1;
         const dia = Number(r.barDia) || 12;
+        const bDia = Number(r.binderDia) || dia;
         const cov = cfg.footingCoverIn;
-        const netXIn = Math.max(6, l * 12 - 2 * cov);
-        const netYIn = Math.max(6, w * 12 - 2 * cov);
-        const lBendIn = Math.max(hook12dbIn(dia), tIn - 2 * cov);
-        const dedIn = bend90In(dia, 2);
-        const cutXFt = Math.max(0.5, (netXIn + 2 * lBendIn - dedIn) / 12);
-        const cutYFt = Math.max(0.5, (netYIn + 2 * lBendIn - dedIn) / 12);
-        const barsX = (Math.floor(netYIn / sp) + 1) * mesh;
-        const barsY = (Math.floor(netXIn / sp) + 1) * mesh;
-        pushBar('Bottom Mesh (X-Dir)', '90° L-Bend (2 Ends)', dia, barsX, cutXFt,
-          `${l}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
-        pushBar('Bottom Mesh (Y-Dir)', '90° L-Bend (2 Ends)', dia, barsY, cutYFt,
-          `${w}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
+        const netLongIn = Math.max(6, longFt * 12 - 2 * cov);
+        const netShortIn = Math.max(6, shortFt * 12 - 2 * cov);
+        const lBendMain = Math.max(hook12dbIn(dia), tIn - 2 * cov);
+        const dedMain = bend90In(dia, 2);
+        const cutMainFt = Math.max(0.5, (netLongIn + 2 * lBendMain - dedMain) / 12);
+        const lBendBind = Math.max(hook12dbIn(bDia), tIn - 2 * cov);
+        const dedBind = bend90In(bDia, 2);
+        const cutBindFt = Math.max(0.5, (netShortIn + 2 * lBendBind - dedBind) / 12);
+        const barsMain = (Math.floor(netShortIn / sp) + 1) * mesh;
+        const barsBind = (Math.floor(netLongIn / bSp) + 1) * mesh;
+        pushBar(`Main Bar (${longAxis})`, '90° L-Bend (2 Ends)', dia, barsMain, cutMainFt,
+          `Auto Long ${longFt}' - 2×${cov}" Cov + 2×${lBendMain.toFixed(1)}" L-Bend${dedMain > 0 ? ` - ${dedMain.toFixed(1)}" (4d)` : ''} @ ${sp}"`);
+        pushBar(`Binder Bar (${shortAxis})`, '90° L-Bend (2 Ends)', bDia, barsBind, cutBindFt,
+          `Auto Short ${shortFt}' - 2×${cov}" Cov + 2×${lBendBind.toFixed(1)}" L-Bend${dedBind > 0 ? ` - ${dedBind.toFixed(1)}" (4d)` : ''} @ ${bSp}"`);
       } else if (catKey === 'shortColumn') {
         const isRound = r.shape === 'round';
         const bIn = Math.max(0, Number(r.bIn) || 0);
@@ -4312,6 +4323,69 @@ Check your Browserslist config to be sure that your targets are set up correctly
       return items;
     }
 
+    function getColFloorLabel(idx, forEnd = false) {
+      const i = Math.max(0, Math.floor(Number(idx) || 0));
+      if (i === 0) return forEnd ? 'Ground (G)' : 'G';
+      const ord = i === 1 ? '1st' : (i === 2 ? '2nd' : (i === 3 ? '3rd' : `${i}th`));
+      return forEnd ? `${ord} Floor (G+${i})` : `${i}F`;
+    }
+
+    function getColFloorRangeText(fromIdx, toIdx) {
+      const cnt = Math.max(0, toIdx - fromIdx + 1);
+      const rng = fromIdx === toIdx ? getColFloorLabel(fromIdx, false) : `${getColFloorLabel(fromIdx, false)}–${getColFloorLabel(toIdx, false)}`;
+      return `${rng} (${cnt} ${cnt === 1 ? 'Floor' : 'Floors'})`;
+    }
+
+    function resolveColBarTiers(r, totalMult) {
+      const mult = Math.max(1, Math.floor(Number(totalMult) || 1));
+      const baseNos1 = Math.max(0, Number(r.mainNos) ?? 6);
+      const baseDia1 = Number(r.mainDia) || 16;
+      const baseNos2 = Math.max(0, Number(r.mainNos2) || 0);
+      const baseDia2 = Number(r.mainDia2) || 20;
+      if (!r.upperFloorVar || mult <= 1) {
+        return [{ isBase: true, fromIdx: 0, toIdx: mult - 1, count: mult, mainNos1: baseNos1, mainDia1: baseDia1, mainNos2: baseNos2, mainDia2: baseDia2 }];
+      }
+      // Backward compatibility: convert legacy single upper-floor fields into barStages
+      let stages = Array.isArray(r.barStages) ? r.barStages : null;
+      let baseTo = (r.baseToFloorIdx !== undefined && r.baseToFloorIdx !== '') ? Math.floor(Number(r.baseToFloorIdx)) : null;
+      if (!stages || stages.length === 0) {
+        const legacyUF = Math.max(1, Math.min(mult - 1, Math.floor(Number(r.varFloors) || Math.floor(mult / 2))));
+        baseTo = (mult - legacyUF) - 1;
+        stages = [{
+          toFloorIdx: mult - 1,
+          mainNos1: r.uMainNos1 !== undefined ? Math.max(0, Number(r.uMainNos1) || 0) : Math.max(4, baseNos1 - 2),
+          mainDia1: Number(r.uMainDia1) || baseDia1,
+          mainNos2: r.uMainNos2 !== undefined ? Math.max(0, Number(r.uMainNos2) || 0) : 0,
+          mainDia2: Number(r.uMainDia2) || baseDia2
+        }];
+      }
+      if (baseTo === null || isNaN(baseTo)) baseTo = Math.min(mult - 2, Math.max(0, Math.floor(mult / 2) - 1));
+      baseTo = Math.max(0, Math.min(mult - 2, baseTo));
+      const tiers = [{ isBase: true, fromIdx: 0, toIdx: baseTo, count: baseTo + 1, mainNos1: baseNos1, mainDia1: baseDia1, mainNos2: baseNos2, mainDia2: baseDia2 }];
+      let cursor = baseTo + 1;
+      stages.forEach((st, sIdx) => {
+        if (cursor > mult - 1) return;
+        const isLast = sIdx === stages.length - 1;
+        const maxAllow = isLast ? (mult - 1) : (mult - 1 - (stages.length - 1 - sIdx));
+        let endIdx = isLast ? (mult - 1) : Math.floor(Number(st.toFloorIdx));
+        if (isNaN(endIdx) || endIdx < cursor) endIdx = cursor;
+        if (endIdx > maxAllow) endIdx = maxAllow;
+        tiers.push({
+          isBase: false,
+          stageIdx: sIdx,
+          fromIdx: cursor,
+          toIdx: endIdx,
+          count: endIdx - cursor + 1,
+          mainNos1: Math.max(0, Number(st.mainNos1) || 0),
+          mainDia1: Number(st.mainDia1) || baseDia1,
+          mainNos2: Math.max(0, Number(st.mainNos2) || 0),
+          mainDia2: Number(st.mainDia2) || baseDia2
+        });
+        cursor = endIdx + 1;
+      });
+      return tiers;
+    }
+
     function computeCustomRowBBS(cc, r, mult = 1, multLabel = '') {
       const cfg = getBbsSettings();
       const items = [];
@@ -4354,10 +4428,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const h = Math.max(0, Number(r.hFt) || 0);
         const cov = cfg.colCoverIn;
         const totalMult = Math.max(1, Number(mult) || 1);
-        const useUpperVar = !!(r.upperFloorVar && totalMult > 1);
-        const uFloors = useUpperVar ? Math.max(0, Math.min(totalMult, Math.floor(Number(r.varFloors) || 0))) : 0;
-        const lFloors = useUpperVar ? Math.max(0, totalMult - uFloors) : totalMult;
         const baseNos = Math.max(0, Number(r.nos) || 0);
+        const tiers = resolveColBarTiers(r, totalMult);
         const pushSplitMain = (barMark, shapeStr, dia, barsPerCol, cutFt, fNote, floorCount) => {
           const mNos = baseNos * floorCount;
           if (mNos <= 0 || barsPerCol <= 0) return;
@@ -4381,42 +4453,35 @@ Check your Browserslist config to be sure that your targets are set up correctly
             formulaNote: fNote || ''
           });
         };
-        const mainDia = Number(r.mainDia) || 16;
-        const lapIn1 = getBnbcLapIn(mainDia, 'col', cfg.lapMode);
-        const ded1 = bend90In(mainDia, 1);
-        const cutMain1 = Math.max(0.5, h + (lapIn1 + cfg.colLBendIn - ded1) / 12);
-        const mainNos2 = Math.max(0, Number(r.mainNos2) || 0);
-        const mainDia2 = Number(r.mainDia2) || 20;
-        const lapIn2 = getBnbcLapIn(mainDia2, 'col', cfg.lapMode);
-        const ded2 = bend90In(mainDia2, 1);
-        const cutMain2 = Math.max(0.5, h + (lapIn2 + cfg.colLBendIn - ded2) / 12);
-        if (useUpperVar && uFloors > 0) {
-          pushSplitMain(`Main Bar (Lower ${lFloors}F)`, `${cfg.colLBendIn}" L-Bend + ${lapIn1.toFixed(0)}" Lap`, mainDia, Math.max(0, Number(r.mainNos) ?? 6), cutMain1,
-            `${h}' + ${lapIn1.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`, lFloors);
-          if (mainNos2 > 0) {
-            pushSplitMain(`Main Bar Type 2 (Lower ${lFloors}F)`, `${cfg.colLBendIn}" L-Bend + ${lapIn2.toFixed(0)}" Lap`, mainDia2, mainNos2, cutMain2,
-              `${h}' + ${lapIn2.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`, lFloors);
-          }
-          const uNos1 = Math.max(0, Number(r.uMainNos1) ?? 0);
-          const uDia1 = Number(r.uMainDia1) || mainDia;
-          const uLap1 = getBnbcLapIn(uDia1, 'col', cfg.lapMode);
-          const uCut1 = Math.max(0.5, h + (uLap1 + cfg.colLBendIn - bend90In(uDia1, 1)) / 12);
-          if (uNos1 > 0) {
-            pushSplitMain(`Main Bar (Upper ${uFloors}F)`, `${cfg.colLBendIn}" L-Bend + ${uLap1.toFixed(0)}" Lap`, uDia1, uNos1, uCut1,
-              `${h}' + ${uLap1.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`, uFloors);
-          }
-          const uNos2 = Math.max(0, Number(r.uMainNos2) || 0);
-          if (uNos2 > 0) {
-            const uDia2 = Number(r.uMainDia2) || mainDia2;
-            const uLap2 = getBnbcLapIn(uDia2, 'col', cfg.lapMode);
-            const uCut2 = Math.max(0.5, h + (uLap2 + cfg.colLBendIn - bend90In(uDia2, 1)) / 12);
-            pushSplitMain(`Main Bar Type 2 (Upper ${uFloors}F)`, `${cfg.colLBendIn}" L-Bend + ${uLap2.toFixed(0)}" Lap`, uDia2, uNos2, uCut2,
-              `${h}' + ${uLap2.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`, uFloors);
-          }
+        if (tiers.length > 1) {
+          tiers.forEach((tr) => {
+            const lbl = tr.fromIdx === tr.toIdx ? getColFloorLabel(tr.fromIdx, false) : `${getColFloorLabel(tr.fromIdx, false)}–${getColFloorLabel(tr.toIdx, false)}`;
+            if (tr.mainNos1 > 0) {
+              const l1 = getBnbcLapIn(tr.mainDia1, 'col', cfg.lapMode);
+              const c1 = Math.max(0.5, h + (l1 + cfg.colLBendIn - bend90In(tr.mainDia1, 1)) / 12);
+              pushSplitMain(`Main Bar (${lbl})`, `${cfg.colLBendIn}" L-Bend + ${l1.toFixed(0)}" Lap`, tr.mainDia1, tr.mainNos1, c1,
+                `${h}' + ${l1.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`, tr.count);
+            }
+            if (tr.mainNos2 > 0) {
+              const l2 = getBnbcLapIn(tr.mainDia2, 'col', cfg.lapMode);
+              const c2 = Math.max(0.5, h + (l2 + cfg.colLBendIn - bend90In(tr.mainDia2, 1)) / 12);
+              pushSplitMain(`Main Bar Type 2 (${lbl})`, `${cfg.colLBendIn}" L-Bend + ${l2.toFixed(0)}" Lap`, tr.mainDia2, tr.mainNos2, c2,
+                `${h}' + ${l2.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`, tr.count);
+            }
+          });
         } else {
+          const mainDia = Number(r.mainDia) || 16;
+          const lapIn1 = getBnbcLapIn(mainDia, 'col', cfg.lapMode);
+          const ded1 = bend90In(mainDia, 1);
+          const cutMain1 = Math.max(0.5, h + (lapIn1 + cfg.colLBendIn - ded1) / 12);
           pushBar('Main Vertical Bar', `${cfg.colLBendIn}" L-Bend + ${lapIn1.toFixed(0)}" Lap`, mainDia, Math.max(0, Number(r.mainNos) ?? 6), cutMain1,
             `${h}' + ${lapIn1.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`);
+          const mainNos2 = Math.max(0, Number(r.mainNos2) || 0);
           if (mainNos2 > 0) {
+            const mainDia2 = Number(r.mainDia2) || 20;
+            const lapIn2 = getBnbcLapIn(mainDia2, 'col', cfg.lapMode);
+            const ded2 = bend90In(mainDia2, 1);
+            const cutMain2 = Math.max(0.5, h + (lapIn2 + cfg.colLBendIn - ded2) / 12);
             pushBar('Main Vertical Bar (Type 2)', `${cfg.colLBendIn}" L-Bend + ${lapIn2.toFixed(0)}" Lap`, mainDia2, mainNos2, cutMain2,
               `${h}' + ${lapIn2.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`);
           }
@@ -4777,8 +4842,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         { id: 'pl-1', name: 'P1 (18" Pile)', nos: 0, diaIn: 18, lenFt: 50, mainNos: 6, mainDia: 16, ringDia: 8, spacing: 6, ratio: '1:1.5:3' }
       ],
       footing: [
-        { id: 'ft-1', name: 'F1 (Corner)', nos: 4, l: 4.5, w: 4.5, tIn: 14, barDia: 12, spacing: 6, mesh: 1, ratio: '1:1.5:3' },
-        { id: 'ft-2', name: 'F2 (Center)', nos: 8, l: 6, w: 6, tIn: 18, barDia: 12, spacing: 5, mesh: 1, ratio: '1:1.5:3' }
+        { id: 'ft-1', name: 'F1 (Corner)', nos: 4, l: 4.5, w: 4.5, tIn: 14, barDia: 12, spacing: 6, binderDia: 12, binderSpacing: 6, mesh: 1, ratio: '1:1.5:3' },
+        { id: 'ft-2', name: 'F2 (Center)', nos: 8, l: 6, w: 6, tIn: 18, barDia: 12, spacing: 5, binderDia: 12, binderSpacing: 5, mesh: 1, ratio: '1:1.5:3' }
       ],
       shortColumn: [
         { id: 'sc-1', name: 'SC1 (10x12)', shape: 'rect', nos: 4, bIn: 10, dIn: 12, hFt: 6, mainNos: 6, mainDia: 16, mainNos2: 0, mainDia2: 20, tieDia: 8, spacing: 6, ratio: '1:1.5:3' },
@@ -6992,6 +7057,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 tIn: 18,
                 barDia: 16,
                 spacing: 6,
+                binderDia: 12,
+                binderSpacing: 6,
                 mesh: 2,
                 ratio: '1:1.5:3'
               });
@@ -7072,7 +7139,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     const opt = document.createElement('option');
                     opt.value = o;
                     opt.textContent = o;
-                    if (Number(row[f.k]) === o) opt.selected = true;
+                    const _selVal = (cat.key === 'footing' && f.k === 'binderDia' && !row[f.k]) ? (Number(row.barDia) || 12) : Number(row[f.k]);
+                    if (_selVal === o) opt.selected = true;
                     inp.appendChild(opt);
                   });
                 } else if (f.type === 'ratio') {
@@ -7172,7 +7240,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   inp.type = f.type;
                   if (f.step) inp.step = f.step;
                   if (f.min !== undefined) inp.min = f.min;
-                  inp.value = row[f.k] ?? '';
+                  inp.value = (cat.key === 'footing' && f.k === 'binderSpacing' && (row[f.k] === undefined || row[f.k] === '')) ? (row.spacing ?? 6) : (row[f.k] ?? '');
                   if (cat.key === 'shortColumn' && f.k === 'dIn' && row.shape === 'round') {
                     inp.disabled = true;
                     inp.placeholder = '—';
@@ -7751,25 +7819,58 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 ${(() => {
                   const multF = cc.perFloor ? getCurrentFloorsCount() : 1;
                   const uOn = !!r.upperFloorVar;
-                  const uF = Math.max(0, Math.min(multF, Math.floor(Number(r.varFloors) || 0)));
-                  const lF = Math.max(0, multF - uF);
-                  const uN1 = r.uMainNos1 !== undefined ? r.uMainNos1 : Math.max(4, (Number(r.mainNos) || 6) - 2);
-                  const uD1 = Number(r.uMainDia1) || Number(r.mainDia) || 16;
-                  const uN2 = r.uMainNos2 !== undefined ? r.uMainNos2 : 0;
-                  const uD2 = Number(r.uMainDia2) || Number(r.mainDia2) || 16;
-                  return `<div class="px-3 py-1.5 bg-indigo-50/70 border-t border-indigo-100 flex flex-wrap items-center gap-2 text-[11px] no-print">
-                    <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-900 cursor-pointer">
-                      <input type="checkbox" data-cc-col-uvar="${ccIdx}-${rIdx}" ${uOn ? 'checked' : ''} class="w-3.5 h-3.5 accent-indigo-600 rounded" />
-                      <span>Upper Floor Bar Variation (উপরের তলায় রড ভিন্নতা)</span>
-                    </label>
-                    ${uOn ? `
-                      <label class="inline-flex items-center gap-1 text-slate-700"><span>Upper Floors:</span><input type="number" step="1" min="1" max="${Math.max(1, multF)}" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="varFloors" value="${uF || 1}" class="w-12 px-1.5 py-0.5 rounded border border-indigo-300 bg-white tabular-nums" /></label>
-                      <label class="inline-flex items-center gap-1 text-slate-700"><span>Main1:</span><input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainNos1" value="${uN1}" class="w-12 px-1.5 py-0.5 rounded border border-indigo-300 bg-white tabular-nums" /></label>
-                      <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainDia1" class="px-1 py-0.5 rounded border border-indigo-300 bg-white text-[11px]">${[12,16,20,25].map(d => `<option value="${d}" ${uD1===d?'selected':''}>${d}mm</option>`).join('')}</select>
-                      <label class="inline-flex items-center gap-1 text-slate-700"><span>Main2:</span><input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainNos2" value="${uN2}" class="w-12 px-1.5 py-0.5 rounded border border-indigo-300 bg-white tabular-nums" /></label>
-                      <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainDia2" class="px-1 py-0.5 rounded border border-indigo-300 bg-white text-[11px]">${[12,16,20,25].map(d => `<option value="${d}" ${uD2===d?'selected':''}>${d}mm</option>`).join('')}</select>
-                      <span data-cc-uvar-badge="${ccIdx}-${rIdx}" class="px-1.5 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 font-semibold">${multF > 1 ? `Lower ${lF}F • Upper ${uF}F (Total ${multF}F)` : 'Check "All Floors" above to split floors'}</span>
-                    ` : ''}
+                  if (!uOn || multF <= 1) {
+                    return `<div class="px-3 py-1.5 bg-indigo-50/60 border-t border-indigo-100 flex flex-wrap items-center justify-between gap-2 text-[11px] no-print">
+                      <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-900 cursor-pointer">
+                        <input type="checkbox" data-cc-col-uvar="${ccIdx}-${rIdx}" ${uOn ? 'checked' : ''} class="w-3.5 h-3.5 accent-indigo-600 rounded" />
+                        <span>Upper Floor Bar Variation (একাধিক ধাপে উপরের তলায় রড ভিন্নতা)</span>
+                      </label>
+                      ${uOn ? '<span class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 font-semibold">Check "All Floors" above &amp; set Floors ≥ 2 to split levels</span>' : ''}
+                    </div>`;
+                  }
+                  const tiers = resolveColBarTiers(r, multF);
+                  const baseTier = tiers[0];
+                  const upperTiers = tiers.slice(1);
+                  const baseMax = Math.max(0, multF - 1 - upperTiers.length);
+                  const baseOpts = [];
+                  for (let i = 0; i <= baseMax; i++) {
+                    baseOpts.push(`<option value="${i}" ${baseTier.toIdx === i ? 'selected' : ''}>${getColFloorLabel(i, true)}</option>`);
+                  }
+                  const stagesHtml = upperTiers.map((ut, ui) => {
+                    const isLast = ui === upperTiers.length - 1;
+                    const maxEnd = isLast ? (multF - 1) : (multF - 1 - (upperTiers.length - 1 - ui));
+                    const opts = [];
+                    for (let i = ut.fromIdx; i <= maxEnd; i++) {
+                      opts.push(`<option value="${i}" ${ut.toIdx === i ? 'selected' : ''}>${getColFloorLabel(i, true)}</option>`);
+                    }
+                    return `<div class="flex flex-wrap items-center gap-2 pt-1.5 border-t border-indigo-100/80">
+                      <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 font-bold text-[10px]">Stage ${ui + 1}</span>
+                      ${isLast
+                        ? `<span class="text-slate-600 font-medium">Up to Top (${getColFloorLabel(ut.toIdx, true)})</span>`
+                        : `<label class="inline-flex items-center gap-1 text-slate-700"><span>Up to:</span><select data-cc-stage-to="${ccIdx}-${rIdx}-${ui}" class="px-1.5 py-0.5 rounded border border-indigo-300 bg-white text-[11px] font-medium">${opts.join('')}</select></label>`}
+                      <label class="inline-flex items-center gap-1 text-slate-700"><span>Main1:</span><input type="number" step="1" min="0" data-cc-stage-inp="${ccIdx}-${rIdx}-${ui}-mainNos1" value="${ut.mainNos1}" class="w-12 px-1.5 py-0.5 rounded border border-indigo-300 bg-white tabular-nums" /></label>
+                      <select data-cc-stage-inp="${ccIdx}-${rIdx}-${ui}-mainDia1" class="px-1 py-0.5 rounded border border-indigo-300 bg-white text-[11px]">${[12,16,20,25].map(d => `<option value="${d}" ${ut.mainDia1===d?'selected':''}>${d}mm</option>`).join('')}</select>
+                      <label class="inline-flex items-center gap-1 text-slate-700"><span>Main2:</span><input type="number" step="1" min="0" data-cc-stage-inp="${ccIdx}-${rIdx}-${ui}-mainNos2" value="${ut.mainNos2}" class="w-12 px-1.5 py-0.5 rounded border border-indigo-300 bg-white tabular-nums" /></label>
+                      <select data-cc-stage-inp="${ccIdx}-${rIdx}-${ui}-mainDia2" class="px-1 py-0.5 rounded border border-indigo-300 bg-white text-[11px]">${[12,16,20,25].map(d => `<option value="${d}" ${ut.mainDia2===d?'selected':''}>${d}mm</option>`).join('')}</select>
+                      <span class="px-1.5 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 font-semibold">${getColFloorRangeText(ut.fromIdx, ut.toIdx)}</span>
+                      ${upperTiers.length > 1 ? `<button type="button" data-cc-stage-del="${ccIdx}-${rIdx}-${ui}" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50" title="Remove Stage">✕</button>` : ''}
+                    </div>`;
+                  }).join('');
+                  const canAddMore = (upperTiers.length + 1) < multF;
+                  return `<div class="px-3 py-2 bg-indigo-50/70 border-t border-indigo-100 space-y-1.5 text-[11px] no-print">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-900 cursor-pointer">
+                          <input type="checkbox" data-cc-col-uvar="${ccIdx}-${rIdx}" checked class="w-3.5 h-3.5 accent-indigo-600 rounded" />
+                          <span>Upper Floor Bar Variation</span>
+                        </label>
+                        <span class="text-slate-400">|</span>
+                        <label class="inline-flex items-center gap-1 text-slate-700"><span>Base Row Up to:</span><select data-cc-base-to="${ccIdx}-${rIdx}" class="px-1.5 py-0.5 rounded border border-indigo-300 bg-white text-[11px] font-medium">${baseOpts.join('')}</select></label>
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">${getColFloorRangeText(baseTier.fromIdx, baseTier.toIdx)}</span>
+                      </div>
+                      ${canAddMore ? `<button type="button" data-cc-stage-add="${ccIdx}-${rIdx}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[10px] transition">+ Add Upper Stage</button>` : ''}
+                    </div>
+                    ${stagesHtml}
                   </div>`;
                 })()}
               `;
@@ -8120,21 +8221,117 @@ Check your Browserslist config to be sure that your targets are set up correctly
       container.querySelectorAll('[data-cc-col-uvar]').forEach((chk) => {
         chk.addEventListener('change', () => {
           const [idxStr, rIdxStr] = String(chk.dataset.ccColUvar || '').split('-');
-          const idx = Number(idxStr);
-          const rIdx = Number(rIdxStr);
-          const cc = customCategories[idx];
-          const r = cc && cc.items[rIdx];
+          const cc = customCategories[Number(idxStr)];
+          const r = cc && cc.items[Number(rIdxStr)];
           if (!r) return;
           r.upperFloorVar = chk.checked;
           if (chk.checked) {
             const multF = cc.perFloor ? getCurrentFloorsCount() : 1;
-            if (!r.varFloors || Number(r.varFloors) <= 0) r.varFloors = Math.max(1, Math.floor(multF / 2));
-            if (r.uMainNos1 === undefined) r.uMainNos1 = Math.max(4, (Number(r.mainNos) || 6) - 2);
-            if (!r.uMainDia1) r.uMainDia1 = Number(r.mainDia) || 16;
-            if (r.uMainNos2 === undefined) r.uMainNos2 = 0;
-            if (!r.uMainDia2) r.uMainDia2 = Number(r.mainDia2) || 16;
+            const tiers = resolveColBarTiers(r, multF);
+            r.baseToFloorIdx = tiers[0].toIdx;
+            r.barStages = tiers.slice(1).map((t) => ({ toFloorIdx: t.toIdx, mainNos1: t.mainNos1, mainDia1: t.mainDia1, mainNos2: t.mainNos2, mainDia2: t.mainDia2 }));
+            if (r.barStages.length === 0) {
+              r.baseToFloorIdx = Math.max(0, Math.min(multF - 2, 1));
+              r.barStages = [{ toFloorIdx: Math.max(1, multF - 1), mainNos1: Math.max(4, (Number(r.mainNos) || 6) - 2), mainDia1: Number(r.mainDia) || 16, mainNos2: 0, mainDia2: Number(r.mainDia2) || 16 }];
+            }
           }
           renderStructuralSections();
+          calculateEstimate();
+        });
+      });
+
+      container.querySelectorAll('[data-cc-base-to]').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          const [idxStr, rIdxStr] = String(sel.dataset.ccBaseTo || '').split('-');
+          const cc = customCategories[Number(idxStr)];
+          const r = cc && cc.items[Number(rIdxStr)];
+          if (!r) return;
+          const multF = cc.perFloor ? getCurrentFloorsCount() : 1;
+          const tiers = resolveColBarTiers(r, multF);
+          r.barStages = tiers.slice(1).map((t) => ({ toFloorIdx: t.toIdx, mainNos1: t.mainNos1, mainDia1: t.mainDia1, mainNos2: t.mainNos2, mainDia2: t.mainDia2 }));
+          r.baseToFloorIdx = Math.max(0, Math.min(multF - 2, parseInt(sel.value, 10) || 0));
+          renderStructuralSections();
+          calculateEstimate();
+        });
+      });
+
+      container.querySelectorAll('[data-cc-stage-add]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [idxStr, rIdxStr] = String(btn.dataset.ccStageAdd || '').split('-');
+          const cc = customCategories[Number(idxStr)];
+          const r = cc && cc.items[Number(rIdxStr)];
+          if (!r) return;
+          const multF = cc.perFloor ? getCurrentFloorsCount() : 1;
+          const tiers = resolveColBarTiers(r, multF);
+          r.baseToFloorIdx = tiers[0].toIdx;
+          const stages = tiers.slice(1).map((t) => ({ toFloorIdx: t.toIdx, mainNos1: t.mainNos1, mainDia1: t.mainDia1, mainNos2: t.mainNos2, mainDia2: t.mainDia2 }));
+          const last = stages[stages.length - 1];
+          if (last && last.toFloorIdx > tiers[0].toIdx + stages.length) {
+            last.toFloorIdx = Math.max(tiers[0].toIdx + stages.length, last.toFloorIdx - 1);
+          } else if (r.baseToFloorIdx > 0) {
+            r.baseToFloorIdx -= 1;
+          }
+          stages.push({
+            toFloorIdx: multF - 1,
+            mainNos1: Math.max(4, ((last && last.mainNos1) || 6) - 2),
+            mainDia1: (last && last.mainDia1) || Number(r.mainDia) || 16,
+            mainNos2: 0,
+            mainDia2: (last && last.mainDia2) || Number(r.mainDia2) || 16
+          });
+          r.barStages = stages;
+          renderStructuralSections();
+          calculateEstimate();
+        });
+      });
+
+      container.querySelectorAll('[data-cc-stage-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [idxStr, rIdxStr, sIdxStr] = String(btn.dataset.ccStageDel || '').split('-');
+          const cc = customCategories[Number(idxStr)];
+          const r = cc && cc.items[Number(rIdxStr)];
+          if (!r) return;
+          const multF = cc.perFloor ? getCurrentFloorsCount() : 1;
+          const tiers = resolveColBarTiers(r, multF);
+          r.baseToFloorIdx = tiers[0].toIdx;
+          const stages = tiers.slice(1).map((t) => ({ toFloorIdx: t.toIdx, mainNos1: t.mainNos1, mainDia1: t.mainDia1, mainNos2: t.mainNos2, mainDia2: t.mainDia2 }));
+          stages.splice(Number(sIdxStr), 1);
+          r.barStages = stages;
+          renderStructuralSections();
+          calculateEstimate();
+        });
+      });
+
+      container.querySelectorAll('[data-cc-stage-to]').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          const [idxStr, rIdxStr, sIdxStr] = String(sel.dataset.ccStageTo || '').split('-');
+          const cc = customCategories[Number(idxStr)];
+          const r = cc && cc.items[Number(rIdxStr)];
+          if (!r) return;
+          const multF = cc.perFloor ? getCurrentFloorsCount() : 1;
+          const tiers = resolveColBarTiers(r, multF);
+          r.baseToFloorIdx = tiers[0].toIdx;
+          r.barStages = tiers.slice(1).map((t) => ({ toFloorIdx: t.toIdx, mainNos1: t.mainNos1, mainDia1: t.mainDia1, mainNos2: t.mainNos2, mainDia2: t.mainDia2 }));
+          if (r.barStages[Number(sIdxStr)]) r.barStages[Number(sIdxStr)].toFloorIdx = parseInt(sel.value, 10) || 0;
+          renderStructuralSections();
+          calculateEstimate();
+        });
+      });
+
+      container.querySelectorAll('[data-cc-stage-inp]').forEach((inp) => {
+        const evt = inp.tagName === 'SELECT' ? 'change' : 'input';
+        inp.addEventListener(evt, () => {
+          const [idxStr, rIdxStr, sIdxStr, fieldName] = String(inp.dataset.ccStageInp || '').split('-');
+          const cc = customCategories[Number(idxStr)];
+          const r = cc && cc.items[Number(rIdxStr)];
+          if (!r) return;
+          const multF = cc.perFloor ? getCurrentFloorsCount() : 1;
+          if (!Array.isArray(r.barStages) || r.barStages.length === 0) {
+            const tiers = resolveColBarTiers(r, multF);
+            r.baseToFloorIdx = tiers[0].toIdx;
+            r.barStages = tiers.slice(1).map((t) => ({ toFloorIdx: t.toIdx, mainNos1: t.mainNos1, mainDia1: t.mainDia1, mainNos2: t.mainNos2, mainDia2: t.mainDia2 }));
+          }
+          const stObj = r.barStages[Number(sIdxStr)];
+          if (stObj && fieldName) stObj[fieldName] = Number(inp.value) || 0;
           calculateEstimate();
         });
       });
