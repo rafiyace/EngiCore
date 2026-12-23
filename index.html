@@ -1082,9 +1082,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   <span id="craPwdBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[10px] font-bold text-indigo-800">PWD SoR 2022</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5 text-[10px] font-bold">
-                    <button type="button" id="btnCraModeItem" class="px-2.5 py-1 rounded-md bg-amber-600 text-white transition cursor-pointer">আইটেম রেট</button>
-                    <button type="button" id="btnCraModeManDay" class="px-2.5 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition cursor-pointer">হাজিরা ভিত্তিক (Man-Day)</button>
+                  <div class="inline-flex rounded-lg bg-amber-600 text-white px-2.5 py-1 text-[10px] font-bold">
+                    <span id="btnCraModeManDay">হাজিরা ভিত্তিক (Man-Day)</span>
                   </div>
                   <button type="button" id="btnCraResetRates" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">জোন ডিফল্ট বসাও</button>
                 </div>
@@ -1213,6 +1212,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               <label class="block"><span class="font-semibold text-slate-600">কাজের সময়সীমা (মাস)</span><input id="agrDuration" type="number" min="1" value="" placeholder="ফাঁকা (হাতে লিখুন)" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
               <label class="block"><span class="font-semibold text-slate-600">শুরুর তারিখ</span><input id="agrStartDate" type="date" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold" /></label>
               <label class="block"><span class="font-semibold text-slate-600">পেমেন্ট চক্র</span><select id="agrPayCycle" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold"><option value="" selected>— প্রিন্টের পর হাতে লিখুন —</option><option value="প্রতি সপ্তাহে">প্রতি সপ্তাহে</option><option value="১০ দিন অন্তর">১০ দিন অন্তর</option><option value="১৫ দিন অন্তর">১৫ দিন অন্তর</option><option value="৩০ দিন অন্তর">৩০ দিন অন্তর</option></select></label>
+              <label class="block"><span class="font-semibold text-slate-600">বেসমেন্ট রেট (৳/sft)</span><input id="agrBasementRate" type="number" min="0" value="" placeholder="ফাঁকা (বেসমেন্ট থাকলে)" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
               <label class="block"><span class="font-semibold text-slate-600">ফাউন্ডেশন রেট (৳/sft)</span><input id="agrSubRate" type="number" min="0" value="" placeholder="ফাঁকা" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
               <label class="block"><span class="font-semibold text-slate-600">সেপটিক/রিজার্ভার (৳/sft)</span><input id="agrTankRate" type="number" min="0" value="" placeholder="ফাঁকা" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
               <label class="block"><span class="font-semibold text-slate-600">২য়+ তলা বৃদ্ধি (৳/sft)</span><input id="agrEscalation" type="number" min="0" value="" placeholder="ফাঁকা" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold tabular-nums" /></label>
@@ -9694,7 +9694,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               <div class="text-xs font-bold text-slate-400 uppercase">Project Info</div>
               <div><span class="text-slate-500">Client / Owner:</span> <strong class="text-slate-900">${client}</strong></div>
               <div><span class="text-slate-500">Project Location:</span> <strong class="text-slate-900">${loc}</strong></div>
-              <div><span class="text-slate-500">Building Type:</span> <strong class="text-slate-900">${d.buildingType.toUpperCase()} (${d.floors} Floor)</strong></div>
+              <div><span class="text-slate-500">Building Type:</span> <strong class="text-slate-900">${d.buildingType.toUpperCase()} (${typeof formatStoreyCode === 'function' ? formatStoreyCode(d.basements || 0, d.floors) : d.floors + ' Floor'})</strong></div>
               <div><span class="text-slate-500">Total Construction Area:</span> <strong class="text-slate-900">${Math.round(d.totalArea).toLocaleString('en-IN')} Sq.Ft</strong></div>
             </div>
             <div class="p-4 rounded-xl border-2 border-emerald-600 bg-emerald-50/50 flex flex-col justify-center items-center text-center space-y-1">
@@ -14074,14 +14074,17 @@ function exportTabPdf(tabType) {
     const area = _aVal > 0
       ? (_aUnit === 'katha' ? _aVal * 720 * _cov : _aUnit === 'decimal' ? _aVal * 435.6 * _cov : _aVal)
       : Math.max(0, parseFloat($('builtArea')?.value || $('floorArea')?.value || $('plotArea')?.value) || 0);
+    const basements = Math.max(0, parseInt($('basements')?.value, 10) || 0);
     const floors = Math.max(1, parseInt($('floors')?.value, 10) || 1);
+    const totalStories = basements + floors;
+    const storeyCode = typeof formatStoreyCode === 'function' ? formatStoreyCode(basements, floors) : `${floors} Floor`;
     const cPhone = $('clientPhone')?.value.trim() || '';
     const cEmail = $('clientEmail')?.value.trim() || '';
     const cNid = $('clientNid')?.value.trim() || '';
     const _parts = [uni, upz, dist, div].map(x => String(x || '').trim()).filter(Boolean);
     const _extra = _parts.filter(p => !loc.toLowerCase().includes(p.toLowerCase()));
     const combinedLoc = loc ? [loc, ..._extra].join(', ') : _parts.join(', ');
-    return { pName, cName, cPhone, cEmail, cNid, loc, div, dist, upz, uni, combinedLoc, area, floors };
+    return { pName, cName, cPhone, cEmail, cNid, loc, div, dist, upz, uni, combinedLoc, area, basements, floors, totalStories, storeyCode };
   };
 
   window.syncDashboardToAllTabs = function() {
@@ -14166,7 +14169,7 @@ function exportTabPdf(tabType) {
     const floorArea = info.area > 0 ? info.area : 1200;
     const len = Math.round(Math.sqrt(floorArea * 1.33));
     const wid = Math.round(floorArea / Math.max(1, len));
-    const floors = info.floors || 1;
+    const floors = info.totalStories || info.floors || 1;
     const totalArea = Math.max(100, floorArea * floors);
 
     const cemRate = parseFloat($('rateCement')?.value) || 530;
@@ -14429,7 +14432,7 @@ function exportTabPdf(tabType) {
 
     const incMasonry = $('chkCraIncludeMasonry')?.checked !== false;
     const autoSync = $('chkAutoSyncLaborRate')?.checked !== false;
-    const craMode = window.__ecCraMode === 'manday' ? 'manday' : 'item';
+    const craMode = 'manday'; window.__ecCraMode = 'manday';
 
     if ($('craItemInputsWrap')) $('craItemInputsWrap').classList.toggle('hidden', craMode === 'manday');
     if ($('craManDayInputsWrap')) $('craManDayInputsWrap').classList.toggle('hidden', craMode !== 'manday');
@@ -14784,6 +14787,8 @@ function exportTabPdf(tabType) {
     });
     ['qsysWallThick','qsysTinType','qsysTinLen','qsysTinSlope','qsysTinFrame'].forEach(id => {
       if ($(id)) $(id).addEventListener('change', window.renderQuickEstimator);
+    if ($('basements')) $('basements').addEventListener('input', window.renderQuickEstimator);
+    if ($('basements')) $('basements').addEventListener('change', window.renderQuickEstimator);
     });
     if ($('btnCopyQuickEst')) {
       $('btnCopyQuickEst').addEventListener('click', () => {
@@ -15000,7 +15005,7 @@ function exportTabPdf(tabType) {
   const FIELD_IDS = [
     'agrFinalRate','agrOwnerName','agrOwnerPhone','agrOwnerAddr','agrOwnerNid',
     'agrCtrName','agrCtrPhone','agrCtrAddr','agrCtrNid',
-    'agrDuration','agrStartDate','agrPayCycle','agrSubRate','agrTankRate','agrEscalation','agrRoofRate',
+    'agrDuration','agrStartDate','agrPayCycle','agrBasementRate','agrSubRate','agrTankRate','agrEscalation','agrRoofRate',
     'chkAgrIncludeInReport','chkAgrHideBaseline'
   ];
 
@@ -15050,10 +15055,13 @@ function exportTabPdf(tabType) {
   }
 
   function getActiveAreaAndFloors() {
-    const info = typeof window.getGlobalProjectInfo === 'function' ? window.getGlobalProjectInfo() : { area: 1200, floors: 1 };
+    const info = typeof window.getGlobalProjectInfo === 'function' ? window.getGlobalProjectInfo() : { area: 1200, basements: 0, floors: 1, totalStories: 1, storeyCode: 'G (1 Storey)' };
     const floorArea = Math.max(100, Number(info.area) || 1200);
+    const basements = Math.max(0, Number(info.basements) || 0);
     const floors = Math.max(1, Number(info.floors) || 1);
-    return { floorArea, floors, totalArea: floorArea * floors };
+    const totalStories = basements + floors;
+    const storeyCode = info.storeyCode || `${floors} Floor`;
+    return { floorArea, basements, floors, totalStories, storeyCode, totalArea: floorArea * totalStories };
   }
 
   function getBaselineRate() {
@@ -15147,7 +15155,7 @@ function exportTabPdf(tabType) {
       host.innerHTML = '';
       return;
     }
-    const { floorArea, floors, totalArea } = getActiveAreaAndFloors();
+    const { floorArea, basements, floors, totalStories, storeyCode, totalArea } = getActiveAreaAndFloors();
     const baseRate = getBaselineRate();
     const hideBase = Boolean($('chkAgrHideBaseline')?.checked);
     const finalInput = parseFloat($('agrFinalRate')?.value);
@@ -15171,6 +15179,7 @@ function exportTabPdf(tabType) {
     const dur = $('agrDuration')?.value?.trim() ? esc($('agrDuration').value.trim()) : '________';
     const sDate = $('agrStartDate')?.value?.trim() ? esc($('agrStartDate').value.trim()) : '____________';
     const pCycle = $('agrPayCycle')?.value?.trim() ? esc($('agrPayCycle').value.trim()) : '______________';
+    const bsmtR = parseFloat($('agrBasementRate')?.value) || 0;
     const subR = parseFloat($('agrSubRate')?.value) || 0;
     const tankR = parseFloat($('agrTankRate')?.value) || 0;
     const escR = parseFloat($('agrEscalation')?.value) || 0;
@@ -15184,7 +15193,7 @@ function exportTabPdf(tabType) {
         <div class="border-b-2 border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">ভবন নির্মাণ শ্রম চুক্তিনামা ও Contractor Rates সারাংশ</h2>
-            <p class="text-xs text-slate-600">কাজের ধরন: ${floors} তলা ভবন নির্মাণ (${fmt(floorArea)} sft/তলা • মোট ${fmt(totalArea)} sft) • সময়সীমা: ${esc(dur)} মাস • শুরু: ${esc(sDate)}</p>
+            <p class="text-xs text-slate-600">কাজের ধরন: ${esc(storeyCode)} ভবন নির্মাণ (${fmt(floorArea)} sft/তলা • মোট ${fmt(totalArea)} sft) • সময়সীমা: ${esc(dur)} মাস • শুরু: ${esc(sDate)}</p>
           </div>
           <div class="text-right">
             <div class="text-[10px] font-bold uppercase text-slate-500">চূড়ান্ত চুক্তিকৃত রেট</div>
@@ -15244,6 +15253,7 @@ function exportTabPdf(tabType) {
         <div class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
           <div class="font-bold text-slate-900 border-b border-slate-200 pb-1">কাজের পরিধি ও আলাদা নেগোসিয়েশন দর (পেমেন্ট চক্র: ${esc(pCycle)})</div>
           <ul class="list-disc pl-4 space-y-1 text-slate-800">
+            ${basements > 0 ? `<li>বেসমেন্ট নির্মাণ (${basements}টি বেসমেন্ট — রিটেইনিং ওয়াল, ম্যাট, কলাম ও বেসমেন্ট ছাদসহ) প্রতি স্কয়ার ফুট <b>${bsmtR > 0 ? `৳ ${fmt(bsmtR)}` : '৳ _______________'}</b> টাকা মাত্র।</li>` : ''}
             <li>ছাদের স্কয়ার ফুট অনুযায়ী (মোট কাটা বালি, ফুটিং, শর্ট কলাম, গ্রেড বীম, সলিং, ঢালাই, সাটারিং) ফ্লোর লেভেল পর্যন্ত প্রতি স্কয়ার ফুট <b>${subR > 0 ? `৳ ${fmt(subR)}` : '৳ _______________'}</b> টাকা মাত্র।</li>
             <li>স্কয়ার ফুট অনুযায়ী সেপটিক ট্যাংকি, ওয়াটার রিজার্ভার, প্রতি স্কয়ার ফুট <b>${tankR > 0 ? `৳ ${fmt(tankR)}` : '৳ _______________'}</b> টাকা মাত্র।</li>
             <li>ছাদের স্কয়ার ফুট অনুযায়ী (ফ্লোরের উপর থেকে কলাম, ছাদের বীম, ছাদ, ফলস স্ল্যাব, লিন্টেল, ইটের গাঁথুনি, প্লাস্টার, সাটারিং সহ) প্রতি স্কয়ার ফুট <b>${hasFinalRate ? `৳ ${fmt(finalRate)}` : '৳ _______________'}</b> টাকা মাত্র।</li>
