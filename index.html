@@ -3558,6 +3558,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           { k: 'l', label: 'Span Length (ft)', type: 'number', step: '0.5', min: '1', w: 'w-20' },
           { k: 'w', label: 'Span Width (ft)', type: 'number', step: '0.5', min: '1', w: 'w-20' },
           { k: 'tIn', label: 'Thickness (in)', type: 'number', step: '0.5', min: '4', w: 'w-20' },
+          { k: 'beamEmbedIn', label: 'Beam In (in)', type: 'number', step: '0.5', min: '0', w: 'w-16' },
+          { k: 'corniceFt', label: 'Cornice (ft)', type: 'number', step: '0.25', min: '0', w: 'w-16' },
           { k: 'barDia', label: 'Rebar (mm)', type: 'select', opts: [10, 12], w: 'w-20' },
           { k: 'spacing', label: 'Spacing (in)', type: 'number', step: '0.5', min: '4', w: 'w-20' },
           { k: 'mesh', label: 'Top Extra', type: 'slabMesh', w: 'w-24' },
@@ -4220,7 +4222,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           ? ` | ${modeTag} (${(sMax/sMin).toFixed(2)}), MinT=${minThickIn.toFixed(1)}"${isOneWay ? ', No Dist. Extra Top' : ''}`
           : '';
         pushBar(`${modeTag} Slab Main Bar`, `2× End L-Bend (${lBendIn}")`, dia, barsX, cutXFt,
-          `${l}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}${bnbcNote}`);
+          `${l}' - 2×${cov}" Cov${beamEmbedIn > 0 ? ` + 2×${beamEmbedIn}" Beam` : ''} + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}${bnbcNote}`);
         pushBar(isOneWay ? `${modeTag} Dist. Bar (No Extra Top)` : `${modeTag} Cross/Extra Bar`, `2× End L-Bend (${lBendIn}")`, dia, barsY, cutYFt,
           `${w}' - 2×${cov}" Cov${beamEmbedIn > 0 ? ` + 2×${beamEmbedIn}" Beam` : ''} + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
         const corniceFt = catKey === 'roofSlab' ? Math.max(0, Number(r.corniceFt) || 0) : 0;
