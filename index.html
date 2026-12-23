@@ -7418,7 +7418,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
                           <option value="rect" ${(r.shape||'rect')==='rect'?'selected':''}>Rect (L × W)</option>
                           <option value="triangle" ${r.shape==='triangle'?'selected':''}>3-Pile Cap (Chamfered 0.68×)</option>
                         </select>` : ''}
-                        ${(r.autoFromVoids !== undefined || /lintel/i.test(r.name || '')) ? `<label class="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-amber-800 cursor-pointer select-none"><input type="checkbox" data-cc-lintel-auto="${ccIdx}-${rIdx}" ${r.autoFromVoids !== false ? 'checked' : ''} class="rounded text-amber-600" /><span>From Voids (W+2')</span></label>` : ''}${(r.autoFromToiletsKitchen !== undefined || /false slab/i.test(r.name || '')) ? (() => { const fs = getAutoFalseSlabFromMasonry(); return `<label class="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-cyan-800 cursor-pointer select-none" title="Counts Toilets (${fs.toiletCount}: ${fs.toiletSqft.toFixed(0)} sft) + Kitchen Shelf (${fs.kitchenCount}: ${fs.kitchenSqft.toFixed(0)} sft)"><input type="checkbox" data-cc-fs-auto="${ccIdx}-${rIdx}" ${r.autoFromToiletsKitchen !== false ? 'checked' : ''} class="rounded text-cyan-600" /><span>${fs.toiletCount}T + ${fs.kitchenCount}K = ${fs.totalSqft} sft</span></label>`; })() : ''}
+                        ${(r.autoFromVoids !== undefined || /lintel/i.test(r.name || '')) ? `<label class="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-amber-800 cursor-pointer select-none"><input type="checkbox" data-cc-lintel-auto="${ccIdx}-${rIdx}" ${r.autoFromVoids !== false ? 'checked' : ''} class="rounded text-amber-600" /><span>From Voids (W+2')</span></label>` : ''}${(r.autoFromToiletsKitchen !== undefined || /false slab/i.test(r.name || '')) ? (() => { const fs = getAutoFalseSlabFromMasonry(); return `<label class="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-cyan-800 cursor-pointer select-none" title="Counts Toilets (${fs.toiletCount}: ${fs.toiletSqft.toFixed(0)} sft) + Kitchen Shelf (${fs.kitchenCount}: ${fs.kitchenSqft.toFixed(0)} sft)"><input type="checkbox" data-cc-fs-auto="${ccIdx}-${rIdx}" ${r.autoFromToiletsKitchen !== false ? 'checked' : ''} class="rounded text-cyan-600" /><span>${fs.toiletCount}T + ${fs.kitchenCount}K = ${fs.totalSqft} sft</span></label>`; })() : ''}${(/ramp|driveway/i.test(r.name || '')) ? (() => {
+                          const rr = Number(r.rampRun) > 0 ? Number(r.rampRun) : (Number(r.l) || 25);
+                          const rs = Number(r.rampRise) >= 0 && r.rampRise !== undefined && r.rampRise !== '' ? Number(r.rampRise) : 0;
+                          const sl = Math.sqrt(rr * rr + rs * rs);
+                          const pct = rr > 0 ? (rs / rr) * 100 : 0;
+                          const ratioStr = rs > 0 ? `1:${(rr / rs).toFixed(1)}` : 'Flat';
+                          const badgeCls = pct > 16.7 ? 'text-rose-700' : (pct > 12.5 ? 'text-amber-700' : 'text-emerald-700');
+                          return `<div class="mt-1 p-1.5 rounded border border-indigo-200 bg-indigo-50/70 space-y-1 text-[10px]">
+                            <div class="flex items-center gap-1">
+                              <label class="flex items-center gap-0.5 text-slate-700"><span>Run</span><input type="number" step="0.5" min="0" data-cc-ramp-run="${ccIdx}-${rIdx}" value="${r.rampRun !== undefined ? r.rampRun : ''}" placeholder="${r.l ?? 25}" class="w-12 px-1 py-0.5 rounded border border-slate-300 bg-white tabular-nums" /></label>
+                              <label class="flex items-center gap-0.5 text-slate-700"><span>Rise</span><input type="number" step="0.25" min="0" data-cc-ramp-rise="${ccIdx}-${rIdx}" value="${r.rampRise !== undefined ? r.rampRise : ''}" placeholder="0" class="w-11 px-1 py-0.5 rounded border border-slate-300 bg-white tabular-nums" /></label>
+                            </div>
+                            <div id="rampSlopeBadge-${ccIdx}-${rIdx}" class="font-semibold ${badgeCls} tabular-nums">${rs > 0 ? `Slope L: ${sl.toFixed(2)}' • ${ratioStr} (${pct.toFixed(1)}%)` : 'Enter Run & Rise (ft)'}</div>
+                          </div>`;
+                        })() : ''}
                       </td>
                       <td class="py-1.5 px-1.5"><input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="nos" value="${r.nos ?? 1}" class="w-14 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
                       <td class="py-1.5 px-1.5"><input type="number" step="0.1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="l" value="${((r.autoFromVoids || /lintel/i.test(r.name || '')) && r.autoFromVoids !== false && getAutoLintelLengthFromVoids() > 0) ? getAutoLintelLengthFromVoids() : (((r.autoFromToiletsKitchen || /false slab/i.test(r.name || '')) && r.autoFromToiletsKitchen !== false && getAutoFalseSlabFromMasonry().totalSqft > 0) ? Number((getAutoFalseSlabFromMasonry().totalSqft / Math.max(1, Number(r.w) || 4)).toFixed(1)) : (r.l ?? 10))}" class="w-16 px-2 py-1 text-xs rounded border border-slate-300 bg-white tabular-nums" /></td>
@@ -7724,6 +7738,41 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (chk.checked) syncAutoLintelFromVoids();
           renderStructuralSections();
           calculateEstimate();
+        });
+      });
+
+      container.querySelectorAll('[data-cc-ramp-run], [data-cc-ramp-rise]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const rawKey = inp.dataset.ccRampRun || inp.dataset.ccRampRise || '';
+          const [idxStr, rIdxStr] = String(rawKey).split('-');
+          const idx = Number(idxStr);
+          const rIdx = Number(rIdxStr);
+          const r = customCategories[idx] && customCategories[idx].items[rIdx];
+          if (!r) return;
+          if (inp.dataset.ccRampRun !== undefined) {
+            r.rampRun = inp.value.trim() === '' ? '' : (parseFloat(inp.value) || 0);
+          } else {
+            r.rampRise = inp.value.trim() === '' ? '' : (parseFloat(inp.value) || 0);
+          }
+          const runVal = Number(r.rampRun) > 0 ? Number(r.rampRun) : 0;
+          const riseVal = Number(r.rampRise) >= 0 && r.rampRise !== '' && r.rampRise !== undefined ? Number(r.rampRise) : 0;
+          const badgeEl = el(`rampSlopeBadge-${idx}-${rIdx}`);
+          if (runVal > 0) {
+            const slopeLen = Number(Math.sqrt(runVal * runVal + riseVal * riseVal).toFixed(2));
+            r.l = slopeLen;
+            const lenInp = container.querySelector(`input[data-cc-idx="${idx}"][data-cc-ridx="${rIdx}"][data-cc-field="l"]`);
+            if (lenInp) lenInp.value = slopeLen;
+            if (badgeEl) {
+              const pct = (riseVal / runVal) * 100;
+              const ratioStr = riseVal > 0 ? `1:${(runVal / riseVal).toFixed(1)}` : 'Flat';
+              badgeEl.className = `font-semibold tabular-nums ${pct > 16.7 ? 'text-rose-700' : (pct > 12.5 ? 'text-amber-700' : 'text-emerald-700')}`;
+              badgeEl.textContent = riseVal > 0 ? `Slope L: ${slopeLen.toFixed(2)}' • ${ratioStr} (${pct.toFixed(1)}%)` : `Flat L: ${slopeLen.toFixed(2)}'`;
+            }
+            calculateEstimate();
+          } else if (badgeEl) {
+            badgeEl.className = 'font-semibold text-slate-600 tabular-nums';
+            badgeEl.textContent = 'Enter Run & Rise (ft)';
+          }
         });
       });
 
