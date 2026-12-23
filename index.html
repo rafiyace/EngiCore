@@ -4355,6 +4355,50 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const dim1 = dims[0];
         const dim2 = dims[1];
         const thickIn = Math.max(3, dims[2] * 12);
+        const isRetainingWall = /retaining|rcc wall|shear wall|lift core/i.test(elName);
+        if (isRetainingWall) {
+          const wallLen = l;
+          const wallHt = h;
+          const cov = cfg.gradeBeamCoverIn;
+          const matBotCov = cfg.footingCoverIn;
+          let matThickFt = 0;
+          (customCategories || []).forEach((cc) => {
+            (cc.items || []).forEach((mr) => {
+              const mName = String(mr.name || '');
+              if (/\bmat\b|raft/i.test(mName) && !/retaining|rcc wall/i.test(mName)) {
+                const ml = Number(mr.l) || 0, mw = Number(mr.w) || 0, mh = Number(mr.h) || 0;
+                if (ml > 0 && mw > 0 && mh > 0) {
+                  const tCandidate = Math.min(ml, mw, mh);
+                  if (tCandidate > matThickFt) matThickFt = tCandidate;
+                }
+              }
+            });
+          });
+          const embedFt = matThickFt > 0 ? Math.max(0, matThickFt - matBotCov / 12) : 0;
+          const faceLabel = mesh > 1 ? `${mesh}-Face` : '1-Face';
+          if (mainSp >= 2 && wallLen > 0 && wallHt > 0) {
+            const vLBendIn = Math.max(cfg.colLBendIn || 12, Math.round(12 * mainDia / 25.4));
+            const dedV = bend90In(mainDia, 1);
+            const cutVertFt = Math.max(0.5, wallHt + embedFt + (vLBendIn - cov - dedV) / 12);
+            const vertCount = (Math.floor((wallLen * 12 - 2 * cov) / mainSp) + 1) * mesh;
+            const matNote = matThickFt > 0 ? ` + ${matThickFt.toFixed(2)}' Mat(-${matBotCov}" Cov)` : '';
+            pushBar(`Main Vertical Bar (${faceLabel})`, matThickFt > 0 ? 'Mat Embed + 90° L-Bend' : 'Base 90° L-Bend', mainDia, vertCount, cutVertFt,
+              `${wallHt}'${matNote} + ${vLBendIn}" L-Bend - ${cov}" Top Cov${dedV > 0 ? ` - ${dedV.toFixed(1)}" (2d)` : ''}`);
+          }
+          if (sp >= 2 && wallLen > 0 && wallHt > 0) {
+            const baseLenFt = Math.max(0.5, wallLen - (2 * cov) / 12);
+            const lapCount = baseLenFt > 40 ? Math.ceil(baseLenFt / 40) - 1 : 0;
+            const lapIn = getBnbcLapIn(tieDia, 'col', cfg.lapMode);
+            const totalLapFt = (lapCount * lapIn) / 12;
+            const hLBendIn = Math.max(Math.round(12 * tieDia / 25.4), cfg.slabLBendIn || 2);
+            const dedH = bend90In(tieDia, 2);
+            const cutHorizFt = Math.max(0.5, baseLenFt + totalLapFt + (2 * hLBendIn - dedH) / 12);
+            const horizCount = (Math.floor((wallHt * 12 - 2 * cov) / sp) + 1) * mesh;
+            const lapNote = lapCount > 0 ? ` + ${lapCount}×${lapIn.toFixed(0)}" Lap` : '';
+            pushBar(`Horiz. / Dist. Bar (${faceLabel})`, lapCount > 0 ? `2× 90° L-Bend + ${lapCount}× Lap` : '2× 90° L-Bend', tieDia, horizCount, cutHorizFt,
+              `${wallLen}' - 2×${cov}" Cov${lapNote} + 2×${hLBendIn}" L-Bend${dedH > 0 ? ` - ${dedH.toFixed(1)}" (4d)` : ''}`);
+          }
+        } else {
         const isWaterTank = /tank|ohwt|ugwt|water/i.test(elName);
         const isMat = /\bmat\b|raft/i.test(elName);
         const cov = isMat ? cfg.footingCoverIn : (isWaterTank ? cfg.gradeBeamCoverIn : (dims[2] >= 0.75 ? cfg.beamCoverIn : cfg.slabCoverIn));
@@ -4375,6 +4419,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const tieCount = (Math.floor((dim1 * 12 - 2 * cov) / sp) + 1) * mesh;
           pushBar('Dist. / Tie Bar', isTri ? '3-Pile Chamfered 2×90°' : '2× 90° L-Bend', tieDia, tieCount, cut2,
             `${dim2}'${triNote} - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend`);
+        }
         }
       }
       return items;
