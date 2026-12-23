@@ -182,7 +182,20 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
     }
 
-  </style>
+  
+  /* engicore-perf-smooth */
+  @media screen {
+    #structuralSectionsContainer > div {
+      contain: layout style;
+    }
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, select, input {
+      touch-action: manipulation;
+    }
+  }
+</style>
   <style id="ecBrandTheme3848BA">
     :root {
       --color-50: #EEEDF9;
@@ -4390,6 +4403,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const cfg = getBbsSettings();
       const items = [];
       const nos = Math.max(0, Number(r.nos) || 0) * mult;
+      if (r.mode === 'soakwell' && nos > 0) {
+        const isRoundSw = r.shape === 'round';
+        const outL = Math.max(0, Number(r.l) || 0);
+        const outW = Math.max(0, Number(r.w) || 0);
+        const barDia = Number(r.barDia) || 10;
+        const sp = Math.max(2, Number(r.spacing) || 6);
+        const rOut = outL / 2;
+        const rodLenFt = isRoundSw
+          ? (Math.PI * rOut * rOut) * ((12 / sp) * 2) * 1.15
+          : (((outW * 12) / sp + 1) * outL + ((outL * 12) / sp + 1) * outW);
+        if (rodLenFt > 0) {
+          pushBar('Top RCC Slab Mesh (Soakwell)', isRoundSw ? '2-Way Circular Mesh' : '2-Way Rect Mesh', barDia, 1, rodLenFt,
+            isRoundSw ? `Area ${(Math.PI*rOut*rOut).toFixed(1)} sft × 2-way @ ${sp}"` : `${outL}'×${outW}' 2-way @ ${sp}"`);
+        }
+        return items;
+      }
       if (nos <= 0 || (r.mode !== 'col_rcc' && r.mode !== 'rcc')) return items;
 
       const bend90In = (diaMm, bends) => (cfg.deductBend ? bends * 2 * (diaMm / 25.4) : 0);
@@ -7267,15 +7296,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     syncAutoColumnHeights();
                     if (inp.tagName === 'SELECT') renderStructuralSections();
                   }
-                  calculateEstimate();
+                  if (inp.tagName === 'SELECT') calculateEstimate();
+                  else scheduleCalculateEstimate(140);
                 });
                 if ((cat.key === 'shortColumn' || cat.key === 'roofSlab' || cat.key === 'roofBeam') && inp.tagName !== 'SELECT') {
                   inp.addEventListener('change', () => {
                     if (cat.key === 'shortColumn') syncAutoColumnsFromShortCol();
                     else syncAutoColumnHeights();
-                    const hasColCat = (customCategories || []).some((cc) => cc.tplIdx === 0 || (cc.items || []).some((it) => it.mode === 'col_rcc'));
-                    if (hasColCat) renderStructuralSections();
-                    calculateEstimate();
+                    scheduleCalculateEstimate(80);
                   });
                 }
                 td.appendChild(inp);
@@ -8332,7 +8360,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           }
           const stObj = r.barStages[Number(sIdxStr)];
           if (stObj && fieldName) stObj[fieldName] = Number(inp.value) || 0;
-          calculateEstimate();
+          if (inp.tagName === 'SELECT') calculateEstimate();
+          else scheduleCalculateEstimate(140);
         });
       });
 
@@ -8688,7 +8717,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
               ? `Masonry: ${Math.round(res.masonrySqft)} | Plaster: ${Math.round(res.plasterSqft)} Sq.Ft | Bricks: ${res.bricks.toLocaleString('en-IN')}`
               : ((res.mode === 'col_rcc' || res.mode === 'rcc') ? Math.round(res.rodKg).toLocaleString('en-IN') : formatBDT(res.cost)))))));
           }
-          calculateEstimate();
+          if (inp.tagName === 'SELECT') calculateEstimate();
+          else scheduleCalculateEstimate(150);
         });
       });
     }
@@ -8860,6 +8890,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
         cat: 'finishing',
         custom: false
       });
+    }
+
+    let __calcEstTimer = null;
+    function scheduleCalculateEstimate(delayMs = 140) {
+      clearTimeout(__calcEstTimer);
+      __calcEstTimer = setTimeout(() => {
+        try { calculateEstimate(); } catch (e) {}
+      }, delayMs);
+    }
+
+    let __saveDraftTimer = null;
+    function scheduleSaveDraft(delayMs = 600) {
+      clearTimeout(__saveDraftTimer);
+      __saveDraftTimer = setTimeout(() => {
+        try { if (typeof saveDraftState === 'function') saveDraftState(); } catch (e) {}
+      }, delayMs);
     }
 
     function calculateEstimate() {
@@ -9256,7 +9302,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
       renderBoqTable();
       renderChartsAndPhases(rows, grandTotal);
-      saveDraftState();
+      scheduleSaveDraft(600);
     }
 
     function renderBoqTable() {
@@ -10302,13 +10348,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const rowCem = cat.key === 'excavation' ? 0 : (Math.ceil(totalCem) + Math.ceil(stMasCem));
         const rowSand = cat.key === 'excavation' ? 0 : (Math.ceil(totalSand) + Math.ceil(stMasSand));
         const rowAgg = cat.key === 'excavation' ? 0 : Math.ceil(totalAgg);
-        const rowRod = cat.key === 'excavation' ? 0 : Object.values(rodDiaSum).reduce((s, kg) => s + Math.round(kg), 0);
+        const rowRodRaw = cat.key === 'excavation' ? 0 : totalRod;
+        const rowRod = Math.round(rowRodRaw);
         if (cat.key !== 'excavation') {
           grandSecWet += totalVol;
           grandSecCem += rowCem;
           grandSecSand += rowSand;
           grandSecAgg += rowAgg;
-          grandSecRod += rowRod;
+          grandSecRod += rowRodRaw;
         }
 
         const diaStr = Object.keys(rodDiaSum)
@@ -10351,16 +10398,31 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const names = [];
         (cc.items || []).forEach((r) => {
           const res = computeCustomCatRow(r);
-          if ((res.mode === 'rcc' || res.mode === 'col_rcc' || res.mode === 'cc_casting') && (res.wetCft > 0 || res.rodKg > 0)) {
+          if ((res.mode === 'rcc' || res.mode === 'col_rcc' || res.mode === 'cc_casting' || res.mode === 'soakwell') && (res.wetCft > 0 || res.rodKg > 0 || (res.masonryBricks || 0) > 0)) {
             ccWet += res.wetCft * mult;
             ccCem += res.cementBags * mult;
             ccSand += res.sandCft * mult;
             ccAgg += res.aggCft * mult;
-            ccRod += res.rodKg * mult;
-            names.push(r.name || (res.mode === 'col_rcc' ? 'Column' : (res.mode === 'cc_casting' ? 'CC Casting' : 'RCC')));
-            Object.entries(res.rodByDia || {}).forEach(([d, kg]) => {
-              if (kg > 0) ccRodDia[d] = (ccRodDia[d] || 0) + (kg * mult);
-            });
+            if (res.mode === 'soakwell' && (res.masonryBricks || 0) > 0) {
+              ccMasSqft += (res.masonrySqft || 0) * mult;
+              ccBricks += Math.round((res.masonryBricks || 0) * mult);
+              ccMasCem += Math.ceil((res.masonryCem || 0) * mult);
+              ccMasSand += Math.ceil((res.masonrySand || 0) * mult);
+            }
+            if (res.mode === 'col_rcc' && r.upperFloorVar && mult > 1) {
+              computeCustomRowBBS(cc, r, mult, mult > 1 ? `×${mult}F` : '').forEach((b) => {
+                if (b.weightKg > 0) {
+                  ccRod += b.weightKg;
+                  ccRodDia[b.dia] = (ccRodDia[b.dia] || 0) + b.weightKg;
+                }
+              });
+            } else {
+              ccRod += res.rodKg * mult;
+              Object.entries(res.rodByDia || {}).forEach(([d, kg]) => {
+                if (kg > 0) ccRodDia[d] = (ccRodDia[d] || 0) + (kg * mult);
+              });
+            }
+            names.push(r.name || (res.mode === 'col_rcc' ? 'Column' : (res.mode === 'cc_casting' ? 'CC Casting' : (res.mode === 'soakwell' ? 'Soakwell' : 'RCC'))));
           } else if (res.mode === 'bfs' && (res.bfsBricks > 0 || res.sandCft > 0)) {
             const totalBfsArea = Math.round(res.areaSqft * mult);
             const totalBfsBricks = Math.ceil(res.bfsBricks * mult);
@@ -10402,12 +10464,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const rowCem = Math.ceil(ccCem);
           const rowSand = Math.ceil(ccSand);
           const rowAgg = Math.ceil(ccAgg);
-          const rowRod = Object.values(ccRodDia).reduce((s, kg) => s + Math.round(kg), 0);
+          const rowRod = Math.round(ccRod);
           grandSecWet += ccWet;
           grandSecCem += rowCem;
           grandSecSand += rowSand;
           grandSecAgg += rowAgg;
-          grandSecRod += rowRod;
+          grandSecRod += ccRod;
           const diaStr = Object.keys(ccRodDia).sort((a,b)=>Number(a)-Number(b)).map(d=>`${d}mm: ${Math.round(ccRodDia[d])}kg`).join(', ');
           const labelDetail = names.length > 0 ? ` (${names.join(', ')})` : '';
           const oneVol = ccWet / Math.max(1, mult);
@@ -10461,7 +10523,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <td class="py-2.5 px-2 text-right tabular-nums">${grandSecCem.toLocaleString('en-IN')} Bags</td>
           <td class="py-2.5 px-2 text-right tabular-nums">${grandSecSand.toLocaleString('en-IN')} CFT</td>
           <td class="py-2.5 px-2 text-right tabular-nums">${grandSecAgg.toLocaleString('en-IN')} CFT</td>
-          <td class="py-2.5 px-2 text-right tabular-nums text-indigo-800">${grandSecRod.toLocaleString('en-IN')} kg</td>
+          <td class="py-2.5 px-2 text-right tabular-nums text-indigo-800">${Math.round(grandSecRod).toLocaleString('en-IN')} kg</td>
         </tr>
       `);
 
@@ -11120,11 +11182,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
       showToast('Generating PDF...');
 
       const canvasOpt = {
-        scale: 1.25,
+        scale: 1.15,
         backgroundColor: '#ffffff',
         useCORS: false,
         allowTaint: true,
-        imageTimeout: 800,
+        imageTimeout: 400,
         logging: false,
         scrollY: 0
       };
@@ -11150,15 +11212,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
         };
 
         const canvases = [];
-        const BATCH = 3;
+        const BATCH = 1;
         for (let i = 0; i < pages.length; i += BATCH) {
-          if (btn) btn.innerHTML = `<span>PDF (${Math.min(i + BATCH, pages.length)}/${pages.length})...</span>`;
-          const batchCanvases = await Promise.all(pages.slice(i, i + BATCH).map(renderPage));
-          canvases.push(...batchCanvases);
+          if (btn) btn.innerHTML = `<span>PDF (${i + 1}/${pages.length})...</span>`;
+          await new Promise((r) => setTimeout(r, 0));
+          const c = await renderPage(pages[i]);
+          canvases.push(c);
         }
 
         canvases.forEach((canvas, idx) => {
-          const imgData = canvas.toDataURL('image/jpeg', 0.86);
+          const imgData = canvas.toDataURL('image/jpeg', 0.82);
           const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
           const wMm = canvas.width * ratio;
           const hMm = canvas.height * ratio;
@@ -11417,7 +11480,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
 
       ['ratePileRft', 'ratePileQuickSqft', 'rateBoundaryRft', 'rateLiftBase', 'rateLiftFloor'].forEach((id) => {
-        if (el(id)) el(id).addEventListener('input', () => { calculateEstimate(); saveDraftState(); });
+        if (el(id)) el(id).addEventListener('input', () => { scheduleCalculateEstimate(140); });
       });
 
 
@@ -11639,7 +11702,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       });
 
       // BOQ Filter & Custom Item
-      el('boqSearch').addEventListener('input', renderBoqTable);
+      let __boqSearchT = null; el('boqSearch').addEventListener('input', () => { clearTimeout(__boqSearchT); __boqSearchT = setTimeout(renderBoqTable, 80); });
       el('boqCategoryFilter').addEventListener('change', renderBoqTable);
 
       el('boqTableBody').addEventListener('click', (e) => {
@@ -11674,7 +11737,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       // Header Actions & Modal
       if (el('btnSaveProject')) if(el('btnSaveProject')) el('btnSaveProject').addEventListener('click', saveCurrentProject);
       if (el('btnDashSaveProject')) el('btnDashSaveProject').addEventListener('click', saveCurrentProject);
-      if (el('projectCodeInput')) el('projectCodeInput').addEventListener('input', () => { saveDraftState(); });
+      if (el('projectCodeInput')) el('projectCodeInput').addEventListener('input', () => { scheduleSaveDraft(500); });
       el('btnPresets').addEventListener('click', openProjectsModal);
       el('btnCloseModal').addEventListener('click', closeProjectsModal);
       if (el('btnDownloadPdf')) el('btnDownloadPdf').addEventListener('click', downloadDirectPdf);
@@ -11704,7 +11767,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       });
 
       ['companyName', 'companyAddress', 'clientName', 'projectLocation'].forEach((cid) => {
-        el(cid).addEventListener('input', calculateEstimate);
+        el(cid).addEventListener('input', () => scheduleCalculateEstimate(150));
       });
 
       el('companyLogoInput').addEventListener('change', (e) => {
@@ -13925,7 +13988,7 @@ function exportTabPdf(tabType) {
       if ($q('btn-share-pdf')) $q('btn-share-pdf').addEventListener('click', () => {
         const sheet = $q('document-sheet');
         if (window.html2pdf && sheet) {
-          window.html2pdf().from(sheet).set({ margin: 8, filename: `${currentDoc.docNumber || 'EngiCore'}.pdf`, html2canvas: { scale: 2, useCORS: true } }).save();
+          window.html2pdf().from(sheet).set({ margin: 8, filename: `${currentDoc.docNumber || 'EngiCore'}.pdf`, html2canvas: { scale: 1.35, useCORS: false, allowTaint: true, imageTimeout: 400, logging: false } }).save();
         } else {
           window.print();
         }
@@ -15984,5 +16047,50 @@ function exportTabPdf(tabType) {
   }
 })();
 </script>
+
+  <!-- Floating Save & Live Auto-Save Dock -->
+  <div id="floatingSaveDock" class="no-print fixed bottom-20 md:bottom-6 right-3 sm:right-6 z-40 flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-slate-200 shadow-lg rounded-full pl-3 pr-1.5 py-1.5 transition hover:shadow-xl">
+    <span id="floatingAutoSaveDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Auto-save active"></span>
+    <span id="floatingAutoSaveText" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap hidden sm:inline">Live Auto-Save</span>
+    <button id="btnFloatingSave" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold shadow-sm transition cursor-pointer" title="Save current project">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      <span>Save</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      const btn = document.getElementById('btnFloatingSave');
+      const dot = document.getElementById('floatingAutoSaveDot');
+      const txt = document.getElementById('floatingAutoSaveText');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          if (typeof saveCurrentProject === 'function') saveCurrentProject();
+          if (typeof saveDraftState === 'function') saveDraftState();
+          if (txt) {
+            const now = new Date();
+            txt.textContent = 'Saved ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          }
+          if (dot) { dot.classList.remove('bg-amber-400', 'animate-pulse'); dot.classList.add('bg-emerald-500'); }
+        });
+      }
+      let autoSaveTimer = null;
+      const triggerLiveAutoSave = (ev) => {
+        if (!ev.target || !ev.target.matches('input, select, textarea')) return;
+        if (txt) txt.textContent = 'Saving...';
+        if (dot) { dot.classList.remove('bg-emerald-500'); dot.classList.add('bg-amber-400', 'animate-pulse'); }
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+          try {
+            if (typeof saveDraftState === 'function') saveDraftState();
+            const now = new Date();
+            if (txt) txt.textContent = 'Auto-saved ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            if (dot) { dot.classList.remove('bg-amber-400', 'animate-pulse'); dot.classList.add('bg-emerald-500'); }
+          } catch (e) {}
+        }, 1200);
+      };
+      document.addEventListener('input', triggerLiveAutoSave, true);
+      document.addEventListener('change', triggerLiveAutoSave, true);
+    })();
+  </script>
 </body>
 </html>
