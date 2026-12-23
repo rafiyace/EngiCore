@@ -3454,9 +3454,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
           { k: 'barDia', label: 'Rebar (mm)', type: 'select', opts: [10, 12, 16, 20], w: 'w-20' },
           { k: 'spacing', label: 'Spacing (in)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
           { k: 'mesh', label: 'Mesh', type: 'mesh', w: 'w-20' },
+          { k: 'edgeWall', label: 'Edge Form / Wall', type: 'footingEdgeWall', w: 'w-28' },
           { k: 'ratio', label: 'Ratio', type: 'ratio', w: 'w-20' }
         ],
-        defaultRow: { name: 'F1 (Corner)', footingType: 'single', nos: 4, l: 5, w: 5, tIn: 15, barDia: 12, spacing: 6, mesh: 1, ratio: '1:1.5:3' }
+        defaultRow: { name: 'F1 (Corner)', footingType: 'single', nos: 4, l: 5, w: 5, tIn: 15, barDia: 12, spacing: 6, mesh: 1, edgeWall: 'shutter', ratio: '1:1.5:3' }
       },
       {
         key: 'shortColumn',
@@ -4348,20 +4349,73 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const dIn = Math.max(0, Number(r.dIn) || 0);
         const h = Math.max(0, Number(r.hFt) || 0);
         const cov = cfg.colCoverIn;
+        const totalMult = Math.max(1, Number(mult) || 1);
+        const useUpperVar = !!(r.upperFloorVar && totalMult > 1);
+        const uFloors = useUpperVar ? Math.max(0, Math.min(totalMult, Math.floor(Number(r.varFloors) || 0))) : 0;
+        const lFloors = useUpperVar ? Math.max(0, totalMult - uFloors) : totalMult;
+        const baseNos = Math.max(0, Number(r.nos) || 0);
+        const pushSplitMain = (barMark, shapeStr, dia, barsPerCol, cutFt, fNote, floorCount) => {
+          const mNos = baseNos * floorCount;
+          if (mNos <= 0 || barsPerCol <= 0) return;
+          const totalBars = Math.round(mNos * barsPerCol);
+          const len = Math.max(0.1, Number(cutFt) || 0);
+          const totalLenFt = mNos * barsPerCol * len;
+          items.push({
+            catKey: 'custom',
+            element: elName,
+            barMark,
+            shape: shapeStr,
+            dia: Number(dia) || 16,
+            memberNos: mNos,
+            barsPerMember: barsPerCol,
+            totalBars,
+            cutLenFt: len,
+            totalLenFt,
+            weightKg: totalLenFt * rodKgPerFt(dia),
+            mult: Math.max(1, floorCount),
+            multLabel: floorCount < totalMult ? `×${floorCount}F` : (multLabel || ''),
+            formulaNote: fNote || ''
+          });
+        };
         const mainDia = Number(r.mainDia) || 16;
         const lapIn1 = getBnbcLapIn(mainDia, 'col', cfg.lapMode);
         const ded1 = bend90In(mainDia, 1);
         const cutMain1 = Math.max(0.5, h + (lapIn1 + cfg.colLBendIn - ded1) / 12);
-        pushBar('Main Vertical Bar', `${cfg.colLBendIn}" L-Bend + ${lapIn1.toFixed(0)}" Lap`, mainDia, Math.max(0, Number(r.mainNos) ?? 6), cutMain1,
-          `${h}' + ${lapIn1.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`);
         const mainNos2 = Math.max(0, Number(r.mainNos2) || 0);
-        if (mainNos2 > 0) {
-          const mainDia2 = Number(r.mainDia2) || 20;
-          const lapIn2 = getBnbcLapIn(mainDia2, 'col', cfg.lapMode);
-          const ded2 = bend90In(mainDia2, 1);
-          const cutMain2 = Math.max(0.5, h + (lapIn2 + cfg.colLBendIn - ded2) / 12);
-          pushBar('Main Vertical Bar (Type 2)', `${cfg.colLBendIn}" L-Bend + ${lapIn2.toFixed(0)}" Lap`, mainDia2, mainNos2, cutMain2,
-            `${h}' + ${lapIn2.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`);
+        const mainDia2 = Number(r.mainDia2) || 20;
+        const lapIn2 = getBnbcLapIn(mainDia2, 'col', cfg.lapMode);
+        const ded2 = bend90In(mainDia2, 1);
+        const cutMain2 = Math.max(0.5, h + (lapIn2 + cfg.colLBendIn - ded2) / 12);
+        if (useUpperVar && uFloors > 0) {
+          pushSplitMain(`Main Bar (Lower ${lFloors}F)`, `${cfg.colLBendIn}" L-Bend + ${lapIn1.toFixed(0)}" Lap`, mainDia, Math.max(0, Number(r.mainNos) ?? 6), cutMain1,
+            `${h}' + ${lapIn1.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`, lFloors);
+          if (mainNos2 > 0) {
+            pushSplitMain(`Main Bar Type 2 (Lower ${lFloors}F)`, `${cfg.colLBendIn}" L-Bend + ${lapIn2.toFixed(0)}" Lap`, mainDia2, mainNos2, cutMain2,
+              `${h}' + ${lapIn2.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`, lFloors);
+          }
+          const uNos1 = Math.max(0, Number(r.uMainNos1) ?? 0);
+          const uDia1 = Number(r.uMainDia1) || mainDia;
+          const uLap1 = getBnbcLapIn(uDia1, 'col', cfg.lapMode);
+          const uCut1 = Math.max(0.5, h + (uLap1 + cfg.colLBendIn - bend90In(uDia1, 1)) / 12);
+          if (uNos1 > 0) {
+            pushSplitMain(`Main Bar (Upper ${uFloors}F)`, `${cfg.colLBendIn}" L-Bend + ${uLap1.toFixed(0)}" Lap`, uDia1, uNos1, uCut1,
+              `${h}' + ${uLap1.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`, uFloors);
+          }
+          const uNos2 = Math.max(0, Number(r.uMainNos2) || 0);
+          if (uNos2 > 0) {
+            const uDia2 = Number(r.uMainDia2) || mainDia2;
+            const uLap2 = getBnbcLapIn(uDia2, 'col', cfg.lapMode);
+            const uCut2 = Math.max(0.5, h + (uLap2 + cfg.colLBendIn - bend90In(uDia2, 1)) / 12);
+            pushSplitMain(`Main Bar Type 2 (Upper ${uFloors}F)`, `${cfg.colLBendIn}" L-Bend + ${uLap2.toFixed(0)}" Lap`, uDia2, uNos2, uCut2,
+              `${h}' + ${uLap2.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`, uFloors);
+          }
+        } else {
+          pushBar('Main Vertical Bar', `${cfg.colLBendIn}" L-Bend + ${lapIn1.toFixed(0)}" Lap`, mainDia, Math.max(0, Number(r.mainNos) ?? 6), cutMain1,
+            `${h}' + ${lapIn1.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`);
+          if (mainNos2 > 0) {
+            pushBar('Main Vertical Bar (Type 2)', `${cfg.colLBendIn}" L-Bend + ${lapIn2.toFixed(0)}" Lap`, mainDia2, mainNos2, cutMain2,
+              `${h}' + ${lapIn2.toFixed(0)}" Lap + ${cfg.colLBendIn}" L-Bend`);
+          }
         }
         const sp = Math.max(2, Number(r.spacing) || 6);
         const tieDia = Number(r.tieDia) || 8;
@@ -4793,6 +4847,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const lenY = ((l * 12) / sp + 1) * w;
         const totalLen = nos * mesh * (lenX + lenY);
         addRod(Number(r.barDia) || 12, totalLen * rodKgPerFt(Number(r.barDia) || 12));
+        if (r.edgeWall === 'brick5' || r.edgeWall === 'brick10') {
+          const tFt = Math.max(0, Number(r.tIn) || 0) / 12;
+          const wallFt = r.edgeWall === 'brick10' ? (10 / 12) : (5 / 12);
+          const masCft = nos * 2 * (l + w + 2 * wallFt) * tFt * wallFt;
+          if (masCft > 0) {
+            masonrySqft = nos * 2 * (l + w) * tFt;
+            masonryBricks = Math.round((masCft / 0.0868) * 1.05);
+            const masDry = masCft * 0.25 * 1.33;
+            masonryCem = (masDry / 6) / 1.25;
+            masonrySand = masDry * (5 / 6);
+          }
+        }
       } else if (catKey === 'shortColumn') {
         const isRound = r.shape === 'round';
         const bIn = Math.max(0, Number(r.bIn) || 0);
@@ -5477,6 +5543,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       if (activeCategories.footing !== false) {
         (structuralData.footing || []).forEach((r, idx) => {
+          if (r.edgeWall === 'brick5' || r.edgeWall === 'brick10') return;
           const nos = Math.max(0, Number(r.nos) || 0);
           const l = Math.max(0, Number(r.l) || 0);
           const w = Math.max(0, Number(r.w) || 0);
@@ -6322,6 +6389,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       const byCustomCategory = [];
       let customMasonryBricks = 0, customMasonryCem = 0, customMasonrySand = 0, customMasonrySqft = 0, customPlasterSqft = 0;
+      if (activeCategories.footing !== false) {
+        const ftMult = getCategoryMultiplier('footing');
+        let ftMasCemRaw = 0, ftMasSandRaw = 0;
+        (structuralData.footing || []).forEach((r) => {
+          const res = computeRowResult('footing', r);
+          if (res.masonryBricks > 0) {
+            customMasonrySqft += res.masonrySqft * ftMult;
+            customMasonryBricks += Math.round(res.masonryBricks * ftMult);
+            ftMasCemRaw += res.masonryCem * ftMult;
+            ftMasSandRaw += res.masonrySand * ftMult;
+          }
+        });
+        customMasonryCem += Math.ceil(ftMasCemRaw);
+        customMasonrySand += Math.ceil(ftMasSandRaw);
+      }
       if (activeCategories.septicTank !== false) {
         const stMult = getCategoryMultiplier('septicTank');
         let stMasCemRaw = 0, stMasSandRaw = 0;
@@ -6349,11 +6431,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
             ccCem += res.cementBags * mult;
             ccSand += res.sandCft * mult;
             ccAgg += res.aggCft * mult;
-            Object.entries(res.rodByDia || {}).forEach(([dia, kg]) => {
-              if (kg > 0) {
-                ccRodByDia[dia] = (ccRodByDia[dia] || 0) + (kg * mult);
-              }
-            });
+            if (res.mode === 'col_rcc' && r.upperFloorVar && mult > 1) {
+              computeCustomRowBBS(cc, r, mult, mult > 1 ? `×${mult}F` : '').forEach((b) => {
+                if (b.weightKg > 0) {
+                  ccRodByDia[b.dia] = (ccRodByDia[b.dia] || 0) + b.weightKg;
+                }
+              });
+            } else {
+              Object.entries(res.rodByDia || {}).forEach(([dia, kg]) => {
+                if (kg > 0) {
+                  ccRodByDia[dia] = (ccRodByDia[dia] || 0) + (kg * mult);
+                }
+              });
+            }
 
           } else if (res.mode === 'macadam') {
             ccSand += res.sandCft * mult;
@@ -6971,6 +7061,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     if ((row[f.k] || 'single') === ft.v) opt.selected = true;
                     inp.appendChild(opt);
                   });
+                } else if (f.type === 'footingEdgeWall') {
+                  inp = document.createElement('select');
+                  [
+                    { v: 'shutter', t: 'Shuttering' },
+                    { v: 'brick5', t: '5" Brick Wall' },
+                    { v: 'brick10', t: '10" Brick Wall' }
+                  ].forEach((ew) => {
+                    const opt = document.createElement('option');
+                    opt.value = ew.v;
+                    opt.textContent = ew.t;
+                    if ((row[f.k] || 'shutter') === ew.v) opt.selected = true;
+                    inp.appendChild(opt);
+                  });
                 } else if (f.type === 'wallType') {
                   inp = document.createElement('select');
                   [
@@ -7022,6 +7125,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   if (cat.key === 'shortColumn') {
                     syncAutoColumnsFromShortCol();
                     if (f.type === 'colShape' || inp.tagName === 'SELECT') renderStructuralSections();
+                  } else if (cat.key === 'footing' && f.type === 'footingEdgeWall') {
+                    renderStructuralSections();
                   } else if (cat.key === 'roofSlab' || cat.key === 'roofBeam') {
                     syncAutoColumnHeights();
                     if (inp.tagName === 'SELECT') renderStructuralSections();
@@ -7520,6 +7625,30 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     </tr>
                   </tbody>
                 </table>
+                ${(() => {
+                  const multF = cc.perFloor ? getCurrentFloorsCount() : 1;
+                  const uOn = !!r.upperFloorVar;
+                  const uF = Math.max(0, Math.min(multF, Math.floor(Number(r.varFloors) || 0)));
+                  const lF = Math.max(0, multF - uF);
+                  const uN1 = r.uMainNos1 !== undefined ? r.uMainNos1 : Math.max(4, (Number(r.mainNos) || 6) - 2);
+                  const uD1 = Number(r.uMainDia1) || Number(r.mainDia) || 16;
+                  const uN2 = r.uMainNos2 !== undefined ? r.uMainNos2 : 0;
+                  const uD2 = Number(r.uMainDia2) || Number(r.mainDia2) || 16;
+                  return `<div class="px-3 py-1.5 bg-indigo-50/70 border-t border-indigo-100 flex flex-wrap items-center gap-2 text-[11px] no-print">
+                    <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-900 cursor-pointer">
+                      <input type="checkbox" data-cc-col-uvar="${ccIdx}-${rIdx}" ${uOn ? 'checked' : ''} class="w-3.5 h-3.5 accent-indigo-600 rounded" />
+                      <span>Upper Floor Bar Variation (উপরের তলায় রড ভিন্নতা)</span>
+                    </label>
+                    ${uOn ? `
+                      <label class="inline-flex items-center gap-1 text-slate-700"><span>Upper Floors:</span><input type="number" step="1" min="1" max="${Math.max(1, multF)}" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="varFloors" value="${uF || 1}" class="w-12 px-1.5 py-0.5 rounded border border-indigo-300 bg-white tabular-nums" /></label>
+                      <label class="inline-flex items-center gap-1 text-slate-700"><span>Main1:</span><input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainNos1" value="${uN1}" class="w-12 px-1.5 py-0.5 rounded border border-indigo-300 bg-white tabular-nums" /></label>
+                      <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainDia1" class="px-1 py-0.5 rounded border border-indigo-300 bg-white text-[11px]">${[12,16,20,25].map(d => `<option value="${d}" ${uD1===d?'selected':''}>${d}mm</option>`).join('')}</select>
+                      <label class="inline-flex items-center gap-1 text-slate-700"><span>Main2:</span><input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainNos2" value="${uN2}" class="w-12 px-1.5 py-0.5 rounded border border-indigo-300 bg-white tabular-nums" /></label>
+                      <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainDia2" class="px-1 py-0.5 rounded border border-indigo-300 bg-white text-[11px]">${[12,16,20,25].map(d => `<option value="${d}" ${uD2===d?'selected':''}>${d}mm</option>`).join('')}</select>
+                      <span class="px-1.5 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 font-semibold">${multF > 1 ? `Lower ${lF}F • Upper ${uF}F (Total ${multF}F)` : 'Check "All Floors" above to split floors'}</span>
+                    ` : ''}
+                  </div>`;
+                })()}
               `;
             } else if (r.mode === 'rcc') {
               rowEl.className = 'overflow-x-auto rounded-xl border border-slate-200 bg-white';
@@ -7862,6 +7991,28 @@ Check your Browserslist config to be sure that your targets are set up correctly
             renderStructuralSections();
             calculateEstimate();
           }
+        });
+      });
+
+      container.querySelectorAll('[data-cc-col-uvar]').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const [idxStr, rIdxStr] = String(chk.dataset.ccColUvar || '').split('-');
+          const idx = Number(idxStr);
+          const rIdx = Number(rIdxStr);
+          const cc = customCategories[idx];
+          const r = cc && cc.items[rIdx];
+          if (!r) return;
+          r.upperFloorVar = chk.checked;
+          if (chk.checked) {
+            const multF = cc.perFloor ? getCurrentFloorsCount() : 1;
+            if (!r.varFloors || Number(r.varFloors) <= 0) r.varFloors = Math.max(1, Math.floor(multF / 2));
+            if (r.uMainNos1 === undefined) r.uMainNos1 = Math.max(4, (Number(r.mainNos) || 6) - 2);
+            if (!r.uMainDia1) r.uMainDia1 = Number(r.mainDia) || 16;
+            if (r.uMainNos2 === undefined) r.uMainNos2 = 0;
+            if (!r.uMainDia2) r.uMainDia2 = Number(r.mainDia2) || 16;
+          }
+          renderStructuralSections();
+          calculateEstimate();
         });
       });
 
