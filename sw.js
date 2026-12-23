@@ -1,4 +1,4 @@
-const CACHE_NAME = 'engicore-pwa-v4';
+const CACHE_NAME = 'engicore-pwa-v5';
 const ASSETS = [
   './',
   './index.html',

@@ -533,19 +533,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <p class="text-[11px] text-slate-500 mt-1">1 Katha = 720 Sq.Ft | 1 Decimal = 435.6 Sq.Ft</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label for="floors" class="block text-xs font-semibold text-slate-600 mb-1">Total Floors</label>
-            <input id="floors" type="number" min="1" max="40" value="4" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
+            <label for="basements" class="block text-xs font-semibold text-slate-600 mb-1">Basements (B)</label>
+            <input id="basements" type="number" min="0" max="5" value="0" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
+          </div>
+          <div>
+            <label for="floors" class="block text-xs font-semibold text-slate-600 mb-1">Floors (G+)</label>
+            <input id="floors" type="number" min="1" max="40" value="4" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
           </div>
           <div>
             <label for="foundationType" class="block text-xs font-semibold text-slate-600 mb-1">Foundation Type</label>
-            <select id="foundationType" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <select id="foundationType" class="w-full px-2 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
               <option value="shallow" selected>Shallow Footing</option>
               <option value="mat">Mat / Raft</option>
               <option value="pile">Pile Foundation</option>
             </select>
           </div>
+        </div>
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-indigo-50/80 border border-indigo-200/80 text-xs">
+          <span class="font-medium text-slate-600">Building Storey Format:</span>
+          <span id="storeyCodeBadge" class="font-bold text-indigo-800 tabular-nums">G+3 (4 Stories)</span>
         </div>
 
 
@@ -3595,20 +3603,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
       {
         key: 'septicTank',
         title: '10. Septic Tank (Concrete & Rebar — Multiple)',
-        badge: 'RCC Walls, Bottom & Top Slab',
+        badge: 'Outer Size • Brick/RCC Walls + Slabs',
         fields: [
           { k: 'name', label: 'Tank Name', type: 'text', w: 'w-24' },
-          { k: 'nos', label: 'Nos', type: 'number', step: '1', min: '0', w: 'w-16' },
+          { k: 'nos', label: 'Nos', type: 'number', step: '1', min: '0', w: 'w-14' },
           { k: 'wallType', label: 'Wall Type', type: 'wallType', w: 'w-28' },
-          { k: 'l', label: 'Inner Length (ft)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
-          { k: 'w', label: 'Inner Width (ft)', type: 'number', step: '0.5', min: '2', w: 'w-20' },
-          { k: 'h', label: 'Depth (ft)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
-          { k: 'tIn', label: 'Thickness (in)', type: 'number', step: '1', min: '5', w: 'w-20' },
-          { k: 'barDia', label: 'Rebar (mm)', type: 'select', opts: [10, 12], w: 'w-20' },
-          { k: 'spacing', label: 'Spacing (in)', type: 'number', step: '0.5', min: '4', w: 'w-20' },
+          { k: 'l', label: 'Outer Length (ft)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
+          { k: 'w', label: 'Outer Width (ft)', type: 'number', step: '0.5', min: '2', w: 'w-20' },
+          { k: 'h', label: 'Depth (ft)', type: 'number', step: '0.5', min: '3', w: 'w-16' },
+          { k: 'outerWallIn', label: 'Out Wall (in)', type: 'number', step: '1', min: '0', w: 'w-18' },
+          { k: 'partWallIn', label: 'In Part. (in)', type: 'number', step: '1', min: '0', w: 'w-18' },
+          { k: 'tIn', label: 'Slab (in)', type: 'number', step: '1', min: '4', w: 'w-16' },
+          { k: 'barDia', label: 'Rebar (mm)', type: 'select', opts: [10, 12], w: 'w-18' },
+          { k: 'spacing', label: 'Spacing (in)', type: 'number', step: '0.5', min: '4', w: 'w-18' },
           { k: 'ratio', label: 'Ratio', type: 'ratio', w: 'w-20' }
         ],
-        defaultRow: { name: 'Main Septic Tank', nos: 1, wallType: 'rcc', l: 12, w: 6, h: 7, tIn: 6, barDia: 10, spacing: 6, ratio: '1:1.5:3' }
+        defaultRow: { name: 'Main Septic Tank', nos: 1, wallType: 'brick', l: 12, w: 6, h: 7, outerWallIn: 10, partWallIn: 5, tIn: 6, barDia: 10, spacing: 6, ratio: '1:1.5:3' }
       }
     ];
 
@@ -3668,6 +3678,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       { label: 'Shore Pile / Sheet Piling (Basement)', mode: 'rcc', item: { name: 'Shore Pile / Retaining Bracing', mode: 'rcc', nos: 24, l: 1.5, w: 1.5, h: 30, ratio: '1:1.5:3', mainDia: 16, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1 } },
       { label: 'Dewatering & Submersible Pump', mode: 'qty', item: { name: 'Dewatering (Well-point / Pump)', mode: 'qty', qty: 30, unit: 'Days', rate: 4500 } },
       { label: 'Basement Waterproofing & Water-Stopper', mode: 'qty', item: { name: 'Waterproofing Membrane & Water-Stopper', mode: 'qty', qty: 2500, unit: 'Sq.Ft', rate: 65 } },
+      { label: 'Foundation / Plinth Brickwork (Optional)', mode: 'masonry', item: { name: 'Foundation / Plinth Brickwork', mode: 'masonry', nos: 1, l: 100, w: 0, wallSides: '1', h: 3, deductSqft: 0, wallIn: 10, plasterSides: 0 } },
       { label: 'Brick Flat Soling (BFS)', mode: 'bfs', item: { name: 'Brick Flat Soling (under Footing/Mat)', mode: 'bfs', bricksPerSft: 3.1, sandPerSft: 0.05, autoSft: true, manualSft: 0 } },
       { label: 'Pile Load & Integrity Test (PIT)', mode: 'qty', item: { name: 'Static Pile Load Test & PIT', mode: 'qty', qty: 2, unit: 'Nos', rate: 150000 } },
       { label: 'Anti-Termite Soil Treatment', mode: 'qty', item: { name: 'Anti-Termite Chemical Treatment', mode: 'qty', qty: 1440, unit: 'Sq.Ft', rate: 18 } },
@@ -4238,13 +4249,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
         pushBar('Binder / Dist. Bar', 'Transverse + 2× L-Bend', binderDia, binderBars, cutBindFt,
           `1.35×${w}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${bindDed > 0 ? ` - ${bindDed.toFixed(1)}" (4d)` : ''}`);
       } else if (catKey === 'septicTank') {
-        const l = Number(r.l) || 0;
-        const w = Number(r.w) || 0;
+        const outL = Number(r.l) || 0;
+        const outW = Number(r.w) || 0;
         const h = Number(r.h) || 0;
         const tIn = Number(r.tIn) || 6;
         const t = tIn / 12;
-        const outL = l + 2 * t;
-        const outW = w + 2 * t;
+        const ow = (Number(r.outerWallIn) || tIn) / 12;
+        const l = Math.max(0, outL - 2 * ow);
+        const w = Math.max(0, outW - 2 * ow);
         const sp = Math.max(2, Number(r.spacing) || 6);
         const dia = Number(r.barDia) || 10;
         const cov = cfg.gradeBeamCoverIn;
@@ -4656,7 +4668,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         { id: 'st-1', name: 'Main Stair (1 Floor)', nos: 1, lenFt: 22, wFt: 4, tIn: 6, steps: 20, riserIn: 6, treadIn: 10, mainDia: 12, mainSpacing: 6, binderDia: 10, binderSpacing: 6, ratio: '1:1.5:3' }
       ],
       septicTank: [
-        { id: 'sp-1', name: 'Main Septic Tank', nos: 1, wallType: 'rcc', l: 12, w: 6, h: 7, tIn: 6, barDia: 10, spacing: 6, ratio: '1:1.5:3' }
+        { id: 'sp-1', name: 'Main Septic Tank', nos: 1, wallType: 'brick', l: 12, w: 6, h: 7, outerWallIn: 10, partWallIn: 5, tIn: 6, barDia: 10, spacing: 6, ratio: '1:1.5:3' }
       ]
     };
 
@@ -4830,12 +4842,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
         addRod(mainDia, mainTotalLen * rodKgPerFt(mainDia));
         addRod(binderDia, binderTotalLen * rodKgPerFt(binderDia));
       } else if (catKey === 'septicTank') {
-        const l = Number(r.l) || 0;
-        const w = Number(r.w) || 0;
+        const outL = Number(r.l) || 0;
+        const outW = Number(r.w) || 0;
         const h = Number(r.h) || 0;
         const t = (Number(r.tIn) || 6) / 12;
-        const outL = l + 2 * t;
-        const outW = w + 2 * t;
+        const owIn = r.outerWallIn !== undefined && r.outerWallIn !== '' ? Math.max(0, Number(r.outerWallIn)) : 10;
+        const pwIn = r.partWallIn !== undefined && r.partWallIn !== '' ? Math.max(0, Number(r.partWallIn)) : 5;
+        const ow = owIn / 12;
+        const pw = pwIn / 12;
+        const inL = Math.max(0, outL - 2 * ow);
+        const inW = Math.max(0, outW - 2 * ow);
         const slabsVol = 2 * outL * outW * t;
         const sp = Math.max(2, Number(r.spacing) || 6);
         if (r.wallType === 'brick') {
@@ -4843,23 +4859,32 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const slabSurfaceSqft = nos * (2 * outL * outW);
           const totalLen = slabSurfaceSqft * ((12 / sp) * 2);
           addRod(Number(r.barDia) || 10, totalLen * rodKgPerFt(Number(r.barDia) || 10));
-          masonrySqft = nos * 2 * (l + w) * h;
-          masonryBricks = Math.round(((masonrySqft * (10 / 12)) / 0.0868) * 1.05);
-          const masDry = masonrySqft * (10 / 12) * 0.25 * 1.33;
+          const outerWallVol = ow > 0 ? 2 * (outL + inW) * h * ow : 0;
+          const partWallVol = pw > 0 ? inW * h * pw : 0;
+          const totalMasonryCft = nos * (outerWallVol + partWallVol);
+          const outerWallSqft = ow > 0 ? 2 * (outL + inW) * h : 0;
+          const partWallSqft = pw > 0 ? inW * h : 0;
+          masonrySqft = nos * (outerWallSqft + partWallSqft);
+          masonryBricks = Math.round((totalMasonryCft / 0.0868) * 1.05);
+          const masDry = totalMasonryCft * 0.25 * 1.33;
           const masCem = (masDry / 6) / 1.25;
           const masSand = masDry * (5 / 6);
-          plasterSqft = masonrySqft * 2;
+          plasterSqft = nos * (2 * outerWallSqft + 2 * partWallSqft);
           const plDry = plasterSqft * (0.5 / 12) * 1.33;
           const plCem = (plDry / 6) / 1.25;
           const plSand = plDry * (5 / 6);
           masonryCem = masCem + plCem;
           masonrySand = masSand + plSand;
+          r._lastMasonryCft = totalMasonryCft;
         } else {
-          const wallsVol = 2 * (outL + w) * h * t;
-          wetCft = nos * (slabsVol + wallsVol);
-          const surfaceSqft = nos * (2 * outL * outW + 2 * (l + w) * h);
+          const rccInW = Math.max(0, outW - 2 * t);
+          const wallsVol = 2 * (outL + rccInW) * h * t;
+          const partVol = pw > 0 ? rccInW * h * pw : 0;
+          wetCft = nos * (slabsVol + wallsVol + partVol);
+          const surfaceSqft = nos * (2 * outL * outW + 2 * (outL + rccInW) * h + (pw > 0 ? rccInW * h : 0));
           const totalLen = surfaceSqft * ((12 / sp) * 2);
           addRod(Number(r.barDia) || 10, totalLen * rodKgPerFt(Number(r.barDia) || 10));
+          r._lastMasonryCft = 0;
         }
       }
 
@@ -4911,8 +4936,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         (structuralData.septicTank || []).forEach((st) => {
           const nos = Math.max(0, Number(st.nos) || 0);
           const t = (Number(st.tIn) || 6) / 12;
-          const l = (Number(st.l) || 0) + 2 * t + clr;
-          const w = (Number(st.w) || 0) + 2 * t + clr;
+          const l = (Number(st.l) || 0) + clr;
+          const w = (Number(st.w) || 0) + clr;
           const stDepth = (Number(st.h) || 0) + 2 * t;
           const cft = nos * l * w * stDepth;
           if (cft > 0) items.push({ name: (st.name || 'Septic Tank'), nos, l, w, depth: stDepth, cft });
@@ -4940,6 +4965,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
     let perFloorCategories = { roofSlab: true, roofBeam: true, staircase: true };
     let polytheneOpts = { footing: true, gradeBeam: true, floorSlab: true, roofSlab: false, septicTank: false };
     let consumablesOpts = { showCost: false, addToBoq: false, wireRate: 135, nailsRate: 140, polyRate: 180 };
+
+    function formatStoreyCode(basements, floors) {
+      const b = Math.max(0, parseInt(basements, 10) || 0);
+      const f = Math.max(1, parseInt(floors, 10) || 1);
+      const bPart = b === 0 ? '' : (b === 1 ? 'B+' : `${b}B+`);
+      const gPart = f === 1 ? 'G' : `G+${f - 1}`;
+      const total = b + f;
+      return `${bPart}${gPart} (${total} ${total === 1 ? 'Storey' : 'Total'})`;
+    }
+
+    function updateStoreyCodeBadge() {
+      const badge = el('storeyCodeBadge');
+      if (!badge) return;
+      const b = el('basements') ? (parseInt(el('basements').value, 10) || 0) : 0;
+      const f = el('floors') ? (parseInt(el('floors').value, 10) || 1) : 1;
+      badge.textContent = formatStoreyCode(b, f);
+    }
 
     function getCurrentFloorsCount() {
       const fEl = el('floors');
@@ -6301,6 +6343,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
           } else {
             ccCost += res.cost * mult;
           }
+          if (/ramp|driveway/i.test(r.name || '') && r.rampBrickWall) {
+            const rs = Number(r.rampRise) >= 0 && r.rampRise !== '' && r.rampRise !== undefined ? Number(r.rampRise) : 0;
+            const bwNos = Math.max(0, Number(r.rampBwNos) || 1);
+            const bwIn = Math.max(0, Number(r.rampBwIn) || 10);
+            const bwH = (r.rampBwH !== undefined && r.rampBwH !== '') ? Math.max(0, Number(r.rampBwH)) : (rs / 2);
+            const bwW = Math.max(0, Number(r.w) || 0);
+            const bwCft = bwNos * bwW * bwH * (bwIn / 12) * mult;
+            if (bwCft > 0) {
+              const bwSqft = bwNos * bwW * bwH * mult;
+              customMasonrySqft += bwSqft;
+              customMasonryBricks += Math.round((bwCft / 0.0868) * 1.05);
+              const bwDry = bwCft * 0.25 * 1.33;
+              customMasonryCem += Math.ceil((bwDry / 6) / 1.25);
+              customMasonrySand += Math.ceil(bwDry * (5 / 6));
+            }
+          }
         });
         if ((cc.items || []).some((it) => it.mode === 'masonry')) {
           const mSum = computeMasonryCategorySummary(cc);
@@ -6940,7 +6998,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
               tdVol.className = 'py-1.5 px-2 text-right font-semibold tabular-nums text-slate-800 whitespace-nowrap';
               tdVol.dataset.cell = 'vol';
               if (cat.key === 'septicTank' && res.masonryBricks > 0) {
-                tdVol.innerHTML = `${res.wetCft.toFixed(1)}<div class="text-[10px] text-amber-700 font-semibold">Bricks: ${res.masonryBricks.toLocaleString('en-IN')} Nos</div>`;
+                const mCft = Number(row._lastMasonryCft) || 0;
+                tdVol.innerHTML = `${res.wetCft.toFixed(1)}<div class="text-[10px] text-amber-700 font-semibold">Wall: ${mCft.toFixed(1)} CFT • ${res.masonryBricks.toLocaleString('en-IN')} Bricks</div>`;
               } else {
                 tdVol.textContent = (cat.key === 'excavation' ? res.excCft : res.wetCft).toFixed(1);
               }
@@ -7431,6 +7490,25 @@ Check your Browserslist config to be sure that your targets are set up correctly
                               <label class="flex items-center gap-0.5 text-slate-700"><span>Rise</span><input type="number" step="0.25" min="0" data-cc-ramp-rise="${ccIdx}-${rIdx}" value="${r.rampRise !== undefined ? r.rampRise : ''}" placeholder="0" class="w-11 px-1 py-0.5 rounded border border-slate-300 bg-white tabular-nums" /></label>
                             </div>
                             <div id="rampSlopeBadge-${ccIdx}-${rIdx}" class="font-semibold ${badgeCls} tabular-nums">${rs > 0 ? `Slope L: ${sl.toFixed(2)}' • ${ratioStr} (${pct.toFixed(1)}%)` : 'Enter Run & Rise (ft)'}</div>
+                            <label class="pt-0.5 flex items-center gap-1 text-[10px] font-semibold text-amber-800 cursor-pointer border-t border-indigo-200/70">
+                              <input type="checkbox" data-cc-ramp-bw-chk="${ccIdx}-${rIdx}" ${r.rampBrickWall ? 'checked' : ''} class="rounded accent-amber-600" />
+                              <span>Under-Ramp Wall (Width-wise)</span>
+                            </label>
+                            ${r.rampBrickWall ? (() => {
+                              const bwNos = Math.max(0, Number(r.rampBwNos) || 1);
+                              const bwIn = Math.max(0, Number(r.rampBwIn) || 10);
+                              const autoAvgH = rs > 0 ? rs / 2 : 0;
+                              const bwH = (r.rampBwH !== undefined && r.rampBwH !== '') ? Math.max(0, Number(r.rampBwH)) : autoAvgH;
+                              const bwW = Number(r.w) || 0;
+                              const bwCft = bwNos * bwW * bwH * (bwIn / 12);
+                              const bwBricks = Math.round((bwCft / 0.0868) * 1.05);
+                              return `<div class="flex flex-wrap items-center gap-1 text-slate-700">
+                                <label class="flex items-center gap-0.5"><span>Nos</span><input type="number" step="1" min="1" data-cc-ramp-bw-nos="${ccIdx}-${rIdx}" value="${bwNos}" class="w-9 px-1 py-0.5 rounded border border-slate-300 bg-white tabular-nums" /></label>
+                                <label class="flex items-center gap-0.5"><span>in</span><input type="number" step="1" min="3" data-cc-ramp-bw-in="${ccIdx}-${rIdx}" value="${bwIn}" class="w-9 px-1 py-0.5 rounded border border-slate-300 bg-white tabular-nums" /></label>
+                                <label class="flex items-center gap-0.5" title="Leave blank for Rise/2"><span>AvgH</span><input type="number" step="0.25" min="0" data-cc-ramp-bw-h="${ccIdx}-${rIdx}" value="${r.rampBwH !== undefined ? r.rampBwH : ''}" placeholder="${autoAvgH > 0 ? autoAvgH.toFixed(2) : '0'}" class="w-11 px-1 py-0.5 rounded border border-slate-300 bg-white tabular-nums" /></label>
+                              </div>
+                              <div id="rampBwBadge-${ccIdx}-${rIdx}" class="font-semibold text-amber-800 tabular-nums">Wall: ${bwCft.toFixed(1)} CFT • ${bwBricks.toLocaleString('en-IN')} Bricks</div>`;
+                            })() : ''}
                           </div>`;
                         })() : ''}
                       </td>
@@ -7768,11 +7846,60 @@ Check your Browserslist config to be sure that your targets are set up correctly
               badgeEl.className = `font-semibold tabular-nums ${pct > 16.7 ? 'text-rose-700' : (pct > 12.5 ? 'text-amber-700' : 'text-emerald-700')}`;
               badgeEl.textContent = riseVal > 0 ? `Slope L: ${slopeLen.toFixed(2)}' • ${ratioStr} (${pct.toFixed(1)}%)` : `Flat L: ${slopeLen.toFixed(2)}'`;
             }
+            const bwBadge = el(`rampBwBadge-${idx}-${rIdx}`);
+            if (bwBadge && r.rampBrickWall) {
+              const bwNos = Math.max(0, Number(r.rampBwNos) || 1);
+              const bwIn = Math.max(0, Number(r.rampBwIn) || 10);
+              const bwH = (r.rampBwH !== undefined && r.rampBwH !== '') ? Math.max(0, Number(r.rampBwH)) : (riseVal / 2);
+              const bwCft = bwNos * (Number(r.w) || 0) * bwH * (bwIn / 12);
+              const bwBricks = Math.round((bwCft / 0.0868) * 1.05);
+              bwBadge.textContent = `Wall: ${bwCft.toFixed(1)} CFT • ${bwBricks.toLocaleString('en-IN')} Bricks`;
+            }
             calculateEstimate();
           } else if (badgeEl) {
             badgeEl.className = 'font-semibold text-slate-600 tabular-nums';
             badgeEl.textContent = 'Enter Run & Rise (ft)';
           }
+        });
+      });
+
+      container.querySelectorAll('[data-cc-ramp-bw-chk]').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const [idxStr, rIdxStr] = String(chk.dataset.ccRampBwChk || '').split('-');
+          const idx = Number(idxStr), rIdx = Number(rIdxStr);
+          const r = customCategories[idx] && customCategories[idx].items[rIdx];
+          if (!r) return;
+          r.rampBrickWall = chk.checked;
+          if (chk.checked) {
+            if (!r.rampBwNos) r.rampBwNos = 1;
+            if (!r.rampBwIn) r.rampBwIn = 10;
+          }
+          renderStructuralSections();
+          calculateEstimate();
+        });
+      });
+
+      container.querySelectorAll('[data-cc-ramp-bw-nos], [data-cc-ramp-bw-in], [data-cc-ramp-bw-h]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const rawKey = inp.dataset.ccRampBwNos || inp.dataset.ccRampBwIn || inp.dataset.ccRampBwH || '';
+          const [idxStr, rIdxStr] = String(rawKey).split('-');
+          const idx = Number(idxStr), rIdx = Number(rIdxStr);
+          const r = customCategories[idx] && customCategories[idx].items[rIdx];
+          if (!r) return;
+          if (inp.dataset.ccRampBwNos !== undefined) r.rampBwNos = Math.max(0, parseFloat(inp.value) || 0);
+          else if (inp.dataset.ccRampBwIn !== undefined) r.rampBwIn = Math.max(0, parseFloat(inp.value) || 0);
+          else r.rampBwH = inp.value.trim() === '' ? '' : Math.max(0, parseFloat(inp.value) || 0);
+          const bwBadge = el(`rampBwBadge-${idx}-${rIdx}`);
+          if (bwBadge) {
+            const rs = Number(r.rampRise) >= 0 && r.rampRise !== '' && r.rampRise !== undefined ? Number(r.rampRise) : 0;
+            const bwNos = Math.max(0, Number(r.rampBwNos) || 1);
+            const bwIn = Math.max(0, Number(r.rampBwIn) || 10);
+            const bwH = (r.rampBwH !== undefined && r.rampBwH !== '') ? Math.max(0, Number(r.rampBwH)) : (rs / 2);
+            const bwCft = bwNos * (Number(r.w) || 0) * bwH * (bwIn / 12);
+            const bwBricks = Math.round((bwCft / 0.0868) * 1.05);
+            bwBadge.textContent = `Wall: ${bwCft.toFixed(1)} CFT • ${bwBricks.toLocaleString('en-IN')} Bricks`;
+          }
+          calculateEstimate();
         });
       });
 
@@ -8012,7 +8139,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const volCell = tr.querySelector('[data-cell="vol"], .vol-cell');
       if (volCell) {
         if (catKey === 'septicTank' && res.masonryBricks > 0) {
-          volCell.innerHTML = `${res.wetCft.toFixed(1)}<div class="text-[10px] text-amber-700 font-semibold">Bricks: ${res.masonryBricks.toLocaleString('en-IN')} Nos</div>`;
+          const mCft = Number(row._lastMasonryCft) || 0;
+          volCell.innerHTML = `${res.wetCft.toFixed(1)}<div class="text-[10px] text-amber-700 font-semibold">Wall: ${mCft.toFixed(1)} CFT • ${res.masonryBricks.toLocaleString('en-IN')} Bricks</div>`;
         } else {
           volCell.textContent = (catKey === 'excavation' ? res.excCft : res.wetCft).toFixed(1);
         }
@@ -9132,7 +9260,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
           areaUnit: d.areaUnit,
           areaValue: d.areaValue,
           groundCoverage: d.groundCoverage,
-          floors: d.floors,
+          basements: el('basements') ? (parseInt(el('basements').value, 10) || 0) : 0,
+          basements: el('basements') ? (parseInt(el('basements').value, 10) || 0) : 0,
+        floors: d.floors,
           foundationType: d.foundationType,
           boundaryRft: d.boundaryRft,
           contingencyPct: d.contingencyPct,
@@ -9191,7 +9321,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (p.areaUnit) el('areaUnit').value = p.areaUnit;
         if (p.areaValue) el('areaValue').value = p.areaValue;
         if (p.groundCoverage) el('groundCoverage').value = p.groundCoverage;
+        if (p.basements !== undefined && el('basements')) el('basements').value = p.basements;
         if (p.floors) el('floors').value = p.floors;
+        updateStoreyCodeBadge();
         if (p.foundationType) el('foundationType').value = p.foundationType;
         if (p.boundaryRft !== undefined) el('boundaryRft').value = p.boundaryRft;
         if (p.contingencyPct !== undefined) el('contingencyPct').value = p.contingencyPct;
@@ -9349,7 +9481,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
       el('areaUnit').value = p.areaUnit;
       el('areaValue').value = p.areaValue;
       el('groundCoverage').value = p.groundCoverage || 65;
+      if (el('basements')) el('basements').value = p.basements || 0;
       el('floors').value = p.floors;
+      updateStoreyCodeBadge();
       el('foundationType').value = p.foundationType;
       el('boundaryRft').value = p.boundaryRft;
       el('contingencyPct').value = p.contingencyPct;
@@ -10558,7 +10692,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       const inputIds = [
         'projectName', 'buildingType', 'areaUnit', 'areaValue',
-        'groundCoverage', 'floors', 'foundationType', 'boundaryRft', 'contingencyPct',
+        'groundCoverage', 'basements', 'floors', 'foundationType', 'boundaryRft', 'contingencyPct',
         'includeLift', 'rateRod', 'rateCement', 'rateBrick', 'rateSand', 'rateSelectionSand',
         'rateStone', 'rateKhoa', 'rateExcavation', 'rateLabor', 'rateFinishing', 'finCombinedPct'
       ];
@@ -10574,6 +10708,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             }
             syncAreaUI();
           }
+          if (id === 'basements' || id === 'floors') updateStoreyCodeBadge();
           calculateEstimate();
         }));
       });
@@ -12384,7 +12519,8 @@ function exportTabPdf(tabType) {
           if (v > 0 && stoneEl) stoneEl.value = 0;
           if (mirrorKhoaEl) mirrorKhoaEl.value = khoaEl.value;
           if (v > 0 && mirrorStoneEl) mirrorStoneEl.value = 0;
-          calculateEstimate();
+          updateStoreyCodeBadge();
+      calculateEstimate();
         });
       }
     }
