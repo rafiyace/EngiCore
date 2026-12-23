@@ -4847,9 +4847,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const lenY = ((l * 12) / sp + 1) * w;
         const totalLen = nos * mesh * (lenX + lenY);
         addRod(Number(r.barDia) || 12, totalLen * rodKgPerFt(Number(r.barDia) || 12));
-        if (r.edgeWall === 'brick5' || r.edgeWall === 'brick10') {
+        if (r.edgeWall === 'brick3' || r.edgeWall === 'brick5' || r.edgeWall === 'brick10') {
           const tFt = Math.max(0, Number(r.tIn) || 0) / 12;
-          const wallFt = r.edgeWall === 'brick10' ? (10 / 12) : (5 / 12);
+          const wallFt = r.edgeWall === 'brick10' ? (10 / 12) : (r.edgeWall === 'brick5' ? (5 / 12) : (3 / 12));
           const masCft = nos * 2 * (l + w + 2 * wallFt) * tFt * wallFt;
           if (masCft > 0) {
             masonrySqft = nos * 2 * (l + w) * tFt;
@@ -5543,7 +5543,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       if (activeCategories.footing !== false) {
         (structuralData.footing || []).forEach((r, idx) => {
-          if (r.edgeWall === 'brick5' || r.edgeWall === 'brick10') return;
+          if (r.edgeWall === 'brick3' || r.edgeWall === 'brick5' || r.edgeWall === 'brick10') return;
           const nos = Math.max(0, Number(r.nos) || 0);
           const l = Math.max(0, Number(r.l) || 0);
           const w = Math.max(0, Number(r.w) || 0);
@@ -7065,6 +7065,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   inp = document.createElement('select');
                   [
                     { v: 'shutter', t: 'Shuttering' },
+                    { v: 'brick3', t: '3" Brick Wall' },
                     { v: 'brick5', t: '5" Brick Wall' },
                     { v: 'brick10', t: '10" Brick Wall' }
                   ].forEach((ew) => {
@@ -7645,7 +7646,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                       <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainDia1" class="px-1 py-0.5 rounded border border-indigo-300 bg-white text-[11px]">${[12,16,20,25].map(d => `<option value="${d}" ${uD1===d?'selected':''}>${d}mm</option>`).join('')}</select>
                       <label class="inline-flex items-center gap-1 text-slate-700"><span>Main2:</span><input type="number" step="1" min="0" data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainNos2" value="${uN2}" class="w-12 px-1.5 py-0.5 rounded border border-indigo-300 bg-white tabular-nums" /></label>
                       <select data-cc-idx="${ccIdx}" data-cc-ridx="${rIdx}" data-cc-field="uMainDia2" class="px-1 py-0.5 rounded border border-indigo-300 bg-white text-[11px]">${[12,16,20,25].map(d => `<option value="${d}" ${uD2===d?'selected':''}>${d}mm</option>`).join('')}</select>
-                      <span class="px-1.5 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 font-semibold">${multF > 1 ? `Lower ${lF}F • Upper ${uF}F (Total ${multF}F)` : 'Check "All Floors" above to split floors'}</span>
+                      <span data-cc-uvar-badge="${ccIdx}-${rIdx}" class="px-1.5 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 font-semibold">${multF > 1 ? `Lower ${lF}F • Upper ${uF}F (Total ${multF}F)` : 'Check "All Floors" above to split floors'}</span>
                     ` : ''}
                   </div>`;
                 })()}
@@ -8332,6 +8333,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
           r[f] = (f === 'name' || f === 'unit' || f === 'ratio' || f === 'shutterType' || f === 'shape' || f === 'extraTieType' || f === 'r2Type' || f === 'r3Type' || f === 'r4Type' || f === 'r5Type' || f === 'wallSides' || (r.mode === 'masonry' && (f === 'l' || f === 'w' || f === 'h'))) ? inp.value : (Number(inp.value) || 0);
           if (f === 'shape' || f === 'extraTieType' || f === 'r2Type' || f === 'r3Type' || f === 'r4Type' || f === 'r5Type') {
             renderStructuralSections();
+            calculateEstimate();
+            return;
+          }
+          if (f === 'varFloors' || f === 'uMainNos1' || f === 'uMainDia1' || f === 'uMainNos2' || f === 'uMainDia2') {
+            const badgeEl = container.querySelector(`[data-cc-uvar-badge="${idx}-${rIdx}"]`);
+            if (badgeEl) {
+              const ccObj = customCategories[idx];
+              const multF = (ccObj && ccObj.perFloor) ? getCurrentFloorsCount() : 1;
+              const uF = Math.max(0, Math.min(multF, Math.floor(Number(r.varFloors) || 0)));
+              const lF = Math.max(0, multF - uF);
+              badgeEl.textContent = multF > 1 ? `Lower ${lF}F • Upper ${uF}F (Total ${multF}F)` : 'Check "All Floors" above to split floors';
+            }
             calculateEstimate();
             return;
           }
