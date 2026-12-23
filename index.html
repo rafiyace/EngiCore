@@ -3494,8 +3494,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
           { k: 'lenFt', label: 'Length (ft)', type: 'number', step: '1', min: '1', w: 'w-20' },
           { k: 'bIn', label: 'Width (in)', type: 'number', step: '1', min: '8', w: 'w-16' },
           { k: 'dIn', label: 'Depth (in)', type: 'number', step: '1', min: '10', w: 'w-20' },
-          { k: 'mainNos', label: 'Main (Nos)', type: 'number', step: '1', min: '2', w: 'w-16' },
-          { k: 'mainDia', label: 'Main (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-18' },
+          { k: 'mainNos', label: 'Main1 (Nos)', type: 'number', step: '1', min: '0', w: 'w-16' },
+          { k: 'mainDia', label: 'Main1 (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-18' },
+          { k: 'mainNos2', label: 'Main2 (Nos)', type: 'number', step: '1', min: '0', w: 'w-16' },
+          { k: 'mainDia2', label: 'Main2 (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-18' },
           { k: 'extraTopNos', label: 'Ex.Top (Nos)', type: 'number', step: '1', min: '0', w: 'w-16' },
           { k: 'extraTopDia', label: 'Ex.Top (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-18' },
           { k: 'extraBotNos', label: 'Ex.Bot (Nos)', type: 'number', step: '1', min: '0', w: 'w-16' },
@@ -3555,7 +3557,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           { k: 'mesh', label: 'Top Extra', type: 'slabMesh', w: 'w-24' },
           { k: 'ratio', label: 'Ratio', type: 'ratio', w: 'w-20' }
         ],
-        defaultRow: { name: 'Span S1', nos: 1, l: 15, w: 12, tIn: 5, barDia: 10, spacing: 6, mesh: 1.35, ratio: '1:2:4' }
+        defaultRow: { name: 'Span S1', nos: 1, l: 15, w: 12, tIn: 5, beamEmbedIn: 5, corniceFt: 0, barDia: 10, spacing: 6, mesh: 1.35, ratio: '1:2:4' }
       },
       {
         key: 'roofBeam',
@@ -3567,8 +3569,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
           { k: 'lenFt', label: 'Length (ft)', type: 'number', step: '1', min: '1', w: 'w-20' },
           { k: 'bIn', label: 'Width (in)', type: 'number', step: '1', min: '8', w: 'w-16' },
           { k: 'dIn', label: 'Depth (in)', type: 'number', step: '1', min: '10', w: 'w-20' },
-          { k: 'mainNos', label: 'Main (Nos)', type: 'number', step: '1', min: '2', w: 'w-16' },
-          { k: 'mainDia', label: 'Main (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-18' },
+          { k: 'mainNos', label: 'Main1 (Nos)', type: 'number', step: '1', min: '0', w: 'w-16' },
+          { k: 'mainDia', label: 'Main1 (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-18' },
+          { k: 'mainNos2', label: 'Main2 (Nos)', type: 'number', step: '1', min: '0', w: 'w-16' },
+          { k: 'mainDia2', label: 'Main2 (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-18' },
           { k: 'extraTopNos', label: 'Ex.Top (Nos)', type: 'number', step: '1', min: '0', w: 'w-16' },
           { k: 'extraTopDia', label: 'Ex.Top (mm)', type: 'select', opts: [12, 16, 20, 25], w: 'w-18' },
           { k: 'extraBotNos', label: 'Ex.Bot (Nos)', type: 'number', step: '1', min: '0', w: 'w-16' },
@@ -3683,6 +3687,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       { label: 'Pile Load & Integrity Test (PIT)', mode: 'qty', item: { name: 'Static Pile Load Test & PIT', mode: 'qty', qty: 2, unit: 'Nos', rate: 150000 } },
       { label: 'Anti-Termite Soil Treatment', mode: 'qty', item: { name: 'Anti-Termite Chemical Treatment', mode: 'qty', qty: 1440, unit: 'Sq.Ft', rate: 18 } },
       { label: 'Shear Wall (RCC)', mode: 'rcc', perFloor: true, item: { name: 'Shear Wall (SW1 — Per Floor)', mode: 'rcc', nos: 2, l: 12, w: 0.83, h: 10, ratio: '1:1.5:3', mainDia: 16, mainSpacing: 6, tieDia: 10, spacing: 6, mesh: 2 } },
+      { label: 'Parapet Wall (Brick Masonry — Optional)', mode: 'masonry', item: { name: 'Parapet Wall (Brick)', mode: 'masonry', nos: 1, l: 120, w: 0, wallSides: '1', h: 3.5, deductSqft: 0, wallIn: 5, plasterSides: 2 } },
       { label: 'Parapet Wall & Drop Wall (RCC)', mode: 'rcc', item: { name: 'Roof Parapet & Drop Wall', mode: 'rcc', nos: 1, l: 154, w: 0.42, h: 3.5, ratio: '1:2:4', mainDia: 10, mainSpacing: 6, tieDia: 8, spacing: 6, mesh: 1 } },
       { label: 'Expansion Joint & Steel Canopy', mode: 'qty', item: { name: 'Expansion Joint & Front Canopy', mode: 'qty', qty: 1, unit: 'Lump Sum', rate: 180000 } }
     ];
@@ -4148,6 +4153,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const cutMainFt = Math.max(0.5, (netLenIn + 2 * lBendIn - dedIn) / 12);
         pushBar('Main Continuous Bar', '2× 90° L-Bend (12db/d-2c)', mainDia, Number(r.mainNos) || 0, cutMainFt,
           `${len}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
+        const mainNos2 = Math.max(0, Number(r.mainNos2) || 0);
+        if (mainNos2 > 0) {
+          const mainDia2 = Number(r.mainDia2) || mainDia;
+          const lBendIn2 = Math.max(hook12dbIn(mainDia2), dIn - 2 * cov);
+          const dedIn2 = bend90In(mainDia2, 2);
+          const cutMainFt2 = Math.max(0.5, (netLenIn + 2 * lBendIn2 - dedIn2) / 12);
+          pushBar('Main Continuous Bar (Type 2)', '2× 90° L-Bend (12db/d-2c)', mainDia2, mainNos2, cutMainFt2,
+            `${len}' - 2×${cov}" Cov + 2×${lBendIn2.toFixed(1)}" L-Bend${dedIn2 > 0 ? ` - ${dedIn2.toFixed(1)}" (4d)` : ''}`);
+        }
         const exTopNos = Math.max(0, Number(r.extraTopNos) || 0);
         if (exTopNos > 0) {
           const exTopDia = Number(r.extraTopDia) || 16;
@@ -4180,8 +4194,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const mesh = Number(r.mesh) || 1;
         const dia = Number(r.barDia) || 10;
         const cov = cfg.slabCoverIn;
-        const netXIn = Math.max(6, l * 12 - 2 * cov);
-        const netYIn = Math.max(6, w * 12 - 2 * cov);
+        const beamEmbedIn = catKey === 'roofSlab' ? Math.max(0, Number(r.beamEmbedIn) || 0) : 0;
+        const netXIn = Math.max(6, l * 12 - 2 * cov + 2 * beamEmbedIn);
+        const netYIn = Math.max(6, w * 12 - 2 * cov + 2 * beamEmbedIn);
         const lBendIn = cfg.slabLBendIn;
         const dedIn = bend90In(dia, 2);
         const cutXFt = Math.max(0.5, (netXIn + 2 * lBendIn - dedIn) / 12);
@@ -4201,7 +4216,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
         pushBar(`${modeTag} Slab Main Bar`, `2× End L-Bend (${lBendIn}")`, dia, barsX, cutXFt,
           `${l}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}${bnbcNote}`);
         pushBar(isOneWay ? `${modeTag} Dist. Bar (No Extra Top)` : `${modeTag} Cross/Extra Bar`, `2× End L-Bend (${lBendIn}")`, dia, barsY, cutYFt,
-          `${w}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
+          `${w}' - 2×${cov}" Cov${beamEmbedIn > 0 ? ` + 2×${beamEmbedIn}" Beam` : ''} + 2×${lBendIn.toFixed(1)}" L-Bend${dedIn > 0 ? ` - ${dedIn.toFixed(1)}" (4d)` : ''}`);
+        const corniceFt = catKey === 'roofSlab' ? Math.max(0, Number(r.corniceFt) || 0) : 0;
+        if (corniceFt > 0) {
+          const cEdgeLenFt = Math.max(l, w);
+          const cBars = Math.floor((cEdgeLenFt * 12) / sp) + 1;
+          const backSpanFt = Math.min(Math.max(2, corniceFt * 1.5), Math.min(l, w));
+          const cCutFt = corniceFt + backSpanFt + (lBendIn / 12);
+          pushBar('Cornice / Cantilever Bar', `Overhang + ${backSpanFt.toFixed(1)}' Back`, dia, cBars, cCutFt,
+            `${corniceFt}' Overhang + ${backSpanFt.toFixed(1)}' Back Anchor + ${lBendIn}" L-Bend`);
+        }
       } else if (catKey === 'basement') {
         const l = Number(r.l) || 0;
         const w = Number(r.w) || 0;
@@ -6409,10 +6433,29 @@ Check your Browserslist config to be sure that your targets are set up correctly
             (structuralData.septicTank || []).forEach((stItem) => {
               const nos = Math.max(0, Number(stItem.nos) || 0) * stMult2;
               const t = (Number(stItem.tIn) || 6) / 12;
-              septicOuter += nos * ((Number(stItem.l) || 0) + 2 * t) * ((Number(stItem.w) || 0) + 2 * t) * ((Number(stItem.h) || 0) + 2 * t);
+              septicOuter += nos * (Number(stItem.l) || 0) * (Number(stItem.w) || 0) * ((Number(stItem.h) || 0) + 2 * t);
             });
           }
-          return Math.max(0, Math.round(totalExcCft - (footWet + scWet + septicOuter)));
+          let basementOuter = 0;
+          if (activeCategories.basement !== false) {
+            (structuralData.basement || []).forEach((bItem) => {
+              const nos = Math.max(0, Number(bItem.nos) || 0);
+              const matFt = (Number(bItem.matIn) || 18) / 12;
+              basementOuter += nos * (Number(bItem.l) || 0) * (Number(bItem.w) || 0) * ((Number(bItem.h) || 10) + matFt);
+            });
+          }
+          let matAndRetVol = 0;
+          (customCategories || []).forEach((cc) => {
+            (cc.items || []).forEach((mr) => {
+              const mName = String(mr.name || '');
+              const isMatSlab = /\bmat\b|raft/i.test(mName) && !/retaining|rcc wall/i.test(mName);
+              const isRetWall = /retaining/i.test(mName);
+              if (basementOuter === 0 && (isMatSlab || isRetWall)) {
+                matAndRetVol += Math.max(0, Number(mr.nos) || 0) * Math.max(0, Number(mr.l) || 0) * Math.max(0, Number(mr.w) || 0) * Math.max(0, Number(mr.h) || 0);
+              }
+            });
+          });
+          return Math.max(0, Math.round(totalExcCft - (footWet + scWet + septicOuter + basementOuter + matAndRetVol)));
         })(),
         totalWetCft,
         totalCement: Math.ceil(totalCement),
@@ -7031,6 +7074,32 @@ Check your Browserslist config to be sure that your targets are set up correctly
             table.appendChild(tbody);
             tableWrap.appendChild(table);
             card.appendChild(tableWrap);
+
+            if (cat.key !== 'excavation') {
+              let secCem = 0, secSand = 0, secAgg = 0, secBricks = 0, secRod = 0, secWet = 0;
+              (structuralData[cat.key] || []).forEach((rr) => {
+                const sr = computeRowResult(cat.key, rr);
+                secWet += sr.wetCft || 0;
+                secCem += sr.cemBags || 0;
+                secSand += sr.sandCft || 0;
+                secAgg += sr.aggCft || 0;
+                secBricks += sr.masonryBricks || 0;
+                secRod += sr.totalRodKg || 0;
+              });
+              const matChips = [];
+              if (secWet > 0) matChips.push(`<span class="text-slate-700">Concrete: <strong>${secWet.toFixed(1)} CFT</strong></span>`);
+              if (secCem > 0) matChips.push(`<span class="text-emerald-800">Cement: <strong>${Math.ceil(secCem).toLocaleString('en-IN')} Bags</strong></span>`);
+              if (secSand > 0) matChips.push(`<span class="text-amber-800">Sand: <strong>${Math.ceil(secSand).toLocaleString('en-IN')} CFT</strong></span>`);
+              if (secAgg > 0) matChips.push(`<span class="text-slate-800">Agg: <strong>${Math.ceil(secAgg).toLocaleString('en-IN')} CFT</strong></span>`);
+              if (secBricks > 0) matChips.push(`<span class="text-orange-800">Bricks: <strong>${Math.round(secBricks).toLocaleString('en-IN')} Nos</strong></span>`);
+              if (secRod > 0) matChips.push(`<span class="text-indigo-800">Rebar: <strong>${Math.round(secRod).toLocaleString('en-IN')} kg</strong></span>`);
+              if (matChips.length > 0) {
+                const matBar = document.createElement('div');
+                matBar.className = 'flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px] tabular-nums';
+                matBar.innerHTML = matChips.join('<span class="text-slate-300">|</span>');
+                card.appendChild(matBar);
+              }
+            }
           }
 
           if (cat.key !== 'excavation') {
@@ -8162,6 +8231,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         perFloorSqft = areaVal * 435.6 * (coverage / 100);
       }
 
+      const basementsCount = Math.max(0, parseInt(el('basements') ? el('basements').value : 0, 10) || 0);
+      const totalStoriesAll = basementsCount + floors;
       return {
         projectCode: (el('projectCodeInput') && el('projectCodeInput').value.trim()) || '',
         projectName: el('projectName').value.trim() || 'Untitled Project',
@@ -8171,9 +8242,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
         areaUnit,
         areaValue: areaVal,
         groundCoverage: coverage,
+        basements: basementsCount,
         floors,
+        totalStories: totalStoriesAll,
         perFloorSqft,
-        totalArea: perFloorSqft * floors,
+        totalArea: perFloorSqft * totalStoriesAll,
         foundationType: el('foundationType').value,
         boundaryRft: Math.max(0, parseFloat(el('boundaryRft').value) || 0),
         contingencyPct: Math.max(0, Math.min(25, parseFloat(el('contingencyPct').value) || 0)),
@@ -9261,7 +9334,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
           areaValue: d.areaValue,
           groundCoverage: d.groundCoverage,
           basements: el('basements') ? (parseInt(el('basements').value, 10) || 0) : 0,
-          basements: el('basements') ? (parseInt(el('basements').value, 10) || 0) : 0,
         floors: d.floors,
           foundationType: d.foundationType,
           boundaryRft: d.boundaryRft,
@@ -9404,6 +9476,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         areaUnit: d.areaUnit,
         areaValue: d.areaValue,
         groundCoverage: d.groundCoverage,
+        basements: el('basements') ? (parseInt(el('basements').value, 10) || 0) : 0,
         floors: d.floors,
         foundationType: d.foundationType,
         boundaryRft: d.boundaryRft,
