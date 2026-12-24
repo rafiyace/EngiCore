@@ -434,7 +434,189 @@ Check your Browserslist config to be sure that your targets are set up correctly
     #btnOpenAdminPanel:hover {
       filter: brightness(1.08);
     }
-  </style>
+  
+    /* Strict Demo Mode Tab Locks (Anti-Screenshot / Anti-Copy / Anti-Print) */
+    body.ec-demo-mode .ec-demo-locked {
+      position: relative !important;
+      min-height: 260px;
+      overflow: hidden !important;
+      border-radius: 1rem;
+    }
+    body.ec-demo-mode .ec-demo-locked > :not(.ec-pro-lock-overlay) {
+      filter: blur(6.5px) !important;
+      -webkit-filter: blur(6.5px) !important;
+      opacity: 0.52 !important;
+      pointer-events: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+    .ec-pro-lock-overlay {
+      display: none;
+    }
+    body.ec-demo-mode .ec-demo-locked > .ec-pro-lock-overlay {
+      display: flex !important;
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px 24px;
+      background: linear-gradient(180deg, rgba(244,247,252,0.55) 0%, rgba(244,247,252,0.82) 100%);
+      pointer-events: auto;
+    }
+    .ec-pro-lock-card {
+      max-width: 420px;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #C8D6EC;
+      border-radius: 18px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(7, 18, 38, 0.22);
+      position: sticky;
+      top: 96px;
+    }
+    body.ec-demo-mode .boq-sub-btn[data-boq-sub="boq"]::after {
+      content: " 🔒";
+      font-size: 11px;
+      opacity: 0.9;
+    }
+    body.ec-demo-mode .boq-sub-btn[data-boq-sub="report"]::after {
+      content: " 👁";
+      font-size: 11px;
+      opacity: 0.85;
+    }
+    @media print {
+      body.ec-demo-mode .ec-demo-locked > :not(.ec-pro-lock-overlay),
+      body.ec-demo-mode #reportPreviewContent,
+      body.ec-demo-mode #reportTabContent,
+      body.ec-demo-mode #soil-report-area,
+      body.ec-demo-mode #dhaka-report-area,
+      body.ec-demo-mode #master-report-area {
+        display: none !important;
+      }
+      body.ec-demo-mode .ec-print-watermark span {
+        font-size: 28px !important;
+        color: #0B1B38 !important;
+        border: 3px solid #0B1B38 !important;
+        background: #ffffff !important;
+        transform: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+        padding: 24px !important;
+      }
+    }
+
+    /* Partial Teaser Lock for BBS, Detailed BOQ & Report in Demo Mode */
+    body.ec-demo-mode .ec-demo-partial {
+      position: relative !important;
+      max-height: 920px;
+      overflow: hidden !important;
+      border-radius: 1rem;
+    }
+    .ec-pro-partial-overlay {
+      display: none;
+    }
+    body.ec-demo-mode .ec-demo-partial > .ec-pro-partial-overlay {
+      display: flex !important;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 520px;
+      bottom: 0;
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: linear-gradient(
+        180deg,
+        rgba(244, 247, 252, 0.08) 0%,
+        rgba(244, 247, 252, 0.82) 32%,
+        rgba(244, 247, 252, 0.96) 100%
+      );
+      backdrop-filter: blur(5.5px);
+      -webkit-backdrop-filter: blur(5.5px);
+      pointer-events: auto;
+    }
+    body.ec-demo-mode .ec-demo-partial > .ec-pro-partial-overlay .ec-pro-lock-card {
+      position: static;
+      margin-top: 24px;
+    }
+    @media print {
+      body.ec-demo-mode .ec-demo-partial > :not(.ec-pro-partial-overlay),
+      body.ec-demo-mode .ec-demo-watermark > :not(.ec-demo-watermark-overlay) {
+        display: none !important;
+      }
+    }
+
+    /* Full Report Watermark Preview (Visible, No Blur, Export/Print Blocked) */
+    body.ec-demo-mode .ec-demo-watermark {
+      position: relative !important;
+      border-radius: 1rem;
+    }
+    .ec-demo-watermark-overlay {
+      display: none;
+    }
+    body.ec-demo-mode .ec-demo-watermark > .ec-demo-watermark-overlay {
+      display: block !important;
+      position: absolute;
+      inset: 0;
+      z-index: 28;
+      pointer-events: none !important;
+      border-radius: 1rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='220' viewBox='0 0 360 220'%3E%3Ctext x='180' y='110' text-anchor='middle' dominant-baseline='middle' transform='rotate(-26 180 110)' fill='%230B1B38' fill-opacity='0.14' font-family='Arial,sans-serif' font-size='22' font-weight='800' letter-spacing='2'%3EDEMO COPY%3C/text%3E%3Ctext x='180' y='140' text-anchor='middle' dominant-baseline='middle' transform='rotate(-26 180 110)' fill='%230B1B38' fill-opacity='0.11' font-family='Arial,sans-serif' font-size='13' font-weight='700' letter-spacing='1'%3EEngiCore • Preview Only%3C/text%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+    body.ec-demo-mode .ec-demo-watermark-bar {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: #0B1B38;
+      color: #ffffff;
+      border: 1px solid #173264;
+      font-size: 12px;
+    }
+    .ec-demo-watermark-bar {
+      display: none;
+    }
+
+    /* Visual lock indicator for Add-Row & Pro Agreement toggles in Demo Mode */
+    body.ec-demo-mode [data-add-cat],
+    body.ec-demo-mode [data-add-combined-footing],
+    body.ec-demo-mode [data-cc-add-row],
+    body.ec-demo-mode [data-cc-add-round],
+    body.ec-demo-mode [data-cc-stage-add],
+    body.ec-demo-mode #btnAddCustomChk,
+    body.ec-demo-mode #customItemForm button[type="submit"],
+    body.ec-demo-mode button[onclick*="soilAddDepthRow"] {
+      opacity: 0.72 !important;
+      cursor: not-allowed !important;
+    }
+    body.ec-demo-mode [data-add-cat]::after,
+    body.ec-demo-mode [data-add-combined-footing]::after,
+    body.ec-demo-mode [data-cc-add-row]::after,
+    body.ec-demo-mode [data-cc-add-round]::after,
+    body.ec-demo-mode [data-cc-stage-add]::after,
+    body.ec-demo-mode #btnAddCustomChk::after,
+    body.ec-demo-mode #customItemForm button[type="submit"]::after,
+    body.ec-demo-mode button[onclick*="soilAddDepthRow"]::after {
+      content: " 🔒";
+      font-size: 10px;
+    }
+    body.ec-demo-mode .ec-demo-locked-control {
+      opacity: 0.58 !important;
+      cursor: not-allowed !important;
+    }
+    body.ec-demo-mode .ec-demo-locked-control::after {
+      content: " 🔒";
+      font-size: 10px;
+    }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
   <!-- Toast Container -->
@@ -468,7 +650,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <div id="demoModeBanner" class="w-full px-3 sm:px-5 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs no-print">
     <div class="flex items-center gap-2 min-w-0">
       <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold tracking-wide shrink-0">DEMO MODE</span>
-      <span id="demoBannerText" class="text-slate-100 truncate">Calculations open • Upgrade via <strong>EngiCore Pro</strong> (<a href="https://wa.me/8801783476254" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 font-bold">01783-476254 WhatsApp only</a>).</span>
+      <span id="demoBannerText" class="text-slate-100 truncate">Summary, Rates, Contractor, VE Compare &amp; Land Survey open • Reports, BBS, BOQ &amp; PDF require <strong>EngiCore Pro</strong> (<a href="https://wa.me/8801783476254" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 font-bold">01783-476254 WhatsApp only</a>).</span>
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <button id="btnDemoSignIn" type="button" onclick="ecTriggerGoogleSignIn()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold transition cursor-pointer">Sign In</button>
@@ -9970,28 +10152,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
       });
     }
 
+    function ecGetUserProjectsKey() {
+      if (typeof currentGoogleUser !== 'undefined' && currentGoogleUser && currentGoogleUser.uid) {
+        return 'ec_projects_uid_' + currentGoogleUser.uid;
+      }
+      return null;
+    }
+
     function getSavedProjects() {
       try {
-        const activeKey = getActiveStorageKey();
-        const keys = activeKey === MASTER_STORAGE_KEY
-          ? [MASTER_STORAGE_KEY, 'bd_building_estimates_v2', 'bd_building_estimates_v1']
-          : [activeKey, MASTER_STORAGE_KEY, 'bd_building_estimates_v2', 'bd_building_estimates_v1'];
-        const seen = new Set();
-        const merged = [];
-        keys.forEach((k) => {
-          const raw = localStorage.getItem(k);
-          if (!raw) return;
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) {
-            arr.forEach((item) => {
-              if (item && item.id && !seen.has(item.id)) {
-                seen.add(item.id);
-                merged.push(item);
-              }
-            });
-          }
-        });
-        return merged;
+        // Strict per-account isolation: never leak another Gmail's or legacy local projects
+        if (typeof isProActive === 'function' && !isProActive()) return [];
+        const uidKey = ecGetUserProjectsKey();
+        if (!uidKey) return [];
+        const raw = localStorage.getItem(uidKey);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter((item) => item && item.id) : [];
       } catch {
         return [];
       }
@@ -9999,7 +10176,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function persistProjectsList(list) {
       try {
-        localStorage.setItem(getActiveStorageKey(), JSON.stringify(list.slice(0, 30)));
+        if (typeof isProActive === 'function' && !isProActive()) return;
+        const uidKey = ecGetUserProjectsKey();
+        if (!uidKey) return;
+        localStorage.setItem(uidKey, JSON.stringify((list || []).slice(0, 50)));
       } catch {}
     }
 
@@ -11067,6 +11247,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function openReportModal() {
+      if (typeof isProActive === 'function' && !isProActive()) { ecOpenUpgradeModal('Full Report preview & print is locked in Demo Mode. Upgrade to EngiCore Pro.'); return; }
       el('reportPreviewContent').innerHTML = buildFullReportInnerHTML();
       el('reportModal').classList.remove('hidden');
       el('reportModal').classList.add('flex');
@@ -11288,6 +11469,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     async function downloadDirectPdf() {
+      if (typeof isProActive === 'function' && !isProActive()) {
+        ecOpenUpgradeModal('PDF Report download is locked in Demo Mode. Upgrade to EngiCore Pro for full, watermark-free PDF reports.');
+        return;
+      }
       const d = getInputs();
       const filename = `${(d.projectName || 'EngiCore').replace(/\s+/g, '_')}_Estimate.pdf`;
       const btn = el('btnTabReportPdf');
@@ -12422,6 +12607,7 @@ function soilRenderDepthInputRows() {
 }
 
 function soilAddDepthRow() {
+      if (typeof isProActive === 'function' && !isProActive()) { ecOpenUpgradeModal('Adding new Soil Test rows requires EngiCore Pro.'); return; }
     const layers = soilState.boreholes[soilState.activeBoreholeIndex].layers;
     let nextDepth = layers.length > 0 ? layers[layers.length - 1].depth + 2.5 : 5.0;
     layers.push({ depth: nextDepth, fieldN: 8 });
@@ -13180,6 +13366,10 @@ function soilExportToExcel() {
 }
 
 function exportTabPdf(tabType) {
+    if (typeof isProActive === 'function' && !isProActive()) {
+        ecOpenUpgradeModal('PDF Report download is locked in Demo Mode. Upgrade to EngiCore Pro for full, watermark-free PDF reports.');
+        return;
+    }
     const areaMap = {
         soil: { id: 'soil-report-area', file: `Soil_Report_${soilState.projectName || 'RCE'}.pdf` },
         dhaka: { id: 'dhaka-report-area', file: `Dhaka_DAP_FAR_${document.getElementById('dhaka-projectName').value || 'RCE'}.pdf` },
@@ -16275,7 +16465,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
   </script>
 
   <!-- Fixed Print Watermark (Demo Mode Only) -->
-  <div class="ec-print-watermark" aria-hidden="true"><span>DEMO COPY — EngiCore</span></div>
+  <div class="ec-print-watermark" aria-hidden="true"><span>LOCKED IN DEMO MODE<br/>Upgrade to EngiCore Pro to Print Full Reports<br/>01783-476254 (WhatsApp only)</span></div>
 
   <!-- Upgrade to Pro Modal -->
   <div id="upgradeProModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[70] hidden items-center justify-center p-4 no-print">
@@ -16297,7 +16487,8 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
               <li>&#10005; No Save / Cloud Sync</li>
               <li>&#10005; No CSV / BBS / Excel Export</li>
               <li>&#10005; No Custom Company Branding</li>
-              <li>&#8226; DEMO watermark on PDF</li>
+              <li>&#10005; BBS, Detailed BOQ &amp; Reports locked</li>
+              <li>&#10005; No PDF / Print export</li>
               <li>&#8226; Brand: EngiCore</li>
             </ul>
           </div>
@@ -16456,6 +16647,147 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       }
     }
 
+
+    // =========================================================================
+    // Strict Demo Mode Tab Locks (Rates, BBS, Contractor Rates, BOQ, VE Compare,
+    // Report, Soil/FAR Report outputs, Land Survey/Share, Quote/Invoice/Agreement)
+    // =========================================================================
+    const EC_LOCKED_TARGETS = [
+      { id: 'boq-sub-boq',         title: 'Detailed BOQ',                    mode: 'partial' },
+      { id: 'tab-quote',           title: 'Quotation / Invoice / Agreement', mode: 'partial' },
+      { id: 'boq-sub-report',      title: 'Full Estimate Report',            mode: 'watermark' },
+      { id: 'soil-report-area',    title: 'Soil Investigation Report',       mode: 'full' },
+      { id: 'dhaka-report-area',   title: 'Dhaka DAP FAR Report',            mode: 'full' },
+      { id: 'master-report-area',  title: 'Master FAR Report',               mode: 'full' }
+    ];
+
+    function ecApplyDemoTabLocks() {
+      const demo = !isProActive();
+      EC_LOCKED_TARGETS.forEach((t) => {
+        const panel = document.getElementById(t.id);
+        if (!panel) return;
+        const existingOverlay = panel.querySelector(':scope > .ec-pro-lock-overlay, :scope > .ec-pro-partial-overlay, :scope > .ec-demo-watermark-overlay');
+        const existingBar = panel.querySelector(':scope > .ec-demo-watermark-bar');
+
+        if (!demo) {
+          panel.classList.remove('ec-demo-locked', 'ec-demo-partial', 'ec-demo-watermark');
+          if (existingOverlay && existingOverlay.parentNode) existingOverlay.parentNode.removeChild(existingOverlay);
+          if (existingBar && existingBar.parentNode) existingBar.parentNode.removeChild(existingBar);
+          return;
+        }
+
+        if (t.mode === 'watermark') {
+          panel.classList.remove('ec-demo-locked', 'ec-demo-partial');
+          panel.classList.add('ec-demo-watermark');
+          if (existingOverlay && !existingOverlay.classList.contains('ec-demo-watermark-overlay')) {
+            existingOverlay.parentNode.removeChild(existingOverlay);
+          }
+          if (!panel.querySelector(':scope > .ec-demo-watermark-bar')) {
+            const bar = document.createElement('div');
+            bar.className = 'ec-demo-watermark-bar no-print';
+            bar.innerHTML = `
+              <div><strong>DEMO PREVIEW</strong> — Report is visible with watermark. PDF download, Print &amp; Export are disabled in Demo Mode.</div>
+              <button type="button" onclick="ecOpenUpgradeModal('Clean PDF & Report export require EngiCore Pro.')" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-[11px] font-extrabold cursor-pointer">Upgrade to EngiCore Pro</button>
+            `;
+            panel.insertBefore(bar, panel.firstChild);
+          }
+          if (!panel.querySelector(':scope > .ec-demo-watermark-overlay')) {
+            const wm = document.createElement('div');
+            wm.className = 'ec-demo-watermark-overlay no-print';
+            wm.setAttribute('aria-hidden', 'true');
+            panel.appendChild(wm);
+          }
+          return;
+        }
+
+        const isPartial = t.mode === 'partial';
+        const lockCls = isPartial ? 'ec-demo-partial' : 'ec-demo-locked';
+        const overlayCls = isPartial ? 'ec-pro-partial-overlay' : 'ec-pro-lock-overlay';
+        const msg = isPartial
+          ? 'Preview the top section &amp; controls free. Full table rows, exports &amp; clean PDF require <strong>EngiCore Pro</strong>.'
+          : 'In Demo Mode, full client-ready reports &amp; exports are protected. Upgrade to <strong>EngiCore Pro</strong> to unlock full access across all your devices.';
+        panel.classList.remove('ec-demo-locked', 'ec-demo-partial', 'ec-demo-watermark');
+        panel.classList.add(lockCls);
+        if (existingBar && existingBar.parentNode) existingBar.parentNode.removeChild(existingBar);
+        let overlay = existingOverlay;
+        if (overlay && !overlay.classList.contains(overlayCls)) {
+          overlay.parentNode.removeChild(overlay);
+          overlay = null;
+        }
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.className = overlayCls + ' no-print';
+          overlay.innerHTML = `
+            <div class="ec-pro-lock-card">
+              <div class="mx-auto w-11 h-11 rounded-2xl flex items-center justify-center text-xl mb-2" style="background:#E6ECF6;color:#0B1B38;">&#128274;</div>
+              <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wider mb-1">EngiCore Pro</div>
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${isPartial ? 'Unlock Full ' : ''}${ecEscapeHtml(t.title)}</h4>
+              <p class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">${msg}</p>
+              <div class="flex flex-wrap items-center justify-center gap-2 mt-3.5">
+                <button type="button" onclick="ecOpenUpgradeModal('${ecEscapeHtml(t.title)} full access requires EngiCore Pro.')" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold cursor-pointer shadow-md" style="background:#0B1B38;">View Plans &amp; Upgrade</button>
+                <button type="button" onclick="ecTriggerGoogleSignIn()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">Sign In</button>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-2.5">
+                <a href="https://wa.me/8801783476254" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 hover:underline">EngiCore Pro &bull; 01783-476254 (WhatsApp only)</a>
+              </div>
+            </div>`;
+          panel.appendChild(overlay);
+        }
+      });
+
+      // Disable Agreement report toggles in Demo Mode
+      ['chkAgrIncludeInReport', 'chkAgrHideBaseline'].forEach((id) => {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        inp.disabled = demo;
+        const lbl = inp.closest('label');
+        if (lbl) lbl.classList.toggle('ec-demo-locked-control', demo);
+      });
+    }
+
+    // Delegated capture-phase guards for Add-Row buttons & locked Agreement toggles in Demo Mode
+    if (!window.__ecDemoActionGuardsBound) {
+      window.__ecDemoActionGuardsBound = true;
+      document.addEventListener('click', (e) => {
+        if (typeof isProActive === 'function' && isProActive()) return;
+        const target = e.target;
+        if (!target || !target.closest) return;
+
+        // Gate Include in Report & Hide Internal Rate toggles
+        const agrLbl = target.closest('label');
+        if (agrLbl && (agrLbl.querySelector('#chkAgrIncludeInReport') || agrLbl.querySelector('#chkAgrHideBaseline'))) {
+          e.preventDefault();
+          e.stopPropagation();
+          ecOpenUpgradeModal('Include in Report & Hide Internal Rate toggles require EngiCore Pro.');
+          return;
+        }
+        if (target.closest('#chkAgrIncludeInReport, #chkAgrHideBaseline')) {
+          e.preventDefault();
+          e.stopPropagation();
+          ecOpenUpgradeModal('Include in Report & Hide Internal Rate toggles require EngiCore Pro.');
+          return;
+        }
+
+        // Gate all Add Row / Add Item / Combined Footing / Round Column / Stage Add buttons
+        const addBtn = target.closest('[data-add-cat], [data-add-combined-footing], [data-cc-add-row], [data-cc-add-round], [data-cc-stage-add], #btnAddCustomChk, button[onclick*="soilAddDepthRow"]');
+        if (addBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          ecOpenUpgradeModal('Adding new custom rows requires EngiCore Pro.');
+          return;
+        }
+      }, true);
+
+      document.addEventListener('submit', (e) => {
+        if (typeof isProActive === 'function' && isProActive()) return;
+        if (e.target && e.target.id === 'customItemForm') {
+          e.preventDefault();
+          e.stopPropagation();
+          ecOpenUpgradeModal('Adding new BOQ items requires EngiCore Pro.');
+        }
+      }, true);
+    }
+
     function applySubscriptionUI() {
       const pro = isProActive();
       const admin = isAdminUser();
@@ -16493,7 +16825,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
           } else if (ecSubState.plan === 'pro' && ecSubState.expiresAt && Number(ecSubState.expiresAt) <= Date.now()) {
             bannerText.innerHTML = 'Your <strong>EngiCore Pro</strong> subscription expired. Renew to unlock Save &amp; clean PDF.';
           } else {
-            bannerText.innerHTML = 'Calculations open • Upgrade via <strong>EngiCore Pro</strong> (<a href="https://wa.me/8801783476254" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 font-bold">01783-476254 WhatsApp only</a>).';
+            bannerText.innerHTML = 'Explore Summary, Rates, BBS, Contractor, Share/Split &amp; watermarked Report preview • Adding new rows, Soil/FAR reports &amp; PDF export require <strong>EngiCore Pro</strong> (<a href="https://wa.me/8801783476254" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 font-bold">01783-476254 WhatsApp only</a>).';
           }
         }
         if (signInBtn) {
@@ -16516,6 +16848,9 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       if (upgBtn) {
         upgBtn.classList.toggle('hidden', !!(typeof currentGoogleUser !== 'undefined' && currentGoogleUser));
       }
+      if (typeof ecApplyDemoTabLocks === 'function') ecApplyDemoTabLocks();
+      if (typeof updateDashboardSavedCount === 'function') updateDashboardSavedCount();
+      if (typeof renderDashboardSavedProjects === 'function') { try { renderDashboardSavedProjects(); } catch {} }
     }
 
     function ecResetSubState() {
