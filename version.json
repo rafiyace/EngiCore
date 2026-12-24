@@ -1,10 +1,8 @@
 {
-  "version": "2026.12.24.007",
+  "version": "2026.12.24.008",
   "date": "2026-12-24",
-  "title": "EngiCore আপডেট — v2026.12.24.007",
+  "title": "EngiCore আপডেট — v2026.12.24.008",
   "changes": [
-    "সর্বজনীন লিংক প্রিভিউ সিস্টেম: Facebook, Messenger, WhatsApp, Telegram, LinkedIn, X/Twitter, Discord, Slack ও Google Search-এর জন্য সম্পূর্ণ OG, Twitter Card, Schema.org microdata, canonical এবং image_src ট্যাগ যুক্ত করা হয়েছে।",
-    "Google Search-এ বড় ব্যানার প্রিভিউয়ের জন্য max-image-preview:large যুক্ত করা হয়েছে।",
-    "নতুন 1200×630 EngiCore লোগোসহ ব্যানার (og-banner.jpg, ১৬৪ KB) WhatsApp ও সব সোশ্যাল প্ল্যাটফর্মের সাইজ সীমার ভেতরে অপ্টিমাইজ করা হয়েছে।"
+    "ব্যাকআপ অ্যাডমিন অ্যাক্সেস: EC_ADMIN_EMAILS তালিকায় rcepabna@gmail.com যুক্ত করা হয়েছে (engr.rayhanurrahman@gmail.com-এর পাশাপাশি)।"
   ]
 }
