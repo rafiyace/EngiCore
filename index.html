@@ -757,17 +757,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="projectCodeInput" class="block text-xs font-semibold text-slate-600 mb-1">Project ID</label>
-            <input id="projectCodeInput" type="text" placeholder="e.g., RCE-001" class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+            <input id="projectCodeInput" type="text" value="" placeholder="e.g., PRJ-001" class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
           </div>
           <div class="sm:col-span-2">
             <label for="projectName" class="block text-xs font-semibold text-slate-600 mb-1">Project Name</label>
-            <input id="projectName" type="text" value="My Dream Home (G+3)" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+            <input id="projectName" type="text" value="" placeholder="Enter project name" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="clientName" class="block text-xs font-semibold text-slate-600 mb-1">Owner / Client Name</label>
-            <input id="clientName" type="text" value="Mr. Md. Abdur Rahman" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <input id="clientName" type="text" value="" placeholder="Enter owner / client name" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div>
             <label for="projectLocation" class="block text-xs font-semibold text-slate-600 mb-1">Site / Street / Holding</label>
@@ -821,6 +821,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div>
           <label for="buildingType" class="block text-xs font-semibold text-slate-600 mb-1">Building Type</label>
           <select id="buildingType" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="" selected>Select Type</option>
             <option value="residential">Residential</option>
             <option value="duplex">Duplex (Duplex)</option>
             <option value="commercial">Commercial</option>
@@ -832,6 +833,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div>
             <label for="areaUnit" class="block text-xs font-semibold text-slate-600 mb-1">Land / Floor Unit</label>
             <select id="areaUnit" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="" selected>Select Unit</option>
               <option value="sqft">Sq.Ft (Per Floor)</option>
               <option value="katha">Katha (Total Land)</option>
               <option value="decimal">Decimal (Total Land)</option>
@@ -839,7 +841,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
           <div>
             <label for="areaValue" class="block text-xs font-semibold text-slate-600 mb-1" id="areaValueLabel">Typical Floor Area (Sq.Ft.)</label>
-            <input id="areaValue" type="number" min="200" step="10" value="1450" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
+            <input id="areaValue" type="number" min="200" step="10" value="" placeholder="e.g., 1450" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
           </div>
         </div>
 
@@ -855,16 +857,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label for="basements" class="block text-xs font-semibold text-slate-600 mb-1">Basements (B)</label>
-            <input id="basements" type="number" min="0" max="5" value="0" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
+            <input id="basements" type="number" min="0" max="5" value="" placeholder="0" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
           </div>
           <div>
             <label for="floors" class="block text-xs font-semibold text-slate-600 mb-1">Floors (G+)</label>
-            <input id="floors" type="number" min="1" max="40" value="4" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
+            <input id="floors" type="number" min="1" max="40" value="" placeholder="e.g., 4" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
           </div>
           <div>
             <label for="foundationType" class="block text-xs font-semibold text-slate-600 mb-1">Foundation Type</label>
             <select id="foundationType" class="w-full px-2 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-              <option value="shallow" selected>Shallow Footing</option>
+              <option value="" selected>Select Foundation</option>
+              <option value="shallow">Shallow Footing</option>
               <option value="mat">Mat / Raft</option>
               <option value="pile">Pile Foundation</option>
             </select>
@@ -872,7 +875,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
         <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-indigo-50/80 border border-indigo-200/80 text-xs">
           <span class="font-medium text-slate-600">Building Storey Format:</span>
-          <span id="storeyCodeBadge" class="font-bold text-indigo-800 tabular-nums">G+3 (4 Stories)</span>
+          <span id="storeyCodeBadge" class="font-bold text-indigo-800 tabular-nums">—</span>
         </div>
 
 
@@ -5522,8 +5525,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function updateStoreyCodeBadge() {
       const badge = el('storeyCodeBadge');
       if (!badge) return;
+      const fRaw = el('floors') ? String(el('floors').value || '').trim() : '';
+      if (!fRaw) {
+        badge.textContent = '—';
+        return;
+      }
       const b = el('basements') ? (parseInt(el('basements').value, 10) || 0) : 0;
-      const f = el('floors') ? (parseInt(el('floors').value, 10) || 1) : 1;
+      const f = parseInt(fRaw, 10) || 1;
       badge.textContent = formatStoreyCode(b, f);
     }
 
