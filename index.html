@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2026.12.24.003</title>
+  <title>EngiCore — Construction & Engineering Suite | v2026.12.24.004</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2026.12.24.003" />
+  <meta name="app-version" content="2026.12.24.004" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2026.12.24.003';
-    window.EC_CHANGELOG = ["হেডার থেকে ভার্সন ব্যাজ সরিয়ে ইন্টারফেস আরও পরিষ্কার করা হয়েছে।", "ব্রাউজার উইন্ডো ট্যাবের শিরোনাম এখন 'EngiCore — Construction & Engineering Suite | v2026.12.24.003' ফরম্যাটে দেখাবে।", "Cache-First আপডেট সিস্টেম চালু — আপনি \"এখনই আপডেট করুন\" বাটনে ক্লিক না করা পর্যন্ত পেজ রিলোড দিলেও অটো-আপডেট হবে না।"];
+    window.EC_APP_VERSION = '2026.12.24.004';
+    window.EC_CHANGELOG = ["আপডেট পপআপ (What's New) এবং \"এখনই আপডেট করুন\" বাটনের বাগ ফিক্স করা হয়েছে — এখন ক্লিক করলেই আপডেটের বিস্তারিত দেখাবে এবং সাথে সাথে আপডেট হবে।", "হেডার থেকে ভার্সন ব্যাজ সরিয়ে ইন্টারফেস আরও পরিষ্কার করা হয়েছে।", "ব্রাউজার উইন্ডো ট্যাবের শিরোনাম এখন 'EngiCore — Construction & Engineering Suite | v2026.12.24.004' ফরম্যাটে দেখাবে।", "Cache-First আপডেট সিস্টেম চালু — আপনি \"এখনই আপডেট করুন\" বাটনে ক্লিক না করা পর্যন্ত পেজ রিলোড দিলেও অটো-আপডেট হবে না।"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -16418,241 +16418,338 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
 })();
 </script>
 
+  <!-- EngiCore Opt-In Update & Changelog Modal -->
+  <div id="ecUpdateModal" class="no-print hidden fixed inset-0 z-[10050] bg-slate-950/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#C8D6EC] overflow-hidden">
+      <div class="bg-[#0B1B38] px-5 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-amber-300 text-base">↑</span>
+          <div>
+            <h3 id="ecUpdateModalTitle" class="text-sm sm:text-base font-extrabold text-white leading-tight">নতুন আপডেট পাওয়া গেছে!</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">EngiCore Version Control</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
+            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.24.004</span>
+          </span>
+          <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            নতুন: <span id="ecUpdateNewVer">-</span>
+          </span>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-[#0B1B38] mb-2">নতুন কি কি আপডেট আসছে:</p>
+          <ul id="ecUpdateChangeList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></ul>
+        </div>
+        <div id="ecUpdateReloadNotice" class="rounded-xl bg-[#F4F7FC] border border-[#C8D6EC] px-3.5 py-2.5 text-[11px] text-[#173264] leading-relaxed">
+          আপনি <strong>"পরে আপডেট করব"</strong> সিলেক্ট করলে পেজ যতবারই রিলোড দিন না কেন, বর্তমান ভার্সনই চলবে। শুধুমাত্র আপনি চাইলে তবেই আপডেট হবে।
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button type="button" id="btnEcUpdateLater" class="px-4 py-2 rounded-xl bg-[#E6ECF6] hover:bg-[#C8D6EC] text-[#0B1B38] text-xs font-bold transition cursor-pointer">
+            পরে আপডেট করব
+          </button>
+          <button type="button" id="btnEcUpdateConfirm" class="px-4 py-2 rounded-xl bg-[#10254B] hover:bg-[#173264] text-white text-xs font-bold shadow-md transition cursor-pointer">
+            এখনই আপডেট করুন
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 <script id="ecUpdateManagerScript">
-(function initEngiCoreUpdateNotifier() {
-  const btn = document.getElementById('btnAppUpdateAvailable');
-  const modal = document.getElementById('ecUpdateModal');
-  const elCurVer = document.getElementById('ecUpdateCurrentVer');
-  const elNewVer = document.getElementById('ecUpdateNewVer');
-  const elNewVerWrap = document.getElementById('ecUpdateNewVerWrap');
-  const elTitle = document.getElementById('ecUpdateModalTitle');
-  const elList = document.getElementById('ecUpdateChangeList');
-  const elNotice = document.getElementById('ecUpdateReloadNotice');
-  const btnLater = document.getElementById('btnEcUpdateLater');
-  const btnConfirm = document.getElementById('btnEcUpdateConfirm');
+(function() {
+  const initEcUpdateManager = () => {
+    const btn = document.getElementById('btnAppUpdateAvailable');
+    const modal = document.getElementById('ecUpdateModal');
+    const elCurVer = document.getElementById('ecUpdateCurrentVer');
+    const elNewVer = document.getElementById('ecUpdateNewVer');
+    const elNewVerWrap = document.getElementById('ecUpdateNewVerWrap');
+    const elTitle = document.getElementById('ecUpdateModalTitle');
+    const elList = document.getElementById('ecUpdateChangeList');
+    const elNotice = document.getElementById('ecUpdateReloadNotice');
+    const btnLater = document.getElementById('btnEcUpdateLater');
+    const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-  const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.24.003';
-  const DISMISS_KEY = 'ec_dismissed_update_version';
-  let pendingWorker = null;
-  let latestInfo = null;
-  let userInitiatedUpdate = false;
-  let refreshing = false;
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.24.004';
+    const DISMISS_KEY = 'ec_dismissed_update_version';
+    let pendingWorker = null;
+    let latestInfo = null;
+    let userInitiatedUpdate = false;
+    let refreshing = false;
 
-  const escHtml = (s) => String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    const escHtml = (s) => String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
 
-  const isNewer = (candidate, current) => {
-    if (!candidate || candidate === current) return false;
-    return String(candidate).localeCompare(String(current), undefined, { numeric: true }) > 0;
-  };
+    const isNewer = (candidate, current) => {
+      if (!candidate || candidate === current) return false;
+      return String(candidate).localeCompare(String(current), undefined, { numeric: true }) > 0;
+    };
 
-  const getDismissed = () => {
-    try { return localStorage.getItem(DISMISS_KEY) || ''; } catch (_) { return ''; }
-  };
-  const setDismissed = (v) => {
-    try { localStorage.setItem(DISMISS_KEY, String(v || '')); } catch (_) {}
-  };
+    const getDismissed = () => {
+      try { return localStorage.getItem(DISMISS_KEY) || ''; } catch (_) { return ''; }
+    };
+    const setDismissed = (v) => {
+      try { localStorage.setItem(DISMISS_KEY, String(v || '')); } catch (_) {}
+    };
 
-  const hasUpdate = () => {
-    if (pendingWorker) return true;
-    return !!(latestInfo && latestInfo.version && isNewer(latestInfo.version, CURRENT_VERSION));
-  };
+    const hasUpdate = () => {
+      if (pendingWorker) return true;
+      return !!(latestInfo && latestInfo.version && isNewer(latestInfo.version, CURRENT_VERSION));
+    };
 
-  const closeModal = () => {
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  };
+    const closeModal = () => {
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
 
-  const openModal = (infoMode) => {
-    if (!modal) return;
-    const updAvailable = hasUpdate() && !infoMode;
-    if (elCurVer) elCurVer.textContent = 'v' + CURRENT_VERSION;
+    const openModal = (infoMode) => {
+      if (!modal) return;
+      const updAvailable = hasUpdate() && !infoMode;
+      if (elCurVer) elCurVer.textContent = 'v' + CURRENT_VERSION;
 
-    if (updAvailable) {
-      const targetVer = (latestInfo && latestInfo.version && isNewer(latestInfo.version, CURRENT_VERSION))
-        ? latestInfo.version
-        : 'নতুন';
-      if (elTitle) elTitle.textContent = 'নতুন আপডেট পাওয়া গেছে!';
-      if (elNewVerWrap) elNewVerWrap.classList.remove('hidden');
-      if (elNewVer) elNewVer.textContent = (targetVer === 'নতুন' ? targetVer : 'v' + targetVer);
-      if (elNotice) elNotice.classList.remove('hidden');
-      if (btnConfirm) {
-        btnConfirm.classList.remove('hidden');
-        btnConfirm.disabled = false;
-        btnConfirm.textContent = 'এখনই আপডেট করুন';
-      }
-      if (btnLater) btnLater.textContent = 'পরে আপডেট করব';
-      const changes = (latestInfo && Array.isArray(latestInfo.changes) && latestInfo.changes.length)
-        ? latestInfo.changes
-        : ['বাগ ফিক্স, পারফরম্যান্স উন্নতি এবং নতুন ফিচার যুক্ত করা হয়েছে।'];
-      if (elList) {
-        elList.innerHTML = changes.map((c) =>
-          '<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">' +
-          '<span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>' +
-          '<span>' + escHtml(c) + '</span></li>'
-        ).join('');
-      }
-    } else {
-      if (elTitle) elTitle.textContent = 'বর্তমান ভার্সনের তথ্য';
-      if (elNewVerWrap) elNewVerWrap.classList.add('hidden');
-      if (elNotice) elNotice.classList.add('hidden');
-      if (btnConfirm) btnConfirm.classList.add('hidden');
-      if (btnLater) btnLater.textContent = 'বন্ধ করুন';
-      const changes = Array.isArray(window.EC_CHANGELOG) && window.EC_CHANGELOG.length
-        ? window.EC_CHANGELOG
-        : ['আপনি EngiCore-এর সর্বশেষ সংস্করণ ব্যবহার করছেন।'];
-      if (elList) {
-        elList.innerHTML = changes.map((c) =>
-          '<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">' +
-          '<span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#173264] shrink-0"></span>' +
-          '<span>' + escHtml(c) + '</span></li>'
-        ).join('');
-      }
-    }
-
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  };
-
-  const notifyUpdateAvailable = (autoPopup) => {
-    if (btn) btn.classList.remove('hidden');
-    const targetVer = (latestInfo && latestInfo.version) ? latestInfo.version : 'pending';
-    if (autoPopup && getDismissed() !== targetVer) {
-      openModal(false);
-    }
-  };
-
-  const fetchVersionJson = async () => {
-    if (!location.protocol.startsWith('http')) return null;
-    try {
-      const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (data && data.version) {
-        latestInfo = data;
-        if (isNewer(data.version, CURRENT_VERSION)) {
-          notifyUpdateAvailable(true);
+      if (updAvailable) {
+        const targetVer = (latestInfo && latestInfo.version && isNewer(latestInfo.version, CURRENT_VERSION))
+          ? latestInfo.version
+          : 'নতুন';
+        if (elTitle) elTitle.textContent = 'নতুন আপডেট পাওয়া গেছে!';
+        if (elNewVerWrap) elNewVerWrap.classList.remove('hidden');
+        if (elNewVer) elNewVer.textContent = (targetVer === 'নতুন' ? targetVer : 'v' + targetVer);
+        if (elNotice) elNotice.classList.remove('hidden');
+        if (btnConfirm) {
+          btnConfirm.classList.remove('hidden');
+          btnConfirm.disabled = false;
+          btnConfirm.textContent = 'এখনই আপডেট করুন';
+        }
+        if (btnLater) btnLater.textContent = 'পরে আপডেট করব';
+        const changes = (latestInfo && Array.isArray(latestInfo.changes) && latestInfo.changes.length)
+          ? latestInfo.changes
+          : ['বাগ ফিক্স, পারফরম্যান্স উন্নতি এবং নতুন ফিচার যুক্ত করা হয়েছে।'];
+        if (elList) {
+          elList.innerHTML = changes.map((c) =>
+            '<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">' +
+            '<span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>' +
+            '<span>' + escHtml(c) + '</span></li>'
+          ).join('');
+        }
+      } else {
+        if (elTitle) elTitle.textContent = 'বর্তমান ভার্সনের তথ্য';
+        if (elNewVerWrap) elNewVerWrap.classList.add('hidden');
+        if (elNotice) elNotice.classList.add('hidden');
+        if (btnConfirm) btnConfirm.classList.add('hidden');
+        if (btnLater) btnLater.textContent = 'বন্ধ করুন';
+        const changes = Array.isArray(window.EC_CHANGELOG) && window.EC_CHANGELOG.length
+          ? window.EC_CHANGELOG
+          : ['আপনি EngiCore-এর সর্বশেষ সংস্করণ ব্যবহার করছেন।'];
+        if (elList) {
+          elList.innerHTML = changes.map((c) =>
+            '<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">' +
+            '<span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#173264] shrink-0"></span>' +
+            '<span>' + escHtml(c) + '</span></li>'
+          ).join('');
         }
       }
-      return data;
-    } catch (_) {
-      return null;
-    }
-  };
 
-  const applyUserApprovedUpdate = async () => {
-    userInitiatedUpdate = true;
-    if (btnConfirm) {
-      btnConfirm.disabled = true;
-      btnConfirm.textContent = 'আপডেট হচ্ছে...';
-    }
-    if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = '<span>Updating...</span>';
-    }
-    try { localStorage.removeItem(DISMISS_KEY); } catch (_) {}
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
 
-    if (pendingWorker) {
-      pendingWorker.postMessage({ type: 'SKIP_WAITING' });
-      return;
-    }
+    const notifyUpdateAvailable = (autoPopup) => {
+      if (btn) btn.classList.remove('hidden');
+      const targetVer = (latestInfo && latestInfo.version) ? latestInfo.version : 'pending';
+      if (autoPopup && getDismissed() !== targetVer) {
+        openModal(false);
+      }
+    };
 
-    if ('serviceWorker' in navigator) {
+    const fetchVersionJson = async () => {
+      if (!location.protocol.startsWith('http')) return null;
       try {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (reg && reg.waiting) {
-          pendingWorker = reg.waiting;
-          pendingWorker.postMessage({ type: 'SKIP_WAITING' });
-          return;
-        }
-        if (reg) {
-          await reg.update().catch(() => {});
-          if (reg.waiting) {
-            pendingWorker = reg.waiting;
-            pendingWorker.postMessage({ type: 'SKIP_WAITING' });
-            return;
+        const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && data.version) {
+          latestInfo = data;
+          if (isNewer(data.version, CURRENT_VERSION)) {
+            notifyUpdateAvailable(true);
           }
         }
-      } catch (_) {}
-    }
-    refreshing = true;
-    window.location.reload();
-  };
-
-  if (btn) {
-    btn.addEventListener('click', () => {
-      openModal(false);
-      fetchVersionJson();
-    });
-  }
-  if (btnLater) {
-    btnLater.addEventListener('click', () => {
-      if (hasUpdate()) {
-        const targetVer = (latestInfo && latestInfo.version) ? latestInfo.version : 'pending';
-        setDismissed(targetVer);
-        if (typeof showToast === 'function') {
-          showToast('আপডেট স্থগিত রাখা হয়েছে। পেজ রিলোড দিলেও বর্তমান ভার্সনই চলবে।');
-        }
+        return data;
+      } catch (_) {
+        return null;
       }
-      closeModal();
-    });
-  }
-  if (btnConfirm) {
-    btnConfirm.addEventListener('click', applyUserApprovedUpdate);
-  }
-  if (modal) {
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
-    });
-  }
+    };
 
-  if (!('serviceWorker' in navigator)) return;
-
-  // CRITICAL: Only reload on controllerchange if the USER explicitly clicked Update Now
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!userInitiatedUpdate || refreshing) return;
-    refreshing = true;
-    window.location.reload();
-  });
-
-  const watchRegistration = (reg) => {
-    if (!reg) return;
-    if (reg.waiting && navigator.serviceWorker.controller) {
-      pendingWorker = reg.waiting;
-      notifyUpdateAvailable(true);
-    }
-    reg.addEventListener('updatefound', () => {
-      const nw = reg.installing;
-      if (!nw) return;
-      nw.addEventListener('statechange', () => {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-          pendingWorker = nw;
-          fetchVersionJson().finally(() => notifyUpdateAvailable(true));
+    const waitForWorkerInstall = (worker, timeoutMs) => new Promise((resolve) => {
+      if (!worker) { resolve(null); return; }
+      if (worker.state === 'installed' || worker.state === 'activated') { resolve(worker); return; }
+      let done = false;
+      const finish = (w) => { if (!done) { done = true; resolve(w); } };
+      const timer = setTimeout(() => finish(null), timeoutMs || 6000);
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed' || worker.state === 'activated') {
+          clearTimeout(timer);
+          finish(worker);
+        } else if (worker.state === 'redundant') {
+          clearTimeout(timer);
+          finish(null);
         }
       });
     });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        reg.update().catch(() => {});
-        fetchVersionJson();
+
+    const activateWorkerAndReload = (worker) => {
+      const safeFallback = setTimeout(() => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      }, 3000);
+      try {
+        worker.postMessage({ type: 'SKIP_WAITING' });
+      } catch (_) {
+        clearTimeout(safeFallback);
+        refreshing = true;
+        window.location.reload();
       }
+    };
+
+    const applyUserApprovedUpdate = async () => {
+      userInitiatedUpdate = true;
+      if (btnConfirm) {
+        btnConfirm.disabled = true;
+        btnConfirm.textContent = 'আপডেট হচ্ছে...';
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Updating...</span>';
+      }
+      try { localStorage.removeItem(DISMISS_KEY); } catch (_) {}
+
+      if (pendingWorker) {
+        activateWorkerAndReload(pendingWorker);
+        return;
+      }
+
+      if ('serviceWorker' in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) {
+            if (reg.waiting) {
+              pendingWorker = reg.waiting;
+              activateWorkerAndReload(pendingWorker);
+              return;
+            }
+            if (reg.installing) {
+              const readyW = await waitForWorkerInstall(reg.installing, 6000);
+              if (readyW && reg.waiting) {
+                pendingWorker = reg.waiting;
+                activateWorkerAndReload(pendingWorker);
+                return;
+              }
+            }
+            await reg.update().catch(() => {});
+            if (reg.waiting) {
+              pendingWorker = reg.waiting;
+              activateWorkerAndReload(pendingWorker);
+              return;
+            }
+            if (reg.installing) {
+              const readyW2 = await waitForWorkerInstall(reg.installing, 6000);
+              if (readyW2) {
+                pendingWorker = reg.waiting || readyW2;
+                activateWorkerAndReload(pendingWorker);
+                return;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+      refreshing = true;
+      window.location.reload();
+    };
+
+    if (btn) {
+      btn.addEventListener('click', () => {
+        openModal(false);
+        fetchVersionJson();
+      });
+    }
+    if (btnLater) {
+      btnLater.addEventListener('click', () => {
+        if (hasUpdate()) {
+          const targetVer = (latestInfo && latestInfo.version) ? latestInfo.version : 'pending';
+          setDismissed(targetVer);
+          if (typeof showToast === 'function') {
+            showToast('আপডেট স্থগিত রাখা হয়েছে। পেজ রিলোড দিলেও বর্তমান ভার্সনই চলবে।');
+          }
+        }
+        closeModal();
+      });
+    }
+    if (btnConfirm) {
+      btnConfirm.addEventListener('click', applyUserApprovedUpdate);
+    }
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+    }
+
+    if (!('serviceWorker' in navigator)) return;
+
+    // CRITICAL: Only reload on controllerchange if the USER explicitly clicked Update Now
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!userInitiatedUpdate || refreshing) return;
+      refreshing = true;
+      window.location.reload();
     });
+
+    const watchRegistration = (reg) => {
+      if (!reg) return;
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        pendingWorker = reg.waiting;
+        fetchVersionJson().finally(() => notifyUpdateAvailable(true));
+      }
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            pendingWorker = nw;
+            fetchVersionJson().finally(() => notifyUpdateAvailable(true));
+          }
+        });
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          reg.update().catch(() => {});
+          fetchVersionJson();
+        }
+      });
+    };
+
+    if (location.protocol.startsWith('http')) {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (reg) {
+          watchRegistration(reg);
+          reg.update().catch(() => {});
+        } else {
+          navigator.serviceWorker.register('./sw.js').then(watchRegistration).catch(() => {});
+        }
+      }).catch(() => {});
+      setTimeout(fetchVersionJson, 1200);
+    }
   };
 
-  if (location.protocol.startsWith('http')) {
-    navigator.serviceWorker.getRegistration().then((reg) => {
-      if (reg) {
-        watchRegistration(reg);
-        reg.update().catch(() => {});
-      } else {
-        navigator.serviceWorker.register('./sw.js').then(watchRegistration).catch(() => {});
-      }
-    }).catch(() => {});
-    setTimeout(fetchVersionJson, 1200);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEcUpdateManager);
+  } else {
+    initEcUpdateManager();
   }
 })();
 </script>
@@ -17059,7 +17156,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.003');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.004');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -17070,7 +17167,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.003');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.004');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
@@ -17729,44 +17826,5 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     });
   </script>
 
-  <!-- EngiCore Opt-In Update & Changelog Modal -->
-  <div id="ecUpdateModal" class="no-print hidden fixed inset-0 z-[10050] bg-slate-950/60 backdrop-blur-sm items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#C8D6EC] overflow-hidden">
-      <div class="bg-[#0B1B38] px-5 py-4 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-amber-300 text-base">↑</span>
-          <div>
-            <h3 id="ecUpdateModalTitle" class="text-sm sm:text-base font-extrabold text-white leading-tight">নতুন আপডেট পাওয়া গেছে!</h3>
-            <p class="text-[11px] text-slate-300 mt-0.5">EngiCore Version Control</p>
-          </div>
-        </div>
-      </div>
-      <div class="p-5 space-y-4">
-        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-          <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.24.003</span>
-          </span>
-          <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-            নতুন: <span id="ecUpdateNewVer">-</span>
-          </span>
-        </div>
-        <div>
-          <p class="text-xs font-bold text-[#0B1B38] mb-2">নতুন কি কি আপডেট আসছে:</p>
-          <ul id="ecUpdateChangeList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></ul>
-        </div>
-        <div id="ecUpdateReloadNotice" class="rounded-xl bg-[#F4F7FC] border border-[#C8D6EC] px-3.5 py-2.5 text-[11px] text-[#173264] leading-relaxed">
-          আপনি <strong>"পরে আপডেট করব"</strong> সিলেক্ট করলে পেজ যতবারই রিলোড দিন না কেন, বর্তমান ভার্সনই চলবে। শুধুমাত্র আপনি চাইলে তবেই আপডেট হবে।
-        </div>
-        <div class="flex items-center justify-end gap-2.5 pt-1">
-          <button type="button" id="btnEcUpdateLater" class="px-4 py-2 rounded-xl bg-[#E6ECF6] hover:bg-[#C8D6EC] text-[#0B1B38] text-xs font-bold transition cursor-pointer">
-            পরে আপডেট করব
-          </button>
-          <button type="button" id="btnEcUpdateConfirm" class="px-4 py-2 rounded-xl bg-[#10254B] hover:bg-[#173264] text-white text-xs font-bold shadow-md transition cursor-pointer">
-            এখনই আপডেট করুন
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 </body>
 </html>

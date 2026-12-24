@@ -1,4 +1,4 @@
-const APP_VERSION = '2026.12.24.003';
+const APP_VERSION = '2026.12.24.004';
 const CACHE_NAME = 'engicore-pwa-' + APP_VERSION;
 const ASSETS = [
   './',
