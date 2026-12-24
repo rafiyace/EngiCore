@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2026.12.24.002</title>
+  <title>EngiCore — Construction & Engineering Suite | v2026.12.24.003</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2026.12.24.002" />
+  <meta name="app-version" content="2026.12.24.003" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2026.12.24.002';
-    window.EC_CHANGELOG = ["নতুন আপডেটে কী কী পরিবর্তন এসেছে তা আপডেট করার আগেই পপআপ মোডালে (What's New) দেখা যাবে।", "আপনি না চাইলে যতবারই পেজ রিলোড দিন না কেন, অ্যাপ অটো-আপডেট হবে না — বর্তমান ভার্সনই ক্যাশ থেকে চলতে থাকবে।", "শুধুমাত্র \"এখনই আপডেট করুন\" বাটনে ক্লিক করলেই নতুন ভার্সন ইনস্টল ও রিলোড হবে।", "হেডারের ভার্সন ব্যাজে ক্লিক করে যেকোনো সময় বর্তমান ভার্সনের আপডেট তথ্য দেখা ও নতুন আপডেট চেক করা যাবে।"];
+    window.EC_APP_VERSION = '2026.12.24.003';
+    window.EC_CHANGELOG = ["হেডার থেকে ভার্সন ব্যাজ সরিয়ে ইন্টারফেস আরও পরিষ্কার করা হয়েছে।", "ব্রাউজার উইন্ডো ট্যাবের শিরোনাম এখন 'EngiCore — Construction & Engineering Suite | v2026.12.24.003' ফরম্যাটে দেখাবে।", "Cache-First আপডেট সিস্টেম চালু — আপনি \"এখনই আপডেট করুন\" বাটনে ক্লিক না করা পর্যন্ত পেজ রিলোড দিলেও অটো-আপডেট হবে না।"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -16431,7 +16431,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
   const btnLater = document.getElementById('btnEcUpdateLater');
   const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-  const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.24.002';
+  const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.24.003';
   const DISMISS_KEY = 'ec_dismissed_update_version';
   let pendingWorker = null;
   let latestInfo = null;
@@ -17059,7 +17059,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.002');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.003');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -17070,7 +17070,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.002');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.003');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
@@ -17744,7 +17744,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.24.002</span>
+            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.24.003</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
