@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2026.12.24.004</title>
+  <title>EngiCore — Construction & Engineering Suite | v2026.12.24.005</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2026.12.24.004" />
+  <meta name="app-version" content="2026.12.24.005" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2026.12.24.004';
-    window.EC_CHANGELOG = ["আপডেট পপআপ (What's New) এবং \"এখনই আপডেট করুন\" বাটনের বাগ ফিক্স করা হয়েছে — এখন ক্লিক করলেই আপডেটের বিস্তারিত দেখাবে এবং সাথে সাথে আপডেট হবে।", "হেডার থেকে ভার্সন ব্যাজ সরিয়ে ইন্টারফেস আরও পরিষ্কার করা হয়েছে।", "ব্রাউজার উইন্ডো ট্যাবের শিরোনাম এখন 'EngiCore — Construction & Engineering Suite | v2026.12.24.004' ফরম্যাটে দেখাবে।", "Cache-First আপডেট সিস্টেম চালু — আপনি \"এখনই আপডেট করুন\" বাটনে ক্লিক না করা পর্যন্ত পেজ রিলোড দিলেও অটো-আপডেট হবে না।"];
+    window.EC_APP_VERSION = '2026.12.24.005';
+    window.EC_CHANGELOG = ["গুরুত্বপূর্ণ বাগ ফিক্স: DOMContentLoaded-এর ভেতরে একটি ভুল early return সরানো হয়েছে, যার কারণে অন্য ট্যাবে ক্লিক করা এবং Google লগ-ইন কাজ করছিল না।", "Pro ইউজার লগ-ইন করার সাথে সাথে সেভ করা Company Profile ও লোগো স্বয়ংক্রিয়ভাবে লোড হবে।", "ডুপ্লিকেট btnSaveProject গার্ড পরিষ্কার করা হয়েছে এবং সব স্ক্রিপ্ট যাচাই করা হয়েছে।"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -12021,12 +12021,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
           reader.readAsDataURL(file);
         });
       }
-      try {
-        const savedProfRaw = localStorage.getItem('rce_company_profile_v1');
-        if (savedProfRaw) {
-          const sp = JSON.parse(savedProfRaw);
+      window.ecRestoreCompanyProfileIfPro = function() {
+        try {
           if (typeof isProActive === 'function' && !isProActive()) return;
-      if (sp.name && el('profileCompanyName')) el('profileCompanyName').value = sp.name;
+          const savedProfRaw = localStorage.getItem('rce_company_profile_v1');
+          if (!savedProfRaw) return;
+          const sp = JSON.parse(savedProfRaw);
+          if (sp.name && el('profileCompanyName')) el('profileCompanyName').value = sp.name;
           if (sp.addr && el('profileCompanyAddr')) el('profileCompanyAddr').value = sp.addr;
           if (sp.phone && el('profileCompanyPhone')) el('profileCompanyPhone').value = sp.phone;
           if (sp.engName && el('profileEngineerName')) el('profileEngineerName').value = sp.engName;
@@ -12037,8 +12038,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
             if (el('sidebarLogoPreview')) el('sidebarLogoPreview').src = sp.logo;
           }
           syncCompanyProfileFromModal(false);
-        }
-      } catch {}
+        } catch {}
+      };
+      window.ecRestoreCompanyProfileIfPro();
 
 
       // Dashboard Create Project -> Save with ID & open BBS tab
@@ -12146,7 +12148,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (el('wallThickness')) el('wallThickness').addEventListener('change', calcBrickwork);
 
       // Header Actions & Modal
-      if (el('btnSaveProject')) if(el('btnSaveProject')) el('btnSaveProject').addEventListener('click', saveCurrentProject);
+      if (el('btnSaveProject')) el('btnSaveProject').addEventListener('click', saveCurrentProject);
       if (el('btnDashSaveProject')) el('btnDashSaveProject').addEventListener('click', saveCurrentProject);
       if (el('projectCodeInput')) el('projectCodeInput').addEventListener('input', () => { scheduleSaveDraft(500); });
       el('btnPresets').addEventListener('click', openProjectsModal);
@@ -16433,7 +16435,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.24.004</span>
+            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.24.005</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -16472,7 +16474,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.24.004';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.24.005';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -17156,7 +17158,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.004');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.005');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -17167,7 +17169,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.004');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.005');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
@@ -17241,6 +17243,10 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         if (ecLogoInp) ecLogoInp.disabled = false;
         if (ecLogoLbl) ecLogoLbl.classList.remove('ec-demo-locked-control');
         if (ecLogoReset) { ecLogoReset.disabled = false; ecLogoReset.classList.remove('ec-demo-locked-control'); }
+        if (typeof window.ecRestoreCompanyProfileIfPro === 'function' && !window.__ecProfRestoredForPro) {
+          window.__ecProfRestoredForPro = true;
+          setTimeout(() => window.ecRestoreCompanyProfileIfPro(), 0);
+        }
       }
       if (typeof ecApplyDemoTabLocks === 'function') ecApplyDemoTabLocks();
       if (typeof updateDashboardSavedCount === 'function') updateDashboardSavedCount();
@@ -17256,6 +17262,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       ecSubState.active = false;
       ecSubState.isAdmin = false;
       ecSubState.devices = [];
+      window.__ecProfRestoredForPro = false;
       applySubscriptionUI();
     }
 
