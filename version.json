@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.24.005",
+  "version": "2026.12.24.007",
   "date": "2026-12-24",
-  "title": "EngiCore আপডেট — v2026.12.24.005",
+  "title": "EngiCore আপডেট — v2026.12.24.007",
   "changes": [
-    "গুরুত্বপূর্ণ বাগ ফিক্স: DOMContentLoaded-এর ভেতরে একটি ভুল early return সরানো হয়েছে, যার কারণে অন্য ট্যাবে ক্লিক করা এবং Google লগ-ইন কাজ করছিল না।",
-    "Pro ইউজার লগ-ইন করার সাথে সাথে সেভ করা Company Profile ও লোগো স্বয়ংক্রিয়ভাবে লোড হবে।",
-    "ডুপ্লিকেট btnSaveProject গার্ড পরিষ্কার করা হয়েছে এবং সব স্ক্রিপ্ট যাচাই করা হয়েছে।"
+    "সর্বজনীন লিংক প্রিভিউ সিস্টেম: Facebook, Messenger, WhatsApp, Telegram, LinkedIn, X/Twitter, Discord, Slack ও Google Search-এর জন্য সম্পূর্ণ OG, Twitter Card, Schema.org microdata, canonical এবং image_src ট্যাগ যুক্ত করা হয়েছে।",
+    "Google Search-এ বড় ব্যানার প্রিভিউয়ের জন্য max-image-preview:large যুক্ত করা হয়েছে।",
+    "নতুন 1200×630 EngiCore লোগোসহ ব্যানার (og-banner.jpg, ১৬৪ KB) WhatsApp ও সব সোশ্যাল প্ল্যাটফর্মের সাইজ সীমার ভেতরে অপ্টিমাইজ করা হয়েছে।"
   ]
 }

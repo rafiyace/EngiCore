@@ -8,5 +8,20 @@
       "source": "/__/firebase/:path*",
       "destination": "https://engicore-a5100.firebaseapp.com/__/firebase/:path*"
     }
+  ],
+  "headers": [
+    {
+      "source": "/og-banner.jpg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, must-revalidate"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    }
   ]
 }
