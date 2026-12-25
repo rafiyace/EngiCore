@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2026.12.25.002</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.1.0</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2026.12.25.002" />
+  <meta name="app-version" content="2.1.0" />
   <meta name="description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2026.12.25.002';
-    window.EC_CHANGELOG = ["অ্যাডমিন প্রজেক্ট শেয়ারিং: অ্যাডমিন অ্যাকাউন্ট (engr.rayhanurrahman@gmail.com বা rcepabna@gmail.com) যে কোনোটি দিয়ে লগ-ইন করলেই দুই অ্যাডমিন অ্যাকাউন্টে সেভ করা সকল প্রজেক্ট একসাথে দেখাবে।", "অ্যাডমিন কোনো প্রজেক্ট ডিলিট করলে তা দুই অ্যাডমিন অ্যাকাউন্ট থেকেই পরিষ্কারভাবে ডিলিট হবে, যাতে পরে আবার ফিরে না আসে।", "সাধারণ ও Demo ইউজারদের প্রজেক্ট আগের মতোই সম্পূর্ণ আলাদা ও ব্যক্তিগত থাকবে।"];
+    window.EC_APP_VERSION = '2.1.0';
+    window.EC_CHANGELOG = ["ভার্সনিং আপডেট: তারিখভিত্তিক ভার্সনের বদলে স্ট্যান্ডার্ড Semantic Versioning (v2.1.0) চালু করা হয়েছে।", "অ্যাডমিন প্রজেক্ট শেয়ারিং, সার্ভার-সাইড Pro ভেরিফিকেশন এবং সর্বজনীন সোশ্যাল লিংক প্রিভিউসহ সব ফিচার ও বাগ ফিক্স অন্তর্ভুক্ত।"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -16508,7 +16508,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.25.002</span>
+            বর্তমান: <span id="ecUpdateCurrentVer">v2.1.0</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -16547,7 +16547,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.25.002';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.1.0';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -17286,7 +17286,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.25.002');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.1.0');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -17297,7 +17297,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.25.002');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.1.0');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
