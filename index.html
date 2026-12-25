@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2026.12.24.011</title>
+  <title>EngiCore — Construction & Engineering Suite | v2026.12.25.001</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2026.12.24.011" />
+  <meta name="app-version" content="2026.12.25.001" />
   <meta name="description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2026.12.24.011';
-    window.EC_CHANGELOG = ["সার্ভার-সাইড Pro ভেরিফিকেশন যুক্ত করা হয়েছে: Vercel Serverless API (/api/verify-pro.js) দিয়ে Firebase ID Token ও Firestore সাবস্ক্রিপশন সার্ভারের ঘড়ি অনুযায়ী যাচাই হবে।", "ক্লায়েন্ট-সাইড হার্ডেনিং: EC_ADMIN_EMAILS ফ্রিজে (Object.freeze) লক করা হয়েছে এবং isProActive() এখন সার্ভার টাইম অফসেট ব্যবহার করে (ফোন/পিসির তারিখ বদলে মেয়াদ বাড়ানো যাবে না)।", "package.json ও .env.example যুক্ত করা হয়েছে (শুধু Vercel-এ FIREBASE_SERVICE_ACCOUNT_JSON সেট করলেই সার্ভার ভেরিফিকেশন চালু হবে)।"];
+    window.EC_APP_VERSION = '2026.12.25.001';
+    window.EC_CHANGELOG = ["ক্লাউড প্রজেক্ট সিঙ্ক ফিক্স: লগ-ইন করার সাথে সাথেই (Pro/Admin/Demo নির্বিশেষে নিজের UID-র) সেভ করা সকল ক্লাউড প্রজেক্ট স্বয়ংক্রিয়ভাবে লোড হবে।", "সিঙ্কে কোনো এরর (যেমন Firestore Rules বা নেটওয়ার্ক সমস্যা) হলে নীরবে ব্যর্থ না হয়ে স্পষ্ট বার্তা দেখাবে, এবং একটি প্রজেক্ট আপলোড না হলেও বাকি ক্লাউড প্রজেক্টগুলো সাথে সাথেই দেখাবে।", "আজকের তারিখ অনুযায়ী নতুন ভার্সন 2026.12.25.001।"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -9959,7 +9959,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               if (typeof recordAndLoadUserSubscription === 'function') {
                 await recordAndLoadUserSubscription(user);
               }
-              if (typeof isProActive === 'function' && isProActive()) {
+              if (typeof syncProjectsFromCloud === 'function') {
                 await syncProjectsFromCloud();
               }
             } else if (typeof ecResetSubState === 'function') {
@@ -10038,21 +10038,26 @@ Check your Browserslist config to be sure that your targets are set up correctly
         });
         const merged = Array.from(byKey.values());
         persistProjectsList(merged);
-        const cloudById = new Map(cloudList.map((c) => [c.id, c]));
-        for (const item of merged) {
-          const cItem = cloudById.get(item.id);
-          if (!cItem || (item.updatedAt || 0) > (cItem.updatedAt || 0)) {
-            const cleanItem = JSON.parse(JSON.stringify(item));
-            await colRef.doc(item.id).set(cleanItem);
-          }
-        }
         if (typeof updateDashboardSavedCount === 'function') updateDashboardSavedCount();
         if (el('projectsModal') && !el('projectsModal').classList.contains('hidden')) {
           openProjectsModal();
         }
+        const cloudById = new Map(cloudList.map((c) => [c.id, c]));
+        for (const item of merged) {
+          const cItem = cloudById.get(item.id);
+          if (!cItem || (item.updatedAt || 0) > (cItem.updatedAt || 0)) {
+            try {
+              const cleanItem = JSON.parse(JSON.stringify(item));
+              await colRef.doc(item.id).set(cleanItem);
+            } catch (upErr) {
+              console.warn('Cloud project upload warning:', item.id, upErr);
+            }
+          }
+        }
         showToast(`Synced ${merged.length} project(s) with Google Cloud!`);
       } catch (err) {
         console.warn('Cloud sync warning:', err);
+        showToast('Cloud sync failed: ' + (err && err.message ? err.message : 'Check Firestore Rules'), 'error');
       }
     }
 
@@ -16462,7 +16467,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.24.011</span>
+            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.25.001</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -16501,7 +16506,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.24.011';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.25.001';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -17240,7 +17245,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.011');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.25.001');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -17251,7 +17256,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.011');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.25.001');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
