@@ -1,8 +1,10 @@
 {
-  "version": "2026.12.24.008",
+  "version": "2026.12.24.011",
   "date": "2026-12-24",
-  "title": "EngiCore আপডেট — v2026.12.24.008",
+  "title": "EngiCore আপডেট — v2026.12.24.011",
   "changes": [
-    "ব্যাকআপ অ্যাডমিন অ্যাক্সেস: EC_ADMIN_EMAILS তালিকায় rcepabna@gmail.com যুক্ত করা হয়েছে (engr.rayhanurrahman@gmail.com-এর পাশাপাশি)।"
+    "সার্ভার-সাইড Pro ভেরিফিকেশন যুক্ত করা হয়েছে: Vercel Serverless API (/api/verify-pro.js) দিয়ে Firebase ID Token ও Firestore সাবস্ক্রিপশন সার্ভারের ঘড়ি অনুযায়ী যাচাই হবে।",
+    "ক্লায়েন্ট-সাইড হার্ডেনিং: EC_ADMIN_EMAILS ফ্রিজে (Object.freeze) লক করা হয়েছে এবং isProActive() এখন সার্ভার টাইম অফসেট ব্যবহার করে (ফোন/পিসির তারিখ বদলে মেয়াদ বাড়ানো যাবে না)।",
+    "package.json ও .env.example যুক্ত করা হয়েছে (শুধু Vercel-এ FIREBASE_SERVICE_ACCOUNT_JSON সেট করলেই সার্ভার ভেরিফিকেশন চালু হবে)।"
   ]
 }

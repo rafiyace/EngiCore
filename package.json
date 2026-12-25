@@ -1,0 +1,9 @@
+{
+  "name": "engicore-pro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EngiCore — Construction & Engineering Suite with server-side Firebase subscription verification",
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

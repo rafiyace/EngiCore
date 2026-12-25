@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2026.12.24.008</title>
+  <title>EngiCore — Construction & Engineering Suite | v2026.12.24.011</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2026.12.24.008" />
+  <meta name="app-version" content="2026.12.24.011" />
   <meta name="description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2026.12.24.008';
-    window.EC_CHANGELOG = ["ব্যাকআপ অ্যাডমিন অ্যাক্সেস: EC_ADMIN_EMAILS তালিকায় rcepabna@gmail.com যুক্ত করা হয়েছে (engr.rayhanurrahman@gmail.com-এর পাশাপাশি)।"];
+    window.EC_APP_VERSION = '2026.12.24.011';
+    window.EC_CHANGELOG = ["সার্ভার-সাইড Pro ভেরিফিকেশন যুক্ত করা হয়েছে: Vercel Serverless API (/api/verify-pro.js) দিয়ে Firebase ID Token ও Firestore সাবস্ক্রিপশন সার্ভারের ঘড়ি অনুযায়ী যাচাই হবে।", "ক্লায়েন্ট-সাইড হার্ডেনিং: EC_ADMIN_EMAILS ফ্রিজে (Object.freeze) লক করা হয়েছে এবং isProActive() এখন সার্ভার টাইম অফসেট ব্যবহার করে (ফোন/পিসির তারিখ বদলে মেয়াদ বাড়ানো যাবে না)।", "package.json ও .env.example যুক্ত করা হয়েছে (শুধু Vercel-এ FIREBASE_SERVICE_ACCOUNT_JSON সেট করলেই সার্ভার ভেরিফিকেশন চালু হবে)।"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -3606,7 +3606,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <textarea id="csvPreviewText" rows="7" readonly class="w-full p-2.5 text-[11px] font-mono bg-slate-50 border border-slate-300 rounded-xl"></textarea>
       <div class="flex flex-wrap justify-end gap-2">
         <button id="btnCopyCsvText" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">CSV Copy</button>
-        <a id="linkDownloadCsvData" href="#" download="building-estimate.csv" target="_blank" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Save from link</a>
+        <a id="linkDownloadCsvData" href="#" download="building-estimate.csv" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Save from link</a>
       </div>
     </div>
   </div>
@@ -12486,8 +12486,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         showToast('Signed out successfully');
       });
 
-      // Restore previous draft if available
-      restoreDraftState();
+      // Always start on a clean blank workspace on page reload (do not auto-open previous draft)
+      try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (e) {}
 
       if (el('bbsStockLenSelect')) el('bbsStockLenSelect').addEventListener('change', renderBbsCuttingSchedule);
       if (el('btnExportBbsCsv')) el('btnExportBbsCsv').addEventListener('click', exportBbsCsv);
@@ -16462,7 +16462,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.24.008</span>
+            বর্তমান: <span id="ecUpdateCurrentVer">v2026.12.24.011</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -16501,7 +16501,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.24.008';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2026.12.24.011';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -16958,10 +16958,10 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     // - Dynamic app name: EngiCore (Demo) -> EngiCore Pro (Active Pro / Admin).
     // - Admin Emails: update this list with your exact admin Gmail(s).
     // =========================================================================
-    const EC_ADMIN_EMAILS = [
+    const EC_ADMIN_EMAILS = Object.freeze([
       'engr.rayhanurrahman@gmail.com',
       'rcepabna@gmail.com'
-    ].map((e) => e.toLowerCase());
+    ].map((e) => e.toLowerCase()));
 
     const ecSubState = {
       loaded: false,
@@ -16999,18 +16999,72 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
 
     function isAdminUser(user) {
       const u = user || (typeof currentGoogleUser !== 'undefined' ? currentGoogleUser : null);
-      if (!u || !u.email) return false;
+      if (!u || !u.email || u.emailVerified === false) return false;
       return EC_ADMIN_EMAILS.includes(String(u.email).trim().toLowerCase());
+    }
+
+    let __ecServerClockOffsetMs = 0;
+    let __ecServerVerdict = null; // { configured: true, verified: true, pro: boolean, uid: string }
+
+    function ecServerNow() {
+      return Date.now() + __ecServerClockOffsetMs;
+    }
+
+    async function ecVerifyProWithServer(user) {
+      if (!user || typeof user.getIdToken !== 'function') return null;
+      if (typeof location === 'undefined' || !/^https?:/.test(location.protocol)) return null;
+      try {
+        const idToken = await user.getIdToken(true);
+        const resp = await fetch('/api/verify-pro', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + idToken,
+            'Content-Type': 'application/json'
+          },
+          cache: 'no-store'
+        });
+        const data = await resp.json().catch(() => null);
+        if (!data || data.configured === false || resp.status === 404 || resp.status === 503) {
+          return null; // Server endpoint not yet configured; keep Firestore fallback
+        }
+        if (typeof data.serverTime === 'number' && !Number.isNaN(data.serverTime)) {
+          __ecServerClockOffsetMs = data.serverTime - Date.now();
+        }
+        if (resp.status === 401 || data.verified === false) {
+          __ecServerVerdict = { uid: user.uid, pro: false, blocked: true };
+          return __ecServerVerdict;
+        }
+        if (resp.ok && data.verified) {
+          __ecServerVerdict = {
+            uid: user.uid,
+            pro: Boolean(data.pro),
+            isAdmin: Boolean(data.isAdmin),
+            blocked: Boolean(data.blocked),
+            active: Boolean(data.active),
+            plan: data.plan || 'demo',
+            durationLabel: data.durationLabel || 'Demo',
+            expiresAt: data.expiresAt === undefined ? null : data.expiresAt
+          };
+          return __ecServerVerdict;
+        }
+      } catch (e) {
+        // Offline or network hiccup — do not crash app
+      }
+      return null;
     }
 
     function isProActive() {
       if (isAdminUser()) return true;
+      const curUid = (typeof currentGoogleUser !== 'undefined' && currentGoogleUser) ? currentGoogleUser.uid : null;
+      if (__ecServerVerdict && curUid && __ecServerVerdict.uid === curUid) {
+        if (__ecServerVerdict.blocked || !__ecServerVerdict.pro) return false;
+      }
       if (ecSubState.blocked) return false;
       if (!ecSubState.active || ecSubState.plan !== 'pro') return false;
       if (ecSubState.expiresAt === null || ecSubState.expiresAt === undefined || ecSubState.expiresAt === 'lifetime') {
         return true;
       }
-      return Number(ecSubState.expiresAt) > Date.now();
+      return Number(ecSubState.expiresAt) > ecServerNow();
     }
 
     function ecFormatExpiry(expiresAt) {
@@ -17186,7 +17240,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.008');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.011');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -17197,7 +17251,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.008');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2026.12.24.011');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
@@ -17289,6 +17343,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       ecSubState.blocked = false;
       ecSubState.active = false;
       ecSubState.isAdmin = false;
+      __ecServerVerdict = null;
       ecSubState.devices = [];
       window.__ecProfRestoredForPro = false;
       applySubscriptionUI();
@@ -17350,6 +17405,18 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       } catch (err) {
         console.warn('Subscription check warning:', err);
       }
+      try {
+        const srv = await ecVerifyProWithServer(user);
+        if (srv) {
+          ecSubState.loaded = true;
+          if (srv.plan !== undefined) ecSubState.plan = srv.plan;
+          if (srv.active !== undefined) ecSubState.active = srv.active;
+          if (srv.blocked !== undefined) ecSubState.blocked = srv.blocked;
+          if (srv.durationLabel !== undefined) ecSubState.durationLabel = srv.durationLabel;
+          if (srv.expiresAt !== undefined) ecSubState.expiresAt = srv.expiresAt;
+          if (srv.isAdmin !== undefined) ecSubState.isAdmin = srv.isAdmin;
+        }
+      } catch (e) {}
       applySubscriptionUI();
     }
 
