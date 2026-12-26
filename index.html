@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2.1.0</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.3.4</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2.1.0" />
+  <meta name="app-version" content="2.3.4" />
   <meta name="description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2.1.0';
-    window.EC_CHANGELOG = ["ভার্সনিং আপডেট: তারিখভিত্তিক ভার্সনের বদলে স্ট্যান্ডার্ড Semantic Versioning (v2.1.0) চালু করা হয়েছে।", "অ্যাডমিন প্রজেক্ট শেয়ারিং, সার্ভার-সাইড Pro ভেরিফিকেশন এবং সর্বজনীন সোশ্যাল লিংক প্রিভিউসহ সব ফিচার ও বাগ ফিক্স অন্তর্ভুক্ত।"];
+    window.EC_APP_VERSION = '2.3.4';
+    window.EC_CHANGELOG = ["ব্যাকগ্রাউন্ডে থাকা ডিফল্ট 65% Ground Coverage সম্পূর্ণ সরিয়ে নেওয়া হয়েছে।", "নতুন ecGetActiveMgcPct() হেল্পার যুক্ত করা হয়েছে: যখন FAR ট্যাবে (RAJUK/GADA বা ৬৪ জেলা FAR) MGC হিসাব করা হবে, তখন স্বয়ংক্রিয়ভাবে সেখান থেকে আসল MGC (%) নেবে; আর MGC হিসাব করা না থাকলে কোনো অনুমানিক 65% কাটবে না (100% ধরা হবে)।"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -882,15 +882,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <label for="areaValue" class="block text-xs font-semibold text-slate-600 mb-1" id="areaValueLabel">Typical Floor Area (Sq.Ft.)</label>
             <input id="areaValue" type="number" min="200" step="10" value="" placeholder="e.g., 1450" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none tabular-nums" />
           </div>
-        </div>
-
-        <div id="coverageRow" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div class="flex items-center justify-between mb-1">
-            <label for="groundCoverage" class="text-xs font-semibold text-slate-700">Ground Coverage (%)</label>
-            <span id="coverageBadge" class="text-xs font-bold text-emerald-700">65%</span>
-          </div>
-          <input id="groundCoverage" type="range" min="40" max="85" value="65" class="w-full accent-emerald-600" />
-          <p class="text-[11px] text-slate-500 mt-1">1 Katha = 720 Sq.Ft | 1 Decimal = 435.6 Sq.Ft</p>
         </div>
 
         <div class="grid grid-cols-3 gap-2.5">
@@ -3725,7 +3716,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
         finishTier: 'premium',
         areaUnit: 'katha',
         areaValue: 3,
-        groundCoverage: 65,
         floors: 4,
         foundationType: 'shallow',
         boundaryRft: 150,
@@ -3740,7 +3730,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
         finishTier: 'luxury',
         areaUnit: 'sqft',
         areaValue: 1100,
-        groundCoverage: 65,
         floors: 2,
         foundationType: 'shallow',
         boundaryRft: 200,
@@ -3755,7 +3744,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
         finishTier: 'premium',
         areaUnit: 'katha',
         areaValue: 5,
-        groundCoverage: 60,
         floors: 6,
         foundationType: 'pile',
         boundaryRft: 220,
@@ -3957,7 +3945,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         fields: [
           { k: 'name', label: 'Stair Name', type: 'text', w: 'w-24' },
           { k: 'nos', label: 'Floor/Nos', type: 'number', step: '1', min: '0', w: 'w-16' },
-          { k: 'lenFt', label: 'Sloped Length (ft)', type: 'number', step: '0.5', min: '4', w: 'w-20' },
+          { k: 'lenFt', label: 'Horiz. Length (ft)', type: 'number', step: '0.5', min: '4', w: 'w-20' },
           { k: 'wFt', label: 'Width (ft)', type: 'number', step: '0.25', min: '2.5', w: 'w-20' },
           { k: 'tIn', label: 'Slab Thickness (in)', type: 'number', step: '0.5', min: '4', w: 'w-20' },
           { k: 'steps', label: 'No. of Steps', type: 'number', step: '1', min: '1', w: 'w-16' },
@@ -4066,6 +4054,37 @@ Check your Browserslist config to be sure that your targets are set up correctly
       excavation: true, pile: true, footing: true, shortColumn: true, gradeBeam: true,
       floorSlab: true, basement: false, roofSlab: true, roofBeam: true, staircase: true, septicTank: true
     };
+    function ecGetActiveMgcPct() {
+      try {
+        if (typeof dhakaForwardData !== 'undefined' && dhakaForwardData && Number(dhakaForwardData.mgc) > 0) {
+          return Math.min(100, Math.max(10, Number(dhakaForwardData.mgc)));
+        }
+        if (typeof masterForwardData !== 'undefined' && masterForwardData && Number(masterForwardData.mgc) > 0) {
+          return Math.min(100, Math.max(10, Number(masterForwardData.mgc)));
+        }
+        const dhakaInp = document.getElementById('dhaka-autoMgcInput');
+        if (dhakaInp && dhakaInp.value !== '' && Number(dhakaInp.value) > 0) {
+          return Math.min(100, Math.max(10, Number(dhakaInp.value)));
+        }
+      } catch (e) {}
+      return 100; // No hidden 65% default; only apply MGC when calculated from FAR
+    }
+
+    function ecCalcStairSlopedLength(r) {
+      const horizFt = Math.max(0, Number(r.lenFt) || 0);
+      const steps = Math.max(0, Number(r.steps) || 0);
+      const riserFt = Math.max(0, Number(r.riserIn) || 0) / 12;
+      const treadFt = Math.max(0, Number(r.treadIn) || 0) / 12;
+      if (steps <= 0 || riserFt <= 0) return horizFt;
+      const runFt = treadFt > 0 ? steps * treadFt : horizFt;
+      const riseFt = steps * riserFt;
+      if (treadFt > 0 && horizFt > runFt) {
+        const landingFt = horizFt - runFt;
+        return Math.sqrt(runFt * runFt + riseFt * riseFt) + landingFt;
+      }
+      return Math.sqrt(horizFt * horizFt + riseFt * riseFt);
+    }
+
     function escapeHtml(str) {
       return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
@@ -4631,7 +4650,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         pushBar('Basement Mat Bar (Y-Dir, 2-Mesh)', 'Top & Bot Mat', dia, matBarsY, Math.max(1, w + 1.5),
           `${w}' × 2-Mesh @ ${sp}" c/c`);
       } else if (catKey === 'staircase') {
-        const len = Number(r.lenFt) || 0;
+        const horizLen = Number(r.lenFt) || 0;
+        const len = ecCalcStairSlopedLength(r);
         const w = Number(r.wFt) || 0;
         const tIn = Number(r.tIn) || 6;
         const cov = cfg.slabCoverIn;
@@ -4642,14 +4662,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const binderSp = Math.max(2, Number(r.binderSpacing || r.spacing) || 6);
         const mainDed = bend90In(mainDia, 2);
         const bindDed = bend90In(binderDia, 2);
-        const cutMainFt = Math.max(0.5, (len * 1.35 * 12 - 2 * cov + 2 * lBendIn - mainDed) / 12);
-        const cutBindFt = Math.max(0.5, (w * 1.35 * 12 - 2 * cov + 2 * lBendIn - bindDed) / 12);
+        const cutMainFt = Math.max(0.5, (len * 12 - 2 * cov + 2 * lBendIn - mainDed) / 12);
+        const cutBindFt = Math.max(0.5, (w * 12 - 2 * cov + 2 * lBendIn - bindDed) / 12);
         const mainBars = Math.floor((w * 12 - 2 * cov) / mainSp) + 1;
         const binderBars = Math.floor((len * 12 - 2 * cov) / binderSp) + 1;
-        pushBar('Waist Main Bar', 'Inclined + 2× L-Bend', mainDia, mainBars, cutMainFt,
-          `1.35×${len}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${mainDed > 0 ? ` - ${mainDed.toFixed(1)}" (4d)` : ''}`);
+        pushBar('Waist Main Bar', `Auto-Sloped (${len.toFixed(2)}') + 2× L-Bend`, mainDia, mainBars, cutMainFt,
+          `Auto-Sloped ${len.toFixed(2)}' (from H=${horizLen}') - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${mainDed > 0 ? ` - ${mainDed.toFixed(1)}" (4d)` : ''}`);
         pushBar('Binder / Dist. Bar', 'Transverse + 2× L-Bend', binderDia, binderBars, cutBindFt,
-          `1.35×${w}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${bindDed > 0 ? ` - ${bindDed.toFixed(1)}" (4d)` : ''}`);
+          `${w}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${bindDed > 0 ? ` - ${bindDed.toFixed(1)}" (4d)` : ''}`);
       } else if (catKey === 'septicTank') {
         const outL = Number(r.l) || 0;
         const outW = Number(r.w) || 0;
@@ -5413,7 +5433,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const matVol = l * w * matFt;
         wetCft = nos * (wallVol + matVol);
       } else if (catKey === 'staircase') {
-        const len = Number(r.lenFt) || 0;
+        const len = ecCalcStairSlopedLength(r);
         const w = Number(r.wFt) || 0;
         const t = (Number(r.tIn) || 0) / 12;
         const waistVol = len * w * t;
@@ -5423,8 +5443,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const mainSp = Math.max(2, Number(r.mainSpacing || r.spacing) || 6);
         const binderDia = Number(r.binderDia) || 10;
         const binderSp = Math.max(2, Number(r.binderSpacing || r.spacing) || 6);
-        const mainTotalLen = nos * 1.35 * (((w * 12) / mainSp + 1) * len);
-        const binderTotalLen = nos * 1.35 * (((len * 12) / binderSp + 1) * w);
+        const mainTotalLen = nos * 1.10 * (((w * 12) / mainSp + 1) * len);
+        const binderTotalLen = nos * 1.05 * (((len * 12) / binderSp + 1) * w);
         addRod(mainDia, mainTotalLen * rodKgPerFt(mainDia));
         addRod(binderDia, binderTotalLen * rodKgPerFt(binderDia));
       } else if (catKey === 'septicTank') {
@@ -6130,7 +6150,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const mLbl = perFloorCategories.staircase && curFloors > 1 ? `×${curFloors}F` : '';
         (structuralData.staircase || []).forEach((r, idx) => {
           const nos = Math.max(0, Number(r.nos) || 0);
-          const lenFt = Math.max(0, Number(r.lenFt) || 0);
+          const lenFt = ecCalcStairSlopedLength(r);
           const wFt = Math.max(0, Number(r.wFt) || 0);
           const tFt = Math.max(0, Number(r.tIn) || 0) / 12;
           const steps = Math.max(0, Number(r.steps) || 0);
@@ -9091,7 +9111,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function getInputs() {
       const areaUnit = el('areaUnit').value;
       const areaVal = Math.max(0.5, parseFloat(el('areaValue').value) || 0);
-      const coverage = Math.min(90, Math.max(30, parseFloat(el('groundCoverage').value) || 65));
+      const coverage = (typeof ecGetActiveMgcPct === 'function') ? ecGetActiveMgcPct() : 100;
       const floors = Math.max(1, Math.min(40, parseInt(el('floors').value, 10) || 1));
 
       let perFloorSqft = areaVal;
@@ -10390,7 +10410,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (p.buildingType) el('buildingType').value = p.buildingType;
         if (p.areaUnit) el('areaUnit').value = p.areaUnit;
         if (p.areaValue) el('areaValue').value = p.areaValue;
-        if (p.groundCoverage) el('groundCoverage').value = p.groundCoverage;
+        
         if (p.basements !== undefined && el('basements')) el('basements').value = p.basements;
         if (p.floors) el('floors').value = p.floors;
         updateStoreyCodeBadge();
@@ -10570,7 +10590,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       el('buildingType').value = p.buildingType;
       el('areaUnit').value = p.areaUnit;
       el('areaValue').value = p.areaValue;
-      el('groundCoverage').value = p.groundCoverage || 65;
+      
       if (el('basements')) el('basements').value = p.basements || 0;
       el('floors').value = p.floors;
       updateStoreyCodeBadge();
@@ -10665,14 +10685,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const unit = el('areaUnit').value;
       const covRow = el('coverageRow');
       const label = el('areaValueLabel');
-      if (unit === 'sqft') {
-        covRow.classList.add('hidden');
-        label.textContent = 'Typical Floor Area (Sq.Ft.)';
-      } else {
-        covRow.classList.remove('hidden');
-        label.textContent = unit === 'katha' ? 'Land Area (Katha)' : 'Land Area (Decimal)';
+      if (label) {
+        if (unit === 'sqft') {
+          label.textContent = 'Typical Floor Area (Sq.Ft.)';
+        } else {
+          label.textContent = unit === 'katha' ? 'Land Area (Katha)' : 'Land Area (Decimal)';
+        }
       }
-      el('coverageBadge').textContent = `${el('groundCoverage').value}%`;
+      if (covRow) covRow.classList.add('hidden');
+      const covBadge = el('coverageBadge');
+      if (covBadge && el('groundCoverage')) covBadge.textContent = `${el('groundCoverage').value}%`;
     }
 
     function setCalcMode(mode) {
@@ -11840,14 +11862,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       const inputIds = [
         'projectName', 'clientName', 'clientPhone', 'clientEmail', 'clientNid', 'projectLocation', 'dashDivision', 'dashDistrict', 'dashUpazila', 'dashUnion', 'buildingType', 'areaUnit', 'areaValue',
-        'groundCoverage', 'basements', 'floors', 'foundationType', 'boundaryRft', 'contingencyPct',
+        'basements', 'floors', 'foundationType', 'boundaryRft', 'contingencyPct',
         'includeLift', 'rateRod', 'rateCement', 'rateBrick', 'rateSand', 'rateSelectionSand',
         'rateStone', 'rateKhoa', 'rateExcavation', 'rateLabor', 'rateFinishing', 'finCombinedPct'
       ];
 
       inputIds.forEach((id) => {
-        ['input', 'change'].forEach((evtName) => el(id).addEventListener(evtName, () => {
-          if (id === 'areaUnit' || id === 'groundCoverage') {
+        const node = el(id);
+        if (!node) return;
+        ['input', 'change'].forEach((evtName) => node.addEventListener(evtName, () => {
+          if (id === 'areaUnit') {
             if (id === 'areaUnit') {
               const u = el('areaUnit').value;
               if (u === 'katha' && parseFloat(el('areaValue').value) > 50) el('areaValue').value = 3;
@@ -15174,7 +15198,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const uni = $('dashUnion')?.value.trim() || '';
     const _aUnit = $('areaUnit')?.value || 'sqft';
     const _aVal = parseFloat($('areaValue')?.value) || 0;
-    const _cov = Math.max(10, Math.min(100, parseFloat($('groundCoverage')?.value) || 65)) / 100;
+    const _cov = ((typeof ecGetActiveMgcPct === 'function') ? ecGetActiveMgcPct() : 100) / 100;
     const area = _aVal > 0
       ? (_aUnit === 'katha' ? _aVal * 720 * _cov : _aUnit === 'decimal' ? _aVal * 435.6 * _cov : _aVal)
       : Math.max(0, parseFloat($('builtArea')?.value || $('floorArea')?.value || $('plotArea')?.value) || 0);
@@ -16493,7 +16517,482 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
 })();
 </script>
 
-  <!-- EngiCore Opt-In Update & Changelog Modal -->
+  <!-- EngiCore Inline Input Helper Hints -->
+<style id="ecInlineHintsStyle">
+  .ec-input-hint {
+    margin: 4px 0 0 0;
+    font-size: 11px;
+    line-height: 1.38;
+    font-weight: 500;
+    color: #334155;
+    display: block;
+    letter-spacing: 0.005em;
+  }
+  .ec-item-guide-bar {
+    margin: 8px 0 2px 0;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a5f;
+    font-size: 11.5px;
+    line-height: 1.45;
+    font-weight: 500;
+    display: block;
+  }
+  .ec-item-guide-bar strong {
+    color: #0b1b38;
+    font-weight: 700;
+  }
+  .ec-card-subhint-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 4px 12px;
+    margin-top: 4px;
+  }
+  .ec-card-subhint-title {
+    font-weight: 700;
+    color: #0b1b38;
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .ec-card-subhint-item b {
+    color: #1e3a5f;
+    font-weight: 700;
+  }
+  .ec-card-subhint {
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    color: #334155;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  @media print {
+    .ec-input-hint, .ec-item-guide-bar, .ec-card-subhint { display: none !important; }
+  }
+</style>
+<script id="ecInlineHintsScript">
+(function() {
+  var EC_FIELD_HINTS = {
+    projectCodeInput: 'প্রজেক্ট সিরিয়াল/কোড লিখুন (যেমন: EC-01)।',
+    projectName: 'ভবন বা প্রজেক্টের নাম লিখুন (রিপোর্টের শিরোনামে দেখাবে)।',
+    projectLocation: 'প্রজেক্টের এলাকা/ঠিকানা লিখুন (যেমন: কাশীনাথপুর, পাবনা)।',
+    dashNewClientName: 'মালিক বা ক্লায়েন্টের নাম লিখুন।',
+    dashNewArea: 'একক অনুযায়ী জমির পরিমাণ ইংরেজি সংখ্যায় দিন (যেমন: 5 বা 2178)।',
+    dashNewFloors: 'মোট তলার সংখ্যা দিন (G+5 হলে 6 লিখুন)।',
+    areaUnit: 'সঠিক একক বেছে নিন (1 Katha = 720 Sq.Ft | 1 Decimal = 435.6 Sq.Ft)।',
+    areaValue: 'সিলেক্ট করা এককে জমির মোট পরিমাণ দিন (যেমন: 5 শতক বা 2400 Sqft)।',
+    basements: 'বেজমেন্ট থাকলে সংখ্যা লিখুন, না থাকলে 0 রাখুন।',
+    floors: 'গ্রাউন্ড ফ্লোরসহ মোট তলা সংখ্যা দিন (G+4 = 5)।',
+    foundationType: 'সয়েল টেস্ট রিপোর্ট অনুযায়ী ফাউন্ডেশনের ধরন বেছে নিন।',
+    boundaryRft: 'সীমানা প্রাচীরের মোট দৈর্ঘ্য রানিং ফুটে (RFT) দিন; না থাকলে 0।',
+    contingencyPct: 'অপ্রত্যাশিত খরচের জন্য অতিরিক্ত % দিন (সাধারণত 5%–10%)।',
+    rateRod: 'লেবেল অনুযায়ী বর্তমান রডের বাজারদর দিন (৳/Ton বা ৳/Kg)।',
+    rateCement: 'প্রতি ৫০ কেজি ব্যাগ সিমেন্টের দাম (৳/Bag) দিন।',
+    rateBrick: 'ইটের একক দর দিন (লেবেল অনুযায়ী ৳/Pcs বা ৳/1000)।',
+    rateSand: 'লোকাল বালুর দর প্রতি সিএফটি (৳/CFT) লিখুন।',
+    rateSelectionSand: 'সিলেকশন/সিলেট বালুর দর প্রতি সিএফটি (৳/CFT) লিখুন।',
+    rateStone: 'পাথরের দর প্রতি সিএফটি (৳/CFT) লিখুন।',
+    rateKhoa: 'ইটের খোয়ার দর প্রতি সিএফটি (৳/CFT) লিখুন।',
+    rateExcavation: 'মাটি কাটার দর প্রতি সিএফটি (৳/CFT) লিখুন।',
+    rateLabor: 'রাজমিস্ত্রি ও ঢালাই লেবার দর প্রতি বর্গফুটে (৳/Sqft) দিন।',
+    rateFinishing: 'রং, টাইলস, থাই ও ফিটিংসসহ ফিনিশিং দর (৳/Sqft) দিন।',
+    ratePileRft: 'পাইলিংয়ের দর প্রতি রানিং ফুটে (৳/RFT) দিন।',
+    ratePileQuickSqft: 'দ্রুত এস্টিমেটের জন্য পাইলিং দর (৳/Sqft) দিন।',
+    rateBoundaryRft: 'সীমানা প্রাচীরের দর প্রতি রানিং ফুটে (৳/RFT) দিন।',
+    rateLiftBase: 'লিফটের বেস/শুরু মূল্য (৳) লিখুন।',
+    rateLiftFloor: 'প্রতি অতিরিক্ত তলার জন্য লিফটের বাড়তি খরচ (৳) দিন।',
+    finCombinedPct: 'ফিনিশিং কাজের সম্মিলিত শতাংশ (%) মান দিন।',
+    craRateRebar: 'রড বাঁধাই মিস্ত্রি দর (৳/Ton বা নির্ধারিত এককে) দিন।',
+    craRateShutter: 'শাটারিং কাজের দর প্রতি বর্গফুটে (৳/Sqft) দিন।',
+    craRateCasting: 'ঢালাই কাজের লেবার দর নির্ধারিত এককে দিন।',
+    craRateWire: 'ইলেকট্রিক ও স্যানিটারি কাজের চুক্তি দর দিন।',
+    craRateMasonry: 'গাঁথুনি ও প্লাস্টার কাজের দর নির্ধারিত এককে দিন।',
+    craRateMisc: 'অন্যান্য খুচরা লেবার বা সাইট কাজের দর দিন।',
+    agrFinalRate: 'চুক্তিপত্রে চূড়ান্ত প্রতি বর্গফুট (৳/Sqft) দর লিখুন।',
+    agrBasementRate: 'বেজমেন্ট অংশের চুক্তি দর (৳/Sqft) দিন।',
+    agrSubRate: 'সাব-স্ট্রাকচার কাজের চুক্তি দর (৳/Sqft) দিন।',
+    agrTankRate: 'আন্ডারগ্রাউন্ড ও ওভারহেড ট্যাংকের দর দিন।',
+    agrRoofRate: 'ছাদের প্যারাপেট/রুমের দর (৳/Sqft) দিন।',
+    bbsStockLenSelect: 'বাজারের পূর্ণ রডের দৈর্ঘ্য সিলেক্ট করুন (সাধারণত 39.5 বা 40 ft)।',
+    bbsFootingCover: 'ফুটিংয়ের ক্লিয়ার কভার mm-এ দিন (সাধারণত 75 mm)।',
+    bbsShortColCover: 'শর্ট কলামের ক্লিয়ার কভার mm-এ দিন (সাধারণত 50 mm)।',
+    bbsColCover: 'কলামের ক্লিয়ার কভার mm-এ দিন (সাধারণত 38–40 mm)।',
+    bbsGradeBeamCover: 'গ্রেড বিমের ক্লিয়ার কভার mm-এ দিন (সাধারণত 50 mm)।',
+    bbsBeamCover: 'বিমের ক্লিয়ার কভার mm-এ দিন (সাধারণত 38–40 mm)।',
+    bbsSlabCover: 'স্ল্যাবের ক্লিয়ার কভার mm-এ দিন (সাধারণত 20 mm)।',
+    bbsColLBend: 'কলামের রডের L-Bend দৈর্ঘ্য ড্রয়িং অনুযায়ী দিন।',
+    bbsSlabLBend: 'স্ল্যাবের L-Bend/ম্যাটাম দৈর্ঘ্য ড্রয়িং অনুযায়ী দিন।',
+    bbsLapMode: 'ল্যাপ জয়েন্ট হিসাবের নিয়ম (যেমন 40d/50d বা অটো) সিলেক্ট করুন।',
+    landShapeSelect: 'আপনার জমির আসল আকৃতি অনুযায়ী ১২টি শেপ থেকে বেছে নিন।',
+    landDimUnit: 'ফুটে (ft) মাপুন; ইঞ্চিকে দশমিকে লিখুন (যেমন 6 in = 0.5 ft)।',
+    jvLandDec: 'মোট জমির পরিমাণ শতাংশে (Decimal) লিখুন।',
+    jvPartners: 'মোট অংশীদার বা মালিকের সংখ্যা লিখুন।',
+    jvFlats: 'প্রজেক্টে মোট ফ্ল্যাটের সংখ্যা দিন।',
+    jvFlatSqft: 'প্রতিটি ফ্ল্যাটের গড় আয়তন বর্গফুটে (Sqft) দিন।',
+    jvParking: 'মোট পার্কিং স্পটের সংখ্যা লিখুন।',
+    jvParkSqft: 'প্রতিটি পার্কিং স্পটের গড় সাইজ (Sqft) দিন।',
+    jvRate: 'প্রতি বর্গফুট ফ্ল্যাট নির্মাণ/বিক্রয় দর (৳/Sqft) দিন।',
+    'soil-struct-stories': 'প্রস্তাবিত ভবনের মোট তলা সংখ্যা দিন (যেমন: 6)।',
+    'soil-struct-area': 'প্রতি ফ্লোরের আনুমানিক এরিয়া (Sqft) দিন।',
+    'dhaka-landInput': 'সঠিক একক অনুযায়ী প্লটের মোট জমি লিখুন (কর্ণসহ মেপে)।',
+    'dhaka-landUnit': 'জমির একক বেছে নিন (Katha, Decimal, Sqft বা Sqm)।',
+    'dhaka-roadInput': 'প্লটের সামনের রাস্তার প্রস্থ সঠিক এককে দিন (FAR এর ওপর নির্ভর করে)।',
+    'dhaka-targetGPlus': 'টার্গেট তলা সংখ্যা দিন (যেমন G+5 হলে 5)।',
+    'dhaka-autoFarInput': 'অটো-ক্যালকুলেটেড FAR মান (প্রয়োজনে ডকুমেন্ট দেখে যাচাই করুন)।',
+    'dhaka-autoMgcInput': 'সর্বোচ্চ গ্রাউন্ড কভারেজ (MGC %) মান।',
+    'master-landInput': 'প্লটের মোট জমি সিলেক্ট করা এককে লিখুন।',
+    'master-landUnit': 'জমির একক সিলেক্ট করুন (Decimal / Katha / Sqft)।',
+    'master-partialLandInput': 'রাস্তা ছাড়ার পর অবশিষ্ট বা আংশিক জমি থাকলে লিখুন।',
+    'master-roadInput': 'প্লটের সামনের রাস্তার প্রস্থ লিখুন (ফুটে/মিটারে)।',
+    'master-targetGPlus': 'প্রস্তাবিত তলা সংখ্যা (G+) দিন।',
+    'inp-docNumber': 'কোটেশন বা ইনভয়েস নম্বর লিখুন (যেমন: QT-2026-01)।',
+    'inp-refQuote': 'আগের কোটেশন রেফারেন্স থাকলে লিখুন (ঐচ্ছিক)।',
+    'inp-clientPhone': 'ক্লায়েন্টের সচল মোবাইল নম্বর লিখুন।',
+    'inp-discount': 'ছাড় বা ডিসকাউন্ট থাকলে সংখ্যায় দিন (না থাকলে 0)।',
+    'inp-taxPercent': 'VAT/Tax থাকলে শতাংশ (%) লিখুন (না থাকলে 0)।',
+    'inp-paidAmount': 'ইতিমধ্যে প্রাপ্ত অগ্রিম বা পরিশোধিত টাকা (৳) লিখুন।'
+  };
+
+  var EC_SECTION_GUIDES = [
+    {
+      id: 'structuralSectionsContainer',
+      pos: 'afterend',
+      html: '<strong>BBS আইটেম ইনপুট নিয়ম:</strong> প্রতিটি সেকশনে <strong>সংখ্যা (Count)</strong>, <strong>দৈর্ঘ্য/প্রস্থ/উচ্চতা</strong> (লেবেল দেখে ft বা inch), <strong>রডের ডায়া (mm)</strong> ও <strong>স্পেসিং (inch)</strong> ড্রয়িং অনুযায়ী দিন। রডের কাটিং লেন্থ, ওজন ও কংক্রিট সাথে সাথেই হিসাব হবে।'
+    },
+    {
+      id: 'boqTableBody',
+      pos: 'table-after',
+      html: '<strong>BOQ আইটেম ইনপুট নিয়ম:</strong> কাস্টম আইটেম যোগ করতে <strong>কাজের নাম</strong>, <strong>পরিমাণ (Qty)</strong>, <strong>একক (Unit)</strong> ও <strong>দর (৳/Unit)</strong> দিলে মোট খরচে স্বয়ংক্রিয়ভাবে যোগ হবে।'
+    },
+    {
+      id: 'boqShutteringContainer',
+      pos: 'afterend',
+      html: '<strong>কন্ট্রাক্টর রেট ও RA Bill নিয়ম:</strong> প্রতি আইটেমের <strong>PWD SoR 2022</strong> অথবা আপনার এলাকার চুক্তিভিত্তিক দর লিখুন; <strong>৯-ফেজ RA Bill</strong> শতাংশ অনুযায়ী স্বয়ংক্রিয়ভাবে ভাগ হবে।'
+    },
+    {
+      id: 'landDimInputs',
+      pos: 'afterend',
+      html: '<strong>জমি মাপের ইনপুট নিয়ম:</strong> সব বাহুর মাপ ইংরেজি সংখ্যায় <strong>ফুট (ft)</strong> এককে দিন (যেমন <code>32 ft 6 in = 32.5</code>)। আঁকাবাঁকা বা অনিয়মিত চতুর্ভুজ জমিতে সঠিক ক্ষেত্রফলের জন্য অবশ্যই <strong>কর্ণের (Diagonal)</strong> মাপ দিন।'
+    },
+    {
+      id: 'inhMode',
+      pos: 'afterend',
+      html: '<strong>ফারায়েজ ও বণ্টন নিয়ম:</strong> মৃত ব্যক্তির লিঙ্গ, মোট জমির পরিমাণ ও জীবিত প্রতিটি ওয়ারিশের সঠিক সংখ্যা বসান—ইঞ্জিন নিজেই <strong>Umariyyatayn, Awl ও Radd</strong> হিসাব করে শতাংশ ও কাঠায় ভাগ দেখাবে।'
+    },
+    {
+      id: 'items-editor-list',
+      pos: 'afterend',
+      html: '<strong>কোটেশন/ইনভয়েস আইটেম নিয়ম:</strong> প্রতিটি লাইন আইটেমে <strong>কাজের বিবরণ</strong>, <strong>পরিমাণ (Qty)</strong>, <strong>একক (Unit)</strong> এবং <strong>একক দর (৳)</strong> লিখুন। সাবটোটাল, ভ্যাট, ডিসকাউন্ট ও বাকি টাকা সাথে সাথে আপডেট হবে।'
+    },
+    {
+      id: 'soil-report-bh-selector',
+      pos: 'afterend',
+      html: '<strong>সয়েল টেস্ট ইনপুট নিয়ম:</strong> ল্যাব রিপোর্টের প্রতিটি বোরহোলের <strong>গভীরতা (ft/m)</strong>, <strong>SPT (N-value)</strong> ও <strong>পানির স্তর (Water Table)</strong> দেখে মান বসালে সঠিক ফাউন্ডেশন সাজেশন পাবেন।'
+    }
+  ];
+
+  var ecIsDark = function(el) {
+    try {
+      var cur = el.parentElement;
+      for (var i = 0; i < 3 && cur; i++) {
+        var bg = getComputedStyle(cur).backgroundColor;
+        if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+          var m = bg.match(/\d+/g);
+          if (m && m.length >= 3) {
+            var lum = 0.299 * (+m[0]) + 0.587 * (+m[1]) + 0.114 * (+m[2]);
+            return lum < 130;
+          }
+        }
+        cur = cur.parentElement;
+      }
+    } catch (e) {}
+    return false;
+  };
+
+  function ecAttachFieldHints() {
+    Object.keys(EC_FIELD_HINTS).forEach(function(id) {
+      var node = document.getElementById(id);
+      if (!node || !node.parentNode) return;
+      var target = node;
+      var parent = node.parentElement;
+      if (parent && parent.classList && parent.classList.contains('flex') && !parent.classList.contains('flex-col')) {
+        if (parent.parentElement) target = parent;
+      }
+      var next = target.nextElementSibling;
+      if (next && next.classList && next.classList.contains('ec-input-hint')) return;
+      var hint = document.createElement('p');
+      hint.className = 'ec-input-hint no-print';
+      hint.textContent = EC_FIELD_HINTS[id];
+      if (ecIsDark(target)) hint.style.color = '#cbd5e1';
+      target.insertAdjacentElement('afterend', hint);
+    });
+  }
+
+  function ecAttachSectionGuides() {
+    EC_SECTION_GUIDES.forEach(function(g) {
+      var el = document.getElementById(g.id);
+      if (!el) return;
+      var anchor = el;
+      if (g.pos === 'table-after') {
+        var tbl = el.closest('table');
+        if (tbl) anchor = tbl;
+      }
+      if (anchor.dataset && anchor.dataset.ecGuideAttached === '1') return;
+      var next = anchor.nextElementSibling;
+      if (next && next.classList && next.classList.contains('ec-item-guide-bar')) {
+        if (anchor.dataset) anchor.dataset.ecGuideAttached = '1';
+        return;
+      }
+      var bar = document.createElement('div');
+      bar.className = 'ec-item-guide-bar no-print';
+      bar.innerHTML = g.html;
+      anchor.insertAdjacentElement('afterend', bar);
+      if (anchor.dataset) anchor.dataset.ecGuideAttached = '1';
+    });
+  }
+
+  var EC_ITEM_DETAILED_GUIDES = [
+    {
+      re: /excavation|মাটি\s*কাটা|earthwork/i,
+      title: 'মাটি কাটার (Excavation) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Nos', 'একই সাইজের কতটি গর্ত/ফুটিং আছে তার সংখ্যা।'],
+        ['Length / Width (ft)', 'ফুটিংয়ের চেয়ে চারপাশে ৬"–১২" বাড়তি কাজের জায়গাসহ গর্তের মাপ।'],
+        ['Depth (ft)', 'মাটির উপরিভাগ (EGL) থেকে ফুটিং বেডের নিচ পর্যন্ত মোট গভীরতা।']
+      ]
+    },
+    {
+      re: /pile|পাইল/i,
+      title: 'পাইল (Cast-in-Situ Pile) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Nos', 'একই ডায়া ও গভীরতার মোট পাইলের সংখ্যা।'],
+        ['Dia (in)', 'বোরিং করা পাইলের ব্যাস ইঞ্চিতে (যেমন: 18, 20, 24 in)।'],
+        ['Depth (ft)', 'কাট-অফ লেভেল থেকে পাইলের তলা পর্যন্ত মোট গভীরতা (ফুটে)।'],
+        ['Main Bar / Dia', 'প্রতি পাইলে মোট লম্বা রডের সংখ্যা ও ডায়া (mm), সাথে স্পাইরাল/রিং স্পেসিং।']
+      ]
+    },
+    {
+      re: /footing|ফুটিং|foundation/i,
+      title: 'ফুটিং (Footing) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Nos', 'একই সাইজের মোট ফুটিং সংখ্যা।'],
+        ['Length × Width (ft)', 'ফুটিংয়ের বাইরের পুরো দৈর্ঘ্য ও প্রস্থ ফুটে।'],
+        ['Thickness (in)', 'ফুটিংয়ের ঢালাই পুরুত্ব ইঞ্চিতে (যেমন: 12, 15, 18 in)।'],
+        ['Main (mm) ও Cover', 'জালি রডের ডায়া (mm) ও স্পেসিং (in); মাটির নিচে ক্লিয়ার কভার ৭৫mm ধরুন।']
+      ]
+    },
+    {
+      re: /short\s*col|শর্ট\s*কলাম/i,
+      title: 'শর্ট কলাম (Short Column) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Nos', 'একই সাইজের মোট শর্ট কলাম সংখ্যা।'],
+        ['X × Y (in)', 'কলামের দুই পাশের মাপ ইঞ্চিতে (যেমন: 10×12, 12×15 in)।'],
+        ['Height (ft)', 'ফুটিংয়ের টপ থেকে গ্রেড বিমের বটম পর্যন্ত মোট উচ্চতা (ফুটে)।'],
+        ['Main / Tie', 'কলামে থাকা মেইন রডের সংখ্যা ও ডায়া (mm); ক্লিয়ার কভার সাধারণত ৫০mm।']
+      ]
+    },
+    {
+      re: /grade\s*beam|plinth|গ্রেড\s*বিম/i,
+      title: 'গ্রেড বিম (Grade Beam) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Nos', 'একই সাইজ ও দৈর্ঘ্যের মোট বিম সংখ্যা।'],
+        ['Length (ft)', 'কলাম-টু-কলাম পরিষ্কার/সেন্টার মোট দৈর্ঘ্য ফুটে।'],
+        ['Width × Depth (in)', 'বিমের প্রস্থ ও মোট গভীরতা ইঞ্চিতে (যেমন: 10×15 বা 12×18 in)।'],
+        ['Main / Stirrup', 'টপ+বটম রডের সংখ্যা/ডায়া (mm) ও স্টিরাপ স্পেসিং (in); কভার ৫০mm।']
+      ]
+    },
+    {
+      re: /floor\s*slab|grade\s*slab|ফ্লোর\s*স্ল্যাব/i,
+      title: 'ফ্লোর / গ্রেড স্ল্যাব (Floor Slab) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Nos', 'একই সাইজের কয়টি ফ্লোর স্ল্যাব তার সংখ্যা।'],
+        ['Length × Width (ft)', 'ভবনের নিচের মেঝের পুরো দৈর্ঘ্য ও প্রস্থ ফুটে।'],
+        ['Thickness (in)', 'স্ল্যাবের ঢালাই পুরুত্ব ইঞ্চিতে (যেমন: 4–5 in)।'],
+        ['Rebar (mm)', 'জালি রডের ডায়া (mm) ও স্পেসিং (in) ড্রয়িং অনুযায়ী দিন।']
+      ]
+    },
+    {
+      re: /basement|বেজমেন্ট/i,
+      title: 'বেজমেন্ট (Basement) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Basements', 'কয় তলা বেজমেন্ট (সাধারণত 1 বা 2)।'],
+        ['Length × Width (ft)', 'বেজমেন্টের বাইরের মোট দৈর্ঘ্য ও প্রস্থ ফুটে।'],
+        ['Height (ft)', 'ম্যাট/বেস টপ থেকে গ্রাউন্ড ফ্লোর স্ল্যাব পর্যন্ত উচ্চতা।'],
+        ['Wall / Mat (in)', 'রিটেইনিং ওয়াল ও ম্যাট/বেস স্ল্যাবের পুরুত্ব ইঞ্চিতে (যেমন: 10–12 in)।']
+      ]
+    },
+    {
+      re: /roof\s*slab|1-way|2-way|ছাদ|স্ল্যাব/i,
+      title: 'ছাদ স্ল্যাব (Roof / 1-Way / 2-Way Slab) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['No. of Spans', 'একই সাইজের কতটি প্যানেল/স্প্যান আছে (প্রতি তলায়)।'],
+        ['Span Length × Width (ft)', 'বিমের ভেতর-টু-ভেতর বা সেন্টার-টু-সেন্টার প্যানেল সাইজ ফুটে।'],
+        ['Thickness (in)', 'ছাদের ঢালাই পুরুত্ব ইঞ্চিতে (সাধারণত 5–6 in)।'],
+        ['Beam In / Cornice', 'সাপোর্ট বিমের প্রস্থ (in) ও ছাদের বাড়তি কার্নিশ (ft) থাকলে দিন; কভার ২০mm।']
+      ]
+    },
+    {
+      re: /roof\s*beam|floor\s*beam|বিম/i,
+      title: 'ছাদ / ফ্লোর বিম (Roof Beam) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Nos (Total)', 'প্রতি তলায় একই সাইজের মোট বিম সংখ্যা (per-floor চালু থাকলে ১ তলার সংখ্যা)।'],
+        ['Length (ft)', 'কলাম-টু-কলাম বিমের মোট দৈর্ঘ্য ফুটে।'],
+        ['Width × Depth (in)', 'স্ল্যাবের পুরুত্বসহ বিমের মোট প্রস্থ ও গভীরতা ইঞ্চিতে।'],
+        ['Main1 / Stirrup', 'মেইন ও এক্সট্রা-টপ রডের সংখ্যা/ডায়া (mm) ও স্টিরাপ স্পেসিং (in); কভার ৩৮–৪০mm।']
+      ]
+    },
+    {
+      re: /stair|সিঁড়ি|সিঁড়ি/i,
+      title: 'সিঁড়ি (Staircase) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Floor/Nos', 'কয় তলা সিঁড়ি হিসাব করবেন (Per-Floor চালু থাকলে 1 রাখুন)।'],
+        ['Horiz. Length (ft)', 'র‍্যাম্প বা ঢালু মাপ নয়—শুধু সমতল (আনুভূমিক) দৈর্ঘ্য দিন (Run + Landing)। ধাপ, Riser ও Tread দিলে ঢালু দৈর্ঘ্য ইঞ্জিন নিজেই হিসাব করে নেবে।'],
+        ['Width (ft)', 'একটি ফ্লাইটের চওড়া মাপ (যেমন: 3.5–4 ft)—দুই ফ্লাইট মিলিয়ে নয়।'],
+        ['Slab Thickness (in)', 'ওয়েস্ট স্ল্যাবের পুরুত্ব ইঞ্চিতে (সাধারণত 5–6 in)।'],
+        ['No. of Steps', 'এক ফ্লোরে দুই ফ্লাইট মিলিয়ে মোট ধাপ সংখ্যা (যেমন: 18–20টি)।'],
+        ['Riser / Tread (in)', 'একটি ধাপের উচ্চতা (Riser, যেমন 6 in) ও পা রাখার চওড়া (Tread, যেমন 10 in)।']
+      ]
+    },
+    {
+      re: /septic|water\s*tank|ugt|oht|সেপটিক|ট্যাংক/i,
+      title: 'সেপটিক / ওয়াটার ট্যাংক (Septic Tank) মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Wall Type', 'দেয়াল ইটের হলে Brick, ঢালাইয়ের হলে RCC সিলেক্ট করুন।'],
+        ['Outer Length × Width (ft)', 'বাইরের দেয়ালসহ ট্যাংকের মোট দৈর্ঘ্য ও প্রস্থ ফুটে।'],
+        ['Depth (ft)', 'বেস স্ল্যাবের টপ থেকে টপ স্ল্যাব পর্যন্ত মোট গভীরতা (ফুটে)।'],
+        ['Out Wall / In Part. / Slab (in)', 'বাইরের দেয়াল (10"), ভেতরের পার্টিশন (5") ও টপ/বেস স্ল্যাব পুরুত্ব (in)।']
+      ]
+    },
+    {
+      re: /lintel|sunshade|লিন্টেল|সানশেড/i,
+      title: 'লিন্টেল / সানশেড মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Length (ft)', 'দরজা/জানালার খোলা অংশ + দুই পাশে বিয়ারিং (৬"–৯" করে) সহ মোট দৈর্ঘ্য।'],
+        ['Width × Thickness (in)', 'দেয়াল অনুযায়ী প্রস্থ (5"/10") ও পুরুত্ব (4"–6")।']
+      ]
+    },
+    {
+      re: /retaining|wall|brick|masonry|plaster|গাঁথুনি|প্লাস্টার|দেয়াল/i,
+      title: 'দেয়াল / গাঁথুনি মাপ দেওয়ার নিয়ম:',
+      items: [
+        ['Length × Height (ft)', 'দেয়ালের দৈর্ঘ্য ও পরিষ্কার উচ্চতা ফুটে (দরজা-জানালা বাদ দিয়ে)।'],
+        ['Thickness (in)', 'বাইরের দেয়াল সাধারণত 10", ভেতরের পার্টিশন 5"।']
+      ]
+    },
+    {
+      re: /shutter|formwork|শাটারিং/i,
+      title: 'শাটারিং / ফর্মওয়ার্ক রেট নোট:',
+      items: [
+        ['Rate (৳/Sqft)', 'কাঠ/বাঁশ বা স্টিল শাটারিংয়ের প্রতি বর্গফুট চুক্তি দর লিখুন।']
+      ]
+    },
+    {
+      re: /rebar|rod|রড/i,
+      title: 'রড বাঁধাই রেট নোট:',
+      items: [
+        ['Rate', 'রড কাটা, বাঁকা ও বাঁধাইয়ের মিস্ত্রি দর (৳/Ton বা নির্ধারিত এককে) লিখুন।']
+      ]
+    },
+    {
+      re: /casting|concrete|ঢালাই|কংক্রিট/i,
+      title: 'ঢালাই কাজের রেট নোট:',
+      items: [
+        ['Rate', 'মিক্সচার/রেডিমিক্স/হাত ঢালাইয়ের চুক্তি দর নির্ধারিত এককে (৳/CFT বা ৳/Sqft) দিন।']
+      ]
+    }
+  ];
+
+  function ecBuildGuideHtml(guideObj, fallbackText) {
+    if (!guideObj) {
+      return '<div class="ec-card-subhint-item">' + fallbackText + '</div>';
+    }
+    var html = '<div class="ec-card-subhint-title">' + guideObj.title + '</div><div class="ec-card-subhint-grid">';
+    for (var i = 0; i < guideObj.items.length; i++) {
+      html += '<div class="ec-card-subhint-item">• <b>' + guideObj.items[i][0] + ':</b> ' + guideObj.items[i][1] + '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function ecPickItemGuide(card) {
+    var head = card.querySelector('h1,h2,h3,h4,h5,summary,.font-bold,.font-extrabold,legend');
+    var labelText = (head && head.textContent ? head.textContent : '') + ' ' + (card.getAttribute('data-section') || '') + ' ' + (card.getAttribute('data-key') || '');
+    for (var i = 0; i < EC_ITEM_DETAILED_GUIDES.length; i++) {
+      if (EC_ITEM_DETAILED_GUIDES[i].re.test(labelText)) {
+        return EC_ITEM_DETAILED_GUIDES[i];
+      }
+    }
+    return null;
+  }
+
+  function ecAppendSubhint(container, fallbackText) {
+    if (!container) return;
+    var kids = container.children;
+    for (var i = 0; i < kids.length; i++) {
+      var card = kids[i];
+      if (!card || card.querySelector('.ec-card-subhint')) continue;
+      if (card.querySelectorAll('input, select').length === 0) continue;
+      var sub = document.createElement('div');
+      sub.className = 'ec-card-subhint no-print';
+      sub.innerHTML = ecBuildGuideHtml(ecPickItemGuide(card), fallbackText);
+      card.appendChild(sub);
+    }
+  }
+
+  function ecAttachDynamicItemCardHints() {
+    ecAppendSubhint(
+      document.getElementById('structuralSectionsContainer'),
+      'কাস্টম স্ট্রাকচারাল নোট: সংখ্যা (Nos), দৈর্ঘ্য/প্রস্থ/উচ্চতা (ft/in লেবেল দেখে), রডের ডায়া (mm) ও স্পেসিং (inch) ইংরেজি সংখ্যায় দিন।'
+    );
+    ecAppendSubhint(
+      document.getElementById('items-editor-list'),
+      'কোটেশন আইটেম নোট: কাজের স্পষ্ট বিবরণ, পরিমাণ (Qty), একক (Sqft/CFT/Nos) এবং একক দর (৳) লিখুন।'
+    );
+    ecAppendSubhint(
+      document.getElementById('boqShutteringContainer'),
+      'কন্ট্রাক্টর রেট নোট: প্রতি আইটেমের PWD SoR 2022 অথবা নিজস্ব চুক্তিভিত্তিক দর ও প্রযোজ্য একক দিন।'
+    );
+  }
+
+  function ecRunAllInlineHints() {
+    ecAttachFieldHints();
+    ecAttachSectionGuides();
+    ecAttachDynamicItemCardHints();
+  }
+
+  var observerTimer = null;
+  function ecStartObserver() {
+    if (typeof MutationObserver === 'undefined') return;
+    var obs = new MutationObserver(function() {
+      if (observerTimer) clearTimeout(observerTimer);
+      observerTimer = setTimeout(ecAttachDynamicItemCardHints, 200);
+    });
+    ['structuralSectionsContainer', 'items-editor-list', 'landDimInputs', 'boqShutteringContainer'].forEach(function(id) {
+      var node = document.getElementById(id);
+      if (node) obs.observe(node, { childList: true });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      ecRunAllInlineHints();
+      setTimeout(ecRunAllInlineHints, 900);
+      ecStartObserver();
+    });
+  } else {
+    ecRunAllInlineHints();
+    setTimeout(ecRunAllInlineHints, 900);
+    ecStartObserver();
+  }
+  window.ecAttachInlineHints = ecRunAllInlineHints;
+})();
+</script>
+
+<!-- EngiCore Opt-In Update & Changelog Modal -->
   <div id="ecUpdateModal" class="no-print hidden fixed inset-0 z-[10050] bg-slate-950/60 backdrop-blur-sm items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#C8D6EC] overflow-hidden">
       <div class="bg-[#0B1B38] px-5 py-4 flex items-center justify-between gap-3">
@@ -16508,7 +17007,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2.1.0</span>
+            বর্তমান: <span id="ecUpdateCurrentVer">v2.3.4</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -16547,7 +17046,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2.1.0';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.3.4';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -17286,7 +17785,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.1.0');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.4');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -17297,7 +17796,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.1.0');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.4');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
