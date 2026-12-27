@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2.3.4</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.3.6</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2.3.4" />
+  <meta name="app-version" content="2.3.6" />
   <meta name="description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2.3.4';
-    window.EC_CHANGELOG = ["ব্যাকগ্রাউন্ডে থাকা ডিফল্ট 65% Ground Coverage সম্পূর্ণ সরিয়ে নেওয়া হয়েছে।", "নতুন ecGetActiveMgcPct() হেল্পার যুক্ত করা হয়েছে: যখন FAR ট্যাবে (RAJUK/GADA বা ৬৪ জেলা FAR) MGC হিসাব করা হবে, তখন স্বয়ংক্রিয়ভাবে সেখান থেকে আসল MGC (%) নেবে; আর MGC হিসাব করা না থাকলে কোনো অনুমানিক 65% কাটবে না (100% ধরা হবে)।"];
+    window.EC_APP_VERSION = '2.3.6';
+    window.EC_CHANGELOG = ["রড ওজন সিঙ্ক বাগ ফিক্স"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -1161,7 +1161,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </summary>
             <div class="mt-2 pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10.5px] text-slate-600 leading-snug">
               <div><span class="font-semibold text-slate-800">Mix:</span> M15 1:2:4 &middot; M20 1:1.5:3 &middot; M25 1:1:2</div>
-              <div><span class="font-semibold text-slate-800">Rebar (kg/ft):</span> 10mm 0.19 &middot; 12mm 0.27 &middot; 16mm 0.48</div>
+              <div><span class="font-semibold text-slate-800">Rebar (kg/ft, +5%):</span> 10mm 0.197 &middot; 12mm 0.284 &middot; 16mm 0.505</div>
               <div><span class="font-semibold text-slate-800">Curing/Shut.:</span> Col 24h &middot; Slab 14–21d &middot; Cure 14+d</div>
             </div>
           </details>
@@ -6651,6 +6651,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       // Populate inline BBS & Cutting Optimizer inside each structural item card
       document.querySelectorAll('[data-bbs-cat]').forEach((wrap) => {
         const cKey = wrap.dataset.bbsCat;
+        if (typeof updateSectionMatBar === 'function') updateSectionMatBar(cKey);
         const catRows = allItems.filter((it) => it.catKey === cKey);
         if (catRows.length === 0) {
           wrap.innerHTML = '';
@@ -7740,6 +7741,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               if (secRod > 0) matChips.push(`<span class="text-indigo-800">Rebar: <strong>${Math.round(secRod).toLocaleString('en-IN')} kg</strong></span>`);
               if (matChips.length > 0) {
                 const matBar = document.createElement('div');
+                matBar.dataset.matBar = cat.key;
                 matBar.className = 'flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px] tabular-nums';
                 matBar.innerHTML = matChips.join('<span class="text-slate-300">|</span>');
                 card.appendChild(matBar);
@@ -9106,6 +9108,38 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
       const rodCell = tr.querySelector('[data-cell="rod"], .rod-cell');
       if (rodCell) rodCell.textContent = catKey === 'excavation' ? '—' : Math.round(res.totalRodKg).toLocaleString('en-IN');
+      if (catKey !== 'excavation') updateSectionMatBar(catKey);
+    }
+
+    function updateSectionMatBar(catKey) {
+      if (!catKey || catKey === 'excavation') return;
+      const matBar = document.querySelector(`[data-mat-bar="${catKey}"]`);
+      if (!matBar) return;
+      const secMult = getCategoryMultiplier(catKey);
+      let secCem = 0, secSand = 0, secAgg = 0, secBricks = 0, secRod = 0, secWet = 0;
+      (structuralData[catKey] || []).forEach((rr) => {
+        const sr = computeRowResult(catKey, rr);
+        secWet += (sr.wetCft || 0) * secMult;
+        secCem += (sr.cementBags || 0) * secMult;
+        secSand += (sr.sandCft || 0) * secMult;
+        secAgg += (sr.aggCft || 0) * secMult;
+        secBricks += (sr.masonryBricks || 0) * secMult;
+        secRod += (sr.totalRodKg || 0) * secMult;
+      });
+      const matChips = [];
+      if (secWet > 0) matChips.push(`<span class="text-slate-700">Concrete: <strong>${secWet.toFixed(1)} CFT</strong></span>`);
+      if (secCem > 0) matChips.push(`<span class="text-emerald-800">Cement: <strong>${Math.ceil(secCem).toLocaleString('en-IN')} Bags</strong></span>`);
+      if (secSand > 0) matChips.push(`<span class="text-amber-800">Sand: <strong>${Math.ceil(secSand).toLocaleString('en-IN')} CFT</strong></span>`);
+      if (secAgg > 0) matChips.push(`<span class="text-slate-800">Agg: <strong>${Math.ceil(secAgg).toLocaleString('en-IN')} CFT</strong></span>`);
+      if (secBricks > 0) matChips.push(`<span class="text-orange-800">Bricks: <strong>${Math.round(secBricks).toLocaleString('en-IN')} Nos</strong></span>`);
+      if (secRod > 0) matChips.push(`<span class="text-indigo-800">Rebar: <strong>${Math.round(secRod).toLocaleString('en-IN')} kg</strong></span>`);
+      if (matChips.length > 0) {
+        matBar.innerHTML = matChips.join('<span class="text-slate-300">|</span>');
+        matBar.classList.remove('hidden');
+      } else {
+        matBar.innerHTML = '';
+        matBar.classList.add('hidden');
+      }
     }
 
     function getInputs() {
@@ -15040,7 +15074,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const sp = Math.max(2, Number(r.spacing) || 6);
       const dia = Number(r.barDia) || 10;
       const mesh = Number(r.mesh) || 1.35;
-      const wtPerFt = (dia * dia) / 532.8;
+      const wtPerFt = (typeof rodKgPerFt === 'function') ? rodKgPerFt(dia) : ((dia * dia) / 532.15) * 1.05;
       const mainMult = isOneWay ? Math.min(mesh, 1.20) : mesh;
       const distMult = isOneWay ? 1.0 : mesh;
       const barsX = (Math.floor((w * 12) / sp) + 1) * (l <= w ? mainMult : distMult);
@@ -17007,7 +17041,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2.3.4</span>
+            বর্তমান: <span id="ecUpdateCurrentVer">v2.3.6</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -17046,7 +17080,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2.3.4';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.3.6';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -17103,7 +17137,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         if (btnLater) btnLater.textContent = 'পরে আপডেট করব';
         const changes = (latestInfo && Array.isArray(latestInfo.changes) && latestInfo.changes.length)
           ? latestInfo.changes
-          : ['বাগ ফিক্স, পারফরম্যান্স উন্নতি এবং নতুন ফিচার যুক্ত করা হয়েছে।'];
+          : ['বাগ ফিক্স'];
         if (elList) {
           elList.innerHTML = changes.map((c) =>
             '<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">' +
@@ -17785,7 +17819,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.4');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.6');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -17796,7 +17830,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.4');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.6');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
