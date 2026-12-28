@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2.3.9</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.4.0</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2.3.9" />
+  <meta name="app-version" content="2.4.0" />
   <meta name="description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2.3.9';
-    window.EC_CHANGELOG = ["সাইডবারে সেভড ফাইল ও ভার্সন"];
+    window.EC_APP_VERSION = '2.4.0';
+    window.EC_CHANGELOG = ["স্পিড, দ্রুত PDF ও ফোকাস উন্নতি"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -3490,7 +3490,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div id="sidebarVersionWrap" class="hidden lg:flex w-full">
         <button id="btnSidebarVersion" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-indigo-200/90 text-[11px] font-semibold tabular-nums transition cursor-pointer" title="ভার্সন ও আপডেট তথ্য দেখুন">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="sidebarVersionText">EngiCore v2.3.9</span>
+          <span id="sidebarVersionText">EngiCore v2.4.0</span>
         </button>
       </div>
     </div>
@@ -7516,10 +7516,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           }
           renderStructuralSections();
           calculateEstimate();
-          if (next) {
-            const target = el(`sec-${cat.key}`);
-            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
+          // Stay where the user is working (no unexpected auto-scroll jump)
         });
         return pill;
       };
@@ -7564,8 +7561,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             syncAutoFalseSlabFromMasonry();
             renderStructuralSections();
             calculateEstimate();
-            const target = el(`sec-cc-${newId}`);
-            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            // Stay where the user is working (no unexpected auto-scroll jump)
           }
         });
         return btn;
@@ -7999,7 +7995,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     if (inp.tagName === 'SELECT') renderStructuralSections();
                   }
                   if (inp.tagName === 'SELECT') calculateEstimate();
-                  else scheduleCalculateEstimate(140);
+                  else scheduleCalculateEstimate(240);
                 });
                 if ((cat.key === 'shortColumn' || cat.key === 'roofSlab' || cat.key === 'roofBeam') && inp.tagName !== 'SELECT') {
                   inp.addEventListener('change', () => {
@@ -9064,7 +9060,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const stObj = r.barStages[Number(sIdxStr)];
           if (stObj && fieldName) stObj[fieldName] = Number(inp.value) || 0;
           if (inp.tagName === 'SELECT') calculateEstimate();
-          else scheduleCalculateEstimate(140);
+          else scheduleCalculateEstimate(240);
         });
       });
 
@@ -9421,7 +9417,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               : ((res.mode === 'col_rcc' || res.mode === 'rcc') ? Math.round(res.rodKg).toLocaleString('en-IN') : formatBDT(res.cost)))))));
           }
           if (inp.tagName === 'SELECT') calculateEstimate();
-          else scheduleCalculateEstimate(150);
+          else scheduleCalculateEstimate(240);
         });
       });
     }
@@ -9658,7 +9654,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     let __calcEstTimer = null;
-    function scheduleCalculateEstimate(delayMs = 140) {
+    function scheduleCalculateEstimate(delayMs = 240) {
       clearTimeout(__calcEstTimer);
       __calcEstTimer = setTimeout(() => {
         try { calculateEstimate(); } catch (e) {}
@@ -12055,7 +12051,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       showToast('Generating PDF...');
 
       const canvasOpt = {
-        scale: 1.15,
+        scale: 1.05,
         backgroundColor: '#ffffff',
         useCORS: false,
         allowTaint: true,
@@ -12065,7 +12061,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       };
 
       try {
-        await new Promise((r) => setTimeout(r, 30));
+        await new Promise((r) => setTimeout(r, 0));
         const jsPdfCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : null;
         const pdf = jsPdfCtor
           ? new jsPdfCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true })
@@ -12380,7 +12376,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
 
       ['ratePileRft', 'ratePileQuickSqft', 'rateBoundaryRft', 'rateLiftBase', 'rateLiftFloor'].forEach((id) => {
-        if (el(id)) el(id).addEventListener('input', () => { scheduleCalculateEstimate(140); });
+        if (el(id)) el(id).addEventListener('input', () => { scheduleCalculateEstimate(240); });
       });
 
 
@@ -12595,8 +12591,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
         if (el(`tab-${target}`)) el(`tab-${target}`).classList.remove('hidden');
 
-        if (target === 'boq') { if (typeof switchBoqSubTab === 'function') switchBoqSubTab('rates'); if (typeof renderExtraTabs === 'function') renderExtraTabs(getInputs(), currentTotalCost); }
-        if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (target === 'boq') { if (typeof switchBoqSubTab === 'function' && !document.querySelector('.boq-sub-panel:not(.hidden)')) switchBoqSubTab('rates'); if (typeof renderExtraTabs === 'function') renderExtraTabs(getInputs(), currentTotalCost); }
+        if (scrollTop && window.scrollY > 120) window.scrollTo({ top: 0, behavior: 'auto' });
       }
       window.activateWorkspaceTab = activateWorkspaceTab;
 
@@ -12673,7 +12669,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       });
 
       ['companyName', 'companyAddress', 'clientName', 'projectLocation'].forEach((cid) => {
-        el(cid).addEventListener('input', () => scheduleCalculateEstimate(150));
+        el(cid).addEventListener('input', () => scheduleCalculateEstimate(240));
       });
 
       el('companyLogoInput').addEventListener('change', (e) => {
@@ -13972,7 +13968,7 @@ function exportTabPdf(tabType) {
             margin: 8,
             filename: cfg.file,
             image: { type: 'jpeg', quality: 0.88 },
-            html2canvas: { scale: 1.35, useCORS: false, allowTaint: true, imageTimeout: 800, logging: false },
+            html2canvas: { scale: 1.1, useCORS: false, allowTaint: true, imageTimeout: 300, logging: false },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }
         };
         const isDemoWm = (typeof isProActive === 'function') ? !isProActive() : true;
@@ -17431,7 +17427,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2.3.9</span>
+            বর্তমান: <span id="ecUpdateCurrentVer">v2.4.0</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -17470,7 +17466,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2.3.9';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.0';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -18225,7 +18221,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.9');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.0');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -18236,7 +18232,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.9');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.0');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
