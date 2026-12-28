@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2.3.8</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.3.9</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2.3.8" />
+  <meta name="app-version" content="2.3.9" />
   <meta name="description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2.3.8';
-    window.EC_CHANGELOG = ["অটো-সেভ বাগ ফিক্স"];
+    window.EC_APP_VERSION = '2.3.9';
+    window.EC_CHANGELOG = ["সাইডবারে সেভড ফাইল ও ভার্সন"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -359,11 +359,46 @@ Check your Browserslist config to be sure that your targets are set up correctly
         gap: 8px !important;
         padding: 16px 0 6px 0 !important;
       }
+      #bottomAppBar #sidebarSavedWrap {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        margin-top: 6px !important;
+        padding-top: 10px !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+      }
+      #bottomAppBar #sidebarSavedList {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148,163,184,0.4) transparent;
+      }
+      #bottomAppBar #sidebarSavedWrap button,
+      #bottomAppBar #sidebarVersionWrap button {
+        width: auto !important;
+        padding: 6px 8px !important;
+      }
+      #bottomAppBar #btnSidebarAllProjects {
+        width: auto !important;
+        padding: 2px 6px !important;
+        font-size: 10px !important;
+      }
+      #bottomAppBar #btnSidebarVersion {
+        width: 100% !important;
+        justify-content: center !important;
+        padding: 6px 8px !important;
+      }
       #bottomAppBar #btnProfileMenu {
-        margin-top: auto !important;
+        margin-top: 0 !important;
         border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
-        padding-top: 14px !important;
-        border-radius: 0 0 12px 12px !important;
+        padding-top: 12px !important;
+        border-radius: 0 !important;
+      }
+      #bottomAppBar #sidebarVersionWrap {
+        display: flex !important;
+        padding-top: 2px !important;
       }
       #bottomAppBar button {
         flex-direction: row !important;
@@ -3439,10 +3474,25 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
         <span class="text-[10px] sm:text-xs font-medium leading-tight truncate max-w-full" data-i18n="navQuote">Quote/Site</span>
       </button>
+      <div id="sidebarSavedWrap" class="hidden lg:flex flex-col flex-1 min-h-0 w-full">
+        <div class="flex items-center justify-between gap-1 px-1.5 mb-1.5">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-indigo-200/90 truncate">Saved (<span id="sidebarSavedCount">0</span>)</div>
+          <button id="btnSidebarAllProjects" type="button" class="text-[10px] font-semibold text-amber-300 hover:text-amber-200 px-1.5 py-0.5 rounded hover:bg-white/10 transition shrink-0" title="Open all saved projects">All</button>
+        </div>
+        <div id="sidebarSavedList" class="space-y-1 pr-0.5">
+          <div class="text-[10.5px] text-slate-400 px-1.5 py-2">কোনো সেভড ফাইল নেই</div>
+        </div>
+      </div>
       <button id="btnProfileMenu" type="button" class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-xl text-indigo-100/90 hover:bg-white/10 active:scale-95 transition">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
         <span id="bottomProfileLabel" class="text-[10px] sm:text-xs font-semibold leading-tight truncate max-w-[60px] sm:max-w-[90px]">Profile</span>
       </button>
+      <div id="sidebarVersionWrap" class="hidden lg:flex w-full">
+        <button id="btnSidebarVersion" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-indigo-200/90 text-[11px] font-semibold tabular-nums transition cursor-pointer" title="ভার্সন ও আপডেট তথ্য দেখুন">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="sidebarVersionText">EngiCore v2.3.9</span>
+        </button>
+      </div>
     </div>
   </nav>
 
@@ -9495,7 +9545,29 @@ Check your Browserslist config to be sure that your targets are set up correctly
       };
     }
 
+      function renderSidebarSavedProjects() {
+        const listEl = el('sidebarSavedList');
+        const cntEl = el('sidebarSavedCount');
+        if (!listEl || typeof getSavedProjects !== 'function') return;
+        const projects = sortProjectsByCode(getSavedProjects());
+        if (cntEl) cntEl.textContent = String(projects.length);
+        if (projects.length === 0) {
+          listEl.innerHTML = '<div class="text-[10.5px] text-slate-400 px-1.5 py-2">কোনো সেভড ফাইল নেই</div>';
+          return;
+        }
+        const activeId = window.activeProjectId || '';
+        listEl.innerHTML = projects.map((p) => {
+          const isActive = activeId && String(p.id) === String(activeId);
+          const code = p.projectCode ? `<span class="font-mono text-[9.5px] text-amber-300/95 mr-1">${escapeHtml(p.projectCode)}</span>` : '';
+          return `<button type="button" data-sidebar-load="${escapeHtml(p.id)}" class="w-full text-left px-2 py-1.5 rounded-lg border transition cursor-pointer flex flex-col gap-0.5 ${isActive ? 'bg-indigo-600/40 border-indigo-400/60 text-white' : 'bg-white/5 hover:bg-white/10 border-transparent text-indigo-100/90'}">
+            <span class="text-[11.5px] font-semibold truncate w-full leading-tight">${code}${escapeHtml(p.name || 'Untitled')}</span>
+            <span class="text-[9.5px] text-slate-300/80 truncate w-full">${p.floors || 1}F${p.savedAt ? ' • ' + escapeHtml(p.savedAt) : ''}</span>
+          </button>`;
+        }).join('');
+      }
+
       function updateDashboardSavedCount() {
+        if (typeof renderSidebarSavedProjects === 'function') renderSidebarSavedProjects();
         const cntEl = el('dashSavedCount');
         const listEl = el('dashSavedList');
         if (!cntEl || !listEl || typeof getSavedProjects !== 'function') return;
@@ -10969,6 +11041,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function renderProjectsModalList() {
+      if (typeof renderSidebarSavedProjects === 'function') renderSidebarSavedProjects();
       const listEl = el('savedProjectsList');
       listEl.innerHTML = '';
       const userSaved = sortProjectsByCode(getSavedProjects());
@@ -12624,6 +12697,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
         showToast('Logo removed');
       });
 
+      if (el('sidebarSavedList')) {
+        el('sidebarSavedList').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-sidebar-load]');
+          if (!btn) return;
+          const id = btn.dataset.sidebarLoad;
+          if (id && typeof loadProjectById === 'function') {
+            loadProjectById(id);
+            renderSidebarSavedProjects();
+          }
+        });
+      }
+      if (el('btnSidebarAllProjects')) {
+        el('btnSidebarAllProjects').addEventListener('click', () => {
+          if (typeof openProjectsModal === 'function') openProjectsModal();
+        });
+      }
+      if (el('btnSidebarVersion')) {
+        el('btnSidebarVersion').addEventListener('click', () => {
+          if (typeof window.ecOpenVersionModal === 'function') window.ecOpenVersionModal();
+        });
+      }
       el('savedProjectsList').addEventListener('click', (e) => {
         const loadId = e.target.dataset.loadId;
         const delProjId = e.target.dataset.delProj;
@@ -17337,7 +17431,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2.3.8</span>
+            বর্তমান: <span id="ecUpdateCurrentVer">v2.3.9</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -17376,7 +17470,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2.3.8';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.3.9';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -17577,6 +17671,12 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       window.location.reload();
     };
 
+    window.ecOpenVersionModal = () => {
+      openModal(hasUpdate() ? false : true);
+      fetchVersionJson();
+    };
+    const sbVerTxt = document.getElementById('sidebarVersionText');
+    if (sbVerTxt) sbVerTxt.textContent = 'EngiCore v' + CURRENT_VERSION;
     if (btn) {
       btn.addEventListener('click', () => {
         openModal(false);
@@ -18125,7 +18225,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.8');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.9');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -18136,7 +18236,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.8');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.9');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
