@@ -1,11 +1,11 @@
 {
-  "version": "2.4.4",
+  "version": "2.4.5",
   "date": "2026-12-28",
   "title": "EngiCore Update — v2.4.1",
   "changes": [
     "Sidebar ID-only & English UI"
   ],
   "changelog": [
-    "Official 70 DAP blocks & rules"
+    "Auto DAP sync & rule fixes"
   ]
 }

@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2.4.4</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.4.5</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2.4.4" />
+  <meta name="app-version" content="2.4.5" />
   <meta name="description" content="Complete Construction Estimation, BOQ, BBS, Land Survey, FAR & Project Management Suite for Civil Engineers, Architects & Contractors in Bangladesh." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2.4.4';
-    window.EC_CHANGELOG = ['Official 70 DAP blocks & rules'];
+    window.EC_APP_VERSION = '2.4.5';
+    window.EC_CHANGELOG = ['Auto DAP sync & rule fixes'];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -2073,7 +2073,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                         <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgHSjjhWGQK4yDBTA_fux8ddVDHp669TMJxb4I_uPfndEZr_iPFRSyJml0_fTvV3eqdgvBXQurdoihIzrVe24_E8Wu_Gx1daVjKJIR0i5_M-VBl8mHuiGUbFNXsFT7zM8PZZSIl3XHPvcqHs1v8c9bo-YUxGypGQHCJkv5-7sy6BfIieh5bxpSnNmFKvh0w/s10000/Rafiya%20PNG%20(2).png" alt="RCE" class="w-14 h-14 rounded-full object-contain border-2 border-blue-900 bg-white comp-logo-sync">
                         <div>
                             <h2 class="text-xl sm:text-2xl font-extrabold text-blue-950 comp-name-en-sync">EngiCore Project</h2>
-                            <p class="text-xs sm:text-sm font-semibold text-slate-500">RAJUK DAP 2022–2035 & Bidhimala 2025 (SRO 469-Law/2025) FAR Engine</p>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-500">RAJUK DAP 2022–2035 &amp; Bidhimala 2025 (SRO 469-Law/2025) FAR Engine</p>
                         </div>
                     </div>
 
@@ -2230,7 +2230,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
                                 <div>
                                     <label class="block font-bold text-indigo-800 mb-1">Development Mode</label>
                                     <select id="dhaka-devMode" onchange="dhakaSyncDapBlockData(); dhakaCalculateAll();" class="w-full p-2.5 border border-indigo-400 rounded-lg bg-white font-semibold text-indigo-950">
-                                        <option value="block" selected>Block FAR (Saroni 3.31 — 80% MGC Base)</option>
+                                        <option value="auto" selected>Auto (Saroni 3.31 Min Block Area)</option>
+                                        <option value="block">Block FAR (Saroni 3.31 — 80% MGC Base)</option>
                                         <option value="plot">Individual Plot FAR (Appendix 3.5/3.6)</option>
                                     </select>
                                 </div>
@@ -2263,7 +2264,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block font-bold text-blue-900 mb-1">🏢 Building Use & Occupancy Type (Occupancy)</label>
-                                    <select id="dhaka-occupancyInput" onchange="dhakaCalculateAll();" class="w-full p-2.5 border border-blue-900 rounded-lg bg-white font-medium">
+                                    <select id="dhaka-occupancyInput" onchange="dhakaSyncDapBlockData(); dhakaCalculateAll();" class="w-full p-2.5 border border-blue-900 rounded-lg bg-white font-medium">
                                         <optgroup label="A - Residential Class (Residential)">
                                             <option value="A1">A1 - Single Family Residential (Single Family Dwelling)</option>
                                             <option value="A2">A2 - Multi-Story Family Apartment (Multi-Family Apartment)</option>
@@ -2320,18 +2321,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                                 <div>
                                     <label class="block font-semibold text-slate-600 mb-1">Total Land Area</label>
-                                    <input type="number" id="dhaka-landInput" value="65.73" step="0.01" oninput="dhakaCalculateAll()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
+                                    <input type="number" id="dhaka-landInput" value="65.73" step="0.01" oninput="dhakaSyncDapBlockData(); dhakaCalculateAll()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
                                 </div>
                                 <div>
                                     <label class="block font-semibold text-slate-600 mb-1">Unit</label>
-                                    <select id="dhaka-landUnit" onchange="dhakaCalculateAll()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
+                                    <select id="dhaka-landUnit" onchange="dhakaSyncDapBlockData(); dhakaCalculateAll()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
                                         <option value="katha" selected>Katha (Katha)</option>
                                         <option value="shatansh">Shatansh (Decimal)</option>
                                     </select>
                                 </div>
                                 <div>
                                     <label class="block font-semibold text-slate-600 mb-1">Front Road (Feet)</label>
-                                    <input type="number" id="dhaka-roadInput" value="30" step="1" oninput="dhakaCalculateAll()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
+                                    <input type="number" id="dhaka-roadInput" value="30" step="1" oninput="dhakaSyncDapBlockData(); dhakaCalculateAll()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
                                 </div>
                                 <div class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                                     <div class="bg-white p-3 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
@@ -3533,7 +3534,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div id="sidebarVersionWrap" class="hidden lg:flex w-full">
         <button id="btnSidebarVersion" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-indigo-200/90 text-[11px] font-semibold tabular-nums transition cursor-pointer" title="View version & update info">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="sidebarVersionText">EngiCore v2.4.4</span>
+          <span id="sidebarVersionText">EngiCore v2.4.5</span>
         </button>
       </div>
     </div>
@@ -13566,44 +13567,65 @@ function dhakaGetBidhimalaMgcByKatha(katha, isA6) {
     return 40;
 }
 
+function dhakaResolveEffectiveMode(data, katha) {
+    const rawMode = (document.getElementById('dhaka-devMode') || {}).value || 'auto';
+    if (rawMode === 'block' || rawMode === 'plot') return rawMode;
+    // Saroni 3.31 minimum block sizes: Old Dhaka (29A/29B) >= 10 katha, Spontaneous >= 20 katha, Planned >= 30 katha
+    if (data && (data.code === 'Block-29A' || data.code === 'Block-29B')) return katha >= 10 ? 'block' : 'plot';
+    if (data && data.blockType === 'Planned') return katha >= 30 ? 'block' : 'plot';
+    return katha >= 20 ? 'block' : 'plot';
+}
+
 function dhakaSyncDapBlockData() {
     const selectedBlock = document.getElementById('dhaka-dapBlockSelect').value;
     if (selectedBlock !== "custom" && dapBlockDatabase[selectedBlock]) {
         const data = dapBlockDatabase[selectedBlock];
-        const devMode = (document.getElementById('dhaka-devMode') || {}).value || 'block';
         const roadFt = parseFloat((document.getElementById('dhaka-roadInput') || {}).value) || 30;
         const occ = (document.getElementById('dhaka-occupancyInput') || {}).value || 'A3';
         const landVal = parseFloat((document.getElementById('dhaka-landInput') || {}).value) || 0;
         const landUnit = (document.getElementById('dhaka-landUnit') || {}).value || 'katha';
         const katha = landUnit === 'katha' ? landVal : (landVal * 435.6 / 720);
+        const effMode = dhakaResolveEffectiveMode(data, katha);
+
         const areaFarEl = document.getElementById('dhaka-areaFarInput');
         const plotFarEl = document.getElementById('dhaka-autoFarInput');
         const mgcEl = document.getElementById('dhaka-autoMgcInput');
         const mgcBaseEl = document.getElementById('dhaka-mgcBasePct');
         const upkEl = document.getElementById('dhaka-upkInput');
+        const commEl = document.getElementById('dhaka-communityPct');
+        const capEl = document.getElementById('dhaka-maxIncentiveCap');
 
         // Gazette Saroni 3.31 (Block FAR) vs Individual Plot FAR (Appendix 3.5/3.6)
         let baseAreaFar = data.areaFar;
         let basePlotFar = dhakaLookupAppendix35(data.zone || 'Central', occ, roadFt * 0.3048);
-        if (devMode === 'block' && baseAreaFar > 0) {
+        let effArea = baseAreaFar;
+        let effPlot = basePlotFar;
+
+        if (effMode === 'block' && baseAreaFar > 0) {
             let blockMult = 1.15;
             let plotBonus = 0.50;
             if (katha > 300) { blockMult = 1.30; plotBonus = 1.00; }
             else if (katha > 120) { blockMult = 1.20; plotBonus = 0.75; }
-            // Keep Bosila Block-59 matching Saroni 3.31 reference cleanly
-            const effArea = (data.code === 'Block-59' && katha >= 20 && katha <= 120) ? 4.14 : +(baseAreaFar * blockMult).toFixed(2);
-            const effPlot = +(basePlotFar + plotBonus).toFixed(2);
-            if (areaFarEl) areaFarEl.value = effArea.toFixed(2);
-            if (plotFarEl) plotFarEl.value = effPlot.toFixed(2);
+            effArea = +(baseAreaFar * blockMult).toFixed(2);
+            effPlot = +(basePlotFar + plotBonus).toFixed(2);
             if (mgcEl) mgcEl.value = katha > 120 ? 45 : 40;
             if (mgcBaseEl) mgcBaseEl.value = '80';
+            if (commEl) commEl.value = '5';
         } else {
-            if (areaFarEl) areaFarEl.value = baseAreaFar.toFixed(2);
-            if (plotFarEl) plotFarEl.value = basePlotFar.toFixed(2);
             if (mgcEl) mgcEl.value = dhakaGetBidhimalaMgcByKatha(katha, occ === 'A6');
             if (mgcBaseEl) mgcBaseEl.value = '100';
+            if (commEl) commEl.value = '0';
         }
+
+        if (areaFarEl) areaFarEl.value = effArea.toFixed(2);
+        if (plotFarEl) plotFarEl.value = effPlot.toFixed(2);
         if (upkEl) upkEl.value = data.upk;
+
+        // Auto-populate exact statutory Max Incentive Cap (Clause 3.6.4.1 & Saroni 3.31)
+        const basic = Math.min(effArea, effPlot);
+        const maxRef = Math.max(effArea, effPlot);
+        const capFar = effMode === 'block' ? +(maxRef + 0.50).toFixed(2) : maxRef;
+        if (capEl) capEl.value = Math.max(0, +(capFar - basic).toFixed(2)).toFixed(2);
     }
 }
 
@@ -13709,11 +13731,13 @@ function dhakaCalculateAll() {
     }
 
     // Clause 3.6.4.1 & Saroni 3.31: Basic = min(Area, Plot), Max = max(Area, Plot), Block mode allows +0.50 above Max
-    const devMode = (document.getElementById('dhaka-devMode') || {}).value || 'block';
+    const _selBlk = (document.getElementById('dhaka-dapBlockSelect') || {}).value || '';
+    const _blkObj = dapBlockDatabase[_selBlk] || null;
+    const devMode = dhakaResolveEffectiveMode(_blkObj, katha);
     const maxRefFar = Math.max(areaFarRaw, plotFarRaw) * occFactor;
     const statutoryCapFar = (devMode === 'block') ? +(maxRefFar + 0.50).toFixed(2) : maxRefFar;
     const statutoryMaxInc = Math.max(0, +(statutoryCapFar - effectiveBasicFar).toFixed(2));
-    const effectiveCap = (codeBase === 'Bidhimala2008') ? 99 : Math.min(maxIncentiveCap > 0 ? Math.max(maxIncentiveCap, statutoryMaxInc) : statutoryMaxInc, statutoryMaxInc);
+    const effectiveCap = (codeBase === 'Bidhimala2008') ? 99 : statutoryMaxInc;
     let rawIncentive = wideRoadBonus + amalgBonus + greenBonus;
     let appliedIncentive = (codeBase === 'Bidhimala2008') ? rawIncentive : Math.min(rawIncentive, effectiveCap);
     let totalUsableFAR = effectiveBasicFar + appliedIncentive;
@@ -13724,7 +13748,7 @@ function dhakaCalculateAll() {
     let mgcBaseSft = totalSft * (mgcBasePct / 100);
     let maxGroundCoverageSft = mgcBaseSft * (autoMGC / 100);
     let maxGroundCoverageSqm = maxGroundCoverageSft / 10.7639;
-    let openSpacePct = (mgcBasePct === 80) ? (100 - autoMGC - 20) : (100 - autoMGC);
+    let openSpacePct = (devMode === 'block') ? 40 : (100 - autoMGC);
     if (openSpacePct < 0) openSpacePct = 0;
     let requiredOpenSpaceSft = totalSft * (openSpacePct / 100);
     let requiredOpenSpaceSqm = requiredOpenSpaceSft / 10.7639;
@@ -17713,7 +17737,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            Current: <span id="ecUpdateCurrentVer">v2.4.4</span>
+            Current: <span id="ecUpdateCurrentVer">v2.4.5</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -17752,7 +17776,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.4';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.5';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -18507,7 +18531,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.4');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.5');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -18518,7 +18542,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.4');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.5');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
