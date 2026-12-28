@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2.4.3</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.4.4</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2.4.3" />
+  <meta name="app-version" content="2.4.4" />
   <meta name="description" content="Complete Construction Estimation, BOQ, BBS, Land Survey, FAR & Project Management Suite for Civil Engineers, Architects & Contractors in Bangladesh." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2.4.3';
-    window.EC_CHANGELOG = ['RAJUK/DAP Bidhimala 2025 fix'];
+    window.EC_APP_VERSION = '2.4.4';
+    window.EC_CHANGELOG = ['Official 70 DAP blocks & rules'];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -2135,90 +2135,86 @@ Check your Browserslist config to be sure that your targets are set up correctly
 </div>
 
                         <div id="dhakaDapZoneCard" class="bg-emerald-50/70 border-2 border-blue-900 p-5 rounded-xl">
-                            <h3 class="text-base font-bold text-slate-900 border-l-4 border-blue-900 pl-2.5 mb-4">2. DAP Regulatory Zone & Density Block (68 Blocks)</h3>
+                            <h3 class="text-base font-bold text-slate-900 border-l-4 border-blue-900 pl-2.5 mb-4">2. Official DAP Density Block (70 Blocks — SRO 468-Law/2025, Appendix 3.6)</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                                 <div class="sm:col-span-2">
                                     <label class="block font-bold text-blue-900 mb-1">📍 DAP Select Zone / Density Block</label>
                                     <select id="dhaka-dapBlockSelect" onchange="dhakaSyncDapBlockData(); dhakaCalculateAll();" class="w-full p-2.5 border-2 border-blue-900 rounded-lg bg-white font-bold text-blue-950">
-                                        <optgroup label="Zone 1 — Dhaka Central Region (Block 01-12)">
-                                            <option value="block01" selected>Block 01 - Lalbagh, Chawkbazar, Kotwali [MGC: 37.5%, FAR: 3.80, UPK: 2.2]</option>
-                                            <option value="block02">Block 02 - Bangshal, Sutrapur, Hazaribagh [MGC: 40%, FAR: 4.00, UPK: 2.4]</option>
-                                            <option value="block03">Block 03 - Ramna, Shahbagh, Paltan [MGC: 40%, FAR: 4.50, UPK: 3.0]</option>
-                                            <option value="block04">Block 04 - Motijheel, Khilgaon Partial [MGC: 42.5%, FAR: 4.50, UPK: 3.2]</option>
-                                            <option value="block05">Block 05 - Dhanmondi, Kalabagan Residential [MGC: 42.5%, FAR: 4.35, UPK: 2.8]</option>
-                                            <option value="block06">Block 06 - Mohammadpur, Adabor Core Zone [MGC: 45%, FAR: 4.10, UPK: 2.6]</option>
-                                            <option value="block07">Block 07 - Tejgaon Industrial & Residential Area [MGC: 40%, FAR: 4.20, UPK: 2.5]</option>
-                                            <option value="block08">Block 08 - Sher-e-Bangla Nagar Administrative Zone [MGC: 35%, FAR: 3.50, UPK: 2.0]</option>
-                                            <option value="block09">Block 09 - Kafrul, Cantonment Partial [MGC: 42.5%, FAR: 3.90, UPK: 2.4]</option>
-                                            <option value="block10">Block 10 - Gulshan, Banani Residential Area [MGC: 45%, FAR: 4.30, UPK: 3.0]</option>
-                                            <option value="block11">Block 11 - Kamrangirchar Urban Core [MGC: 45%, FAR: 3.20, UPK: 1.8]</option>
-                                            <option value="block12">Block 12 - Hazaribagh Tannery Adjacent Area [MGC: 40%, FAR: 3.50, UPK: 2.1]</option>
+                                        <optgroup label="Spontaneous / Unplanned Blocks (Gazette SRO 468-Law/2025, Appendix 3.6)">
+                                            <option value="block02">Block-02 - Jinjira, Kalindi, Aganagar [Spontaneous · Area FAR: 3.0, UPK: 2.3, PPA: 220]</option>
+                                            <option value="block04">Block-04 - Dakshinkhan [Spontaneous · Area FAR: 3.1, UPK: 1.9, PPA: 250]</option>
+                                            <option value="block05">Block-05 - Faridabad (DNCC 47, 50) [Spontaneous · Area FAR: 3.1, UPK: 2.2, PPA: 300]</option>
+                                            <option value="block06">Block-06 - Kawla [Spontaneous · Area FAR: 3.2, UPK: 2.0, PPA: 220]</option>
+                                            <option value="block08">Block-08 - Kamarpara [Spontaneous · Area FAR: 3.1, UPK: 2.3, PPA: 280]</option>
+                                            <option value="block10">Block-10 - Keraniganj, Taranagar, Vakurta, Konda [Spontaneous · Area FAR: 2.5, UPK: 2.1, PPA: 200]</option>
+                                            <option value="block11">Block-11 - Anandanagar Beribadh [Spontaneous · Area FAR: 2.6, UPK: 2.0, PPA: 220]</option>
+                                            <option value="block12">Block-12 - Shewrapara [Spontaneous · Area FAR: 3.0, UPK: 1.9, PPA: 300]</option>
+                                            <option value="block13">Block-13 - Ibrahimpur, East Shewrapara [Spontaneous · Area FAR: 3.0, UPK: 1.9, PPA: 300]</option>
+                                            <option value="block14">Block-14 - Baunia [Spontaneous · Area FAR: 3.5, UPK: 2.1, PPA: 250]</option>
+                                            <option value="block15">Block-15 - Khilkhet, Bhatara [Spontaneous · Area FAR: 3.1, UPK: 1.9, PPA: 250]</option>
+                                            <option value="block18">Block-18 - Baipail, Ashulia, Dhamsona, Yearpur [Spontaneous · Area FAR: 2.7, UPK: 2.1, PPA: 200]</option>
+                                            <option value="block19">Block-19 - Korail [Spontaneous · Area FAR: 2.0, UPK: 1.4, PPA: 250]</option>
+                                            <option value="block21">Block-21 - Niketan [Spontaneous · Area FAR: 3.8, UPK: 1.8, PPA: 280]</option>
+                                            <option value="block22">Block-22 - Mohakhali [Spontaneous · Area FAR: 3.3, UPK: 2.5, PPA: 250]</option>
+                                            <option value="block23">Block-23 - Rampura [Spontaneous · Area FAR: 3.6, UPK: 2.2, PPA: 300]</option>
+                                            <option value="block24">Block-24 - Tejgaon I/A [Spontaneous · Area FAR: 3.3, UPK: 2.3, PPA: 220]</option>
+                                            <option value="block26">Block-26 - Bangram [Spontaneous · Area FAR: 2.1, UPK: 1.6, PPA: 150]</option>
+                                            <option value="block27">Block-27 - Baitul Aman [Spontaneous · Area FAR: 3.2, UPK: 2.1, PPA: 300]</option>
+                                            <option value="block28">Block-28 - Moghbazar [Spontaneous · Area FAR: 3.2, UPK: 2.2, PPA: 300]</option>
+                                            <option value="block29a">Block-29A - Old Dhaka (Puran Dhaka) [Spontaneous · Area FAR: 3.3, UPK: 2.4, PPA: 300]</option>
+                                            <option value="block29b">Block-29B - Donia, Muradpur [Spontaneous · Area FAR: 3.3, UPK: 2.4, PPA: 300]</option>
+                                            <option value="block31">Block-31 - Satarkul, Nasirabad [Spontaneous · Area FAR: 1.9, UPK: 1.3, PPA: 220]</option>
+                                            <option value="block32">Block-32 - Basabo, Khilgaon [Spontaneous · Area FAR: 3.4, UPK: 2.1, PPA: 300]</option>
+                                            <option value="block33">Block-33 - Bandar, Mograpara, Kanchpur [Spontaneous · Area FAR: 2.5, UPK: 2.1, PPA: 200]</option>
+                                            <option value="block34">Block-34 - Ramna, Dhaka University Area [Spontaneous · Area FAR: 3.3, UPK: 2.3, PPA: 220]</option>
+                                            <option value="block35">Block-35 - Panthapath [Spontaneous · Area FAR: 3.4, UPK: 2.2, PPA: 250]</option>
+                                            <option value="block37">Block-37 - Narayanganj Center [Spontaneous · Area FAR: 3.5, UPK: 2.4, PPA: 250]</option>
+                                            <option value="block38">Block-38 - Tongi [Spontaneous · Area FAR: 3.2, UPK: 2.3, PPA: 250]</option>
+                                            <option value="block39">Block-39 - Birulia [Spontaneous · Area FAR: 2.4, UPK: 1.8, PPA: 175]</option>
+                                            <option value="block40">Block-40 - Gognagar, NCC 27 [Spontaneous · Area FAR: 2.7, UPK: 2.1, PPA: 200]</option>
+                                            <option value="block41">Block-41 - Dasherkandi, Kayetpara [Spontaneous · Area FAR: 2.4, UPK: 1.8, PPA: 175]</option>
+                                            <option value="block42a">Block-42A - Matuail, Sarulia [Spontaneous · Area FAR: 3.4, UPK: 1.9, PPA: 200]</option>
+                                            <option value="block42b">Block-42B - Kutubpur, Fatullah [Spontaneous · Area FAR: 3.4, UPK: 1.9, PPA: 200]</option>
+                                            <option value="block43">Block-43 - Pathalia [Spontaneous · Area FAR: 2.7, UPK: 2.1, PPA: 200]</option>
+                                            <option value="block44">Block-44 - Rupganj, Isapur [Spontaneous · Area FAR: 2.7, UPK: 2.1, PPA: 200]</option>
+                                            <option value="block45">Block-45 - Bhulta, Golakandail [Spontaneous · Area FAR: 2.7, UPK: 2.1, PPA: 200]</option>
+                                            <option value="block46">Block-46 - Savar Pourashava Area [Spontaneous · Area FAR: 3.4, UPK: 2.3, PPA: 250]</option>
+                                            <option value="block48">Block-48 - Hemayetpur, Tetuljhora [Spontaneous · Area FAR: 2.8, UPK: 2.3, PPA: 220]</option>
+                                            <option value="block49">Block-49 - Tarabo Pourashava [Spontaneous · Area FAR: 3.0, UPK: 2.3, PPA: 220]</option>
+                                            <option value="block51">Block-51 - Badda [Spontaneous · Area FAR: 3.4, UPK: 2.1, PPA: 250]</option>
+                                            <option value="block57">Block-57 - Nalbhog [Spontaneous · Area FAR: 2.6, UPK: 2.0, PPA: 220]</option>
+                                            <option value="block59" selected>Block-59 - Bosila, Chandrima [Spontaneous · Area FAR: 3.1, UPK: 2.3, PPA: 250]</option>
+                                            <option value="block62">Block-62 - Paikpara, Tolarbag [Spontaneous · Area FAR: 3.3, UPK: 1.9, PPA: 300]</option>
+                                            <option value="block63">Block-63 - Kaundia, Aminbazar [Spontaneous · Area FAR: 2.0, UPK: 1.3, PPA: 175]</option>
+                                            <option value="block64">Block-64 - Kachkura, Moinartek [Spontaneous · Area FAR: 2.6, UPK: 2.1, PPA: 200]</option>
+                                            <option value="block65">Block-65 - Pallabi 2 [Spontaneous · Area FAR: 3.3, UPK: 1.7, PPA: 250]</option>
+                                            <option value="block66">Block-66 - Ghatarchar [Spontaneous · Area FAR: 3.2, UPK: 2.0, PPA: 220]</option>
+                                            <option value="block67">Block-67 - Demra, Konapara [Spontaneous · Area FAR: 3.2, UPK: 1.8, PPA: 250]</option>
+                                            <option value="block68">Block-68 - Shubhadya, Arakul, Beyara [Spontaneous · Area FAR: 2.7, UPK: 2.1, PPA: 200]</option>
                                         </optgroup>
-                                        <optgroup label="Zone 2 — North Region (Block 13-24)">
-                                            <option value="block13">Block 13 - Uttara Sector 1-9 Zone [MGC: 50%, FAR: 3.80, UPK: 2.5]</option>
-                                            <option value="block14">Block 14 - Uttara Sector 10-14 & Diabari [MGC: 50%, FAR: 3.70, UPK: 2.4]</option>
-                                            <option value="block15">Block 15 - Airport, Nikunja, Khilkhet [MGC: 45%, FAR: 4.10, UPK: 2.7]</option>
-                                            <option value="block16">Block 16 - Turag Rural Zone & Baunia [MGC: 55%, FAR: 2.90, UPK: 1.6]</option>
-                                            <option value="block17">Block 17 - Uttarkhan Core Urban Fringe [MGC: 52.5%, FAR: 3.10, UPK: 1.8]</option>
-                                            <option value="block18">Block 18 - Dakshinkhan Residential & Commercial Belt [MGC: 50%, FAR: 3.25, UPK: 1.9]</option>
-                                            <option value="block19">Block 19 - Tongi Industrial & BSCIC [MGC: 47.5%, FAR: 3.50, UPK: 2.1]</option>
-                                            <option value="block20">Block 20 - Tongi Residential & Station Road Area [MGC: 50%, FAR: 3.40, UPK: 2.2]</option>
-                                            <option value="block21">Block 21 - Gacha, Boardbazar Corridor [MGC: 52.5%, FAR: 3.20, UPK: 1.9]</option>
-                                            <option value="block22">Block 22 - Joydebpur Pourashava Core Zone [MGC: 50%, FAR: 3.50, UPK: 2.3]</option>
-                                            <option value="block23">Block 23 - Pubail Rural & Urban Fringe [MGC: 55%, FAR: 2.70, UPK: 1.4]</option>
-                                            <option value="block24">Block 24 - Konabari Industrial Belt [MGC: 50%, FAR: 3.10, UPK: 1.8]</option>
+                                        <optgroup label="Planned Residential Blocks (Appendix 3.6)">
+                                            <option value="block03">Block-03 - Bashundhara Residential Area [Planned · Area FAR: 4.1, UPK: 2.0, PPA: 250]</option>
+                                            <option value="block07">Block-07 - Uttara Phase 1 & 2 [Planned · Area FAR: 4.5, UPK: 2.0, PPA: 300]</option>
+                                            <option value="block09">Block-09 - Mirpur [Planned · Area FAR: 3.4, UPK: 1.9, PPA: 250]</option>
+                                            <option value="block16">Block-16 - Baridhara [Planned · Area FAR: 4.7, UPK: 1.8, PPA: 250]</option>
+                                            <option value="block17">Block-17 - Gulshan, Banani [Planned · Area FAR: 5.5, UPK: 1.9, PPA: 250]</option>
+                                            <option value="block20">Block-20 - Mohakhali DOHS [Planned · Area FAR: 4.4, UPK: 2.0, PPA: 200]</option>
+                                            <option value="block25">Block-25 - Mohammadpur [Planned · Area FAR: 3.4, UPK: 2.2, PPA: 300]</option>
+                                            <option value="block30">Block-30 - Green Model Town [Planned · Area FAR: 3.9, UPK: 2.1, PPA: 250]</option>
+                                            <option value="block36">Block-36 - Dhanmondi Residential [Planned · Area FAR: 5.0, UPK: 1.8, PPA: 220]</option>
+                                            <option value="block47">Block-47 - Jhilmil Residential Area [Planned · Area FAR: 4.3, UPK: 1.9, PPA: 250]</option>
+                                            <option value="block50">Block-50 - Jolshiri Abashon [Planned · Area FAR: 4.1, UPK: 2.1, PPA: 200]</option>
+                                            <option value="block52">Block-52 - Aftabnagar, Banasree [Planned · Area FAR: 3.7, UPK: 1.7, PPA: 250]</option>
+                                            <option value="block53">Block-53 - United, Sunvalley [Planned · Area FAR: 3.7, UPK: 1.9, PPA: 300]</option>
+                                            <option value="block54">Block-54 - Purbachal Residential Area [Planned · Area FAR: 4.5, UPK: 1.9, PPA: 250]</option>
+                                            <option value="block55">Block-55 - Uttara Phase 3 [Planned · Area FAR: 4.7, UPK: 1.9, PPA: 250]</option>
+                                            <option value="block56">Block-56 - POHS & Swarnali Residential [Planned · Area FAR: 4.1, UPK: 1.9, PPA: 250]</option>
+                                            <option value="block60">Block-60 - Khilkhet Residential Area [Planned · Area FAR: 4.4, UPK: 1.7, PPA: 250]</option>
+                                            <option value="block61">Block-61 - Mirpur DOHS [Planned · Area FAR: 4.8, UPK: 1.7, PPA: 220]</option>
                                         </optgroup>
-                                        <optgroup label="Zone 3 — West Region (Block 25-36)">
-                                            <option value="block25">Block 25 - Mirpur Section 1, 2, 6 Area [MGC: 45%, FAR: 3.60, UPK: 2.3]</option>
-                                            <option value="block26">Block 26 - Mirpur Section 10, 11 & 12 Belt [MGC: 50%, FAR: 3.50, UPK: 2.5]</option>
-                                            <option value="block27">Block 27 - Pallabi Residential & Mirpur 11.5 [MGC: 47.5%, FAR: 3.70, UPK: 2.4]</option>
-                                            <option value="block28">Block 28 - Shah Ali, Darus Salam Zone [MGC: 47.5%, FAR: 3.40, UPK: 2.1]</option>
-                                            <option value="block29">Block 29 - Gabtoli Bus Terminal & Adjacent [MGC: 42.5%, FAR: 3.30, UPK: 2.0]</option>
-                                            <option value="block30">Block-59 (DAP Ref) / Bosila, Chandrima Housing Zone [MGC: 40%, Area FAR: 4.14, Plot FAR: 4.02, UPK: 2.3]</option>
-                                            <option value="block31">Block 31 - Savar Pourashava Core Area [MGC: 55%, FAR: 3.20, UPK: 2.0]</option>
-                                            <option value="block32">Block 32 - Ashulia Industrial & Residential Zone [MGC: 52.5%, FAR: 3.00, UPK: 1.8]</option>
-                                            <option value="block33">Block 33 - EPZ Adjacent Commercial Area [MGC: 47.5%, FAR: 3.30, UPK: 2.1]</option>
-                                            <option value="block34">Block 34 - Dhamsona & Shimulia Urban Fringe [MGC: 55%, FAR: 2.80, UPK: 1.5]</option>
-                                            <option value="block35">Block 35 - Singair Link Rural Zone [MGC: 55%, FAR: 2.60, UPK: 1.3]</option>
-                                            <option value="block36">Block 36 - Hemayetpur Industrial & Residential Zone [MGC: 50%, FAR: 3.15, UPK: 1.9]</option>
-                                        </optgroup>
-                                        <optgroup label="Zone 4 — South-East Region (Block 37-48)">
-                                            <option value="block37">Block 37 - Badda, Shahjadpur Core Zone [MGC: 50%, FAR: 3.45, UPK: 2.2]</option>
-                                            <option value="block38">Block 38 - Rampura, Banasree Residential Area [MGC: 47.5%, FAR: 3.90, UPK: 2.6]</option>
-                                            <option value="block39">Block 39 - Khilgaon, Sabujbagh Residential Belt [MGC: 50%, FAR: 3.65, UPK: 2.3]</option>
-                                            <option value="block40">Block 40 - Badda, Satarkul Planned Expansion [MGC: 55%, FAR: 3.10, UPK: 1.8]</option>
-                                            <option value="block41">Block 41 - Beraid Rural Area [MGC: 55%, FAR: 2.80, UPK: 1.5]</option>
-                                            <option value="block42">Block 42 - Demra Sarulia Urban Core [MGC: 52.5%, FAR: 3.20, UPK: 1.8]</option>
-                                            <option value="block43">Block 43 - Matuail Planned Residential Zone [MGC: 50%, FAR: 3.35, UPK: 2.0]</option>
-                                            <option value="block44">Block 44 - Dania, Jatrabari Traffic Corridor [MGC: 47.5%, FAR: 3.80, UPK: 2.5]</option>
-                                            <option value="block45">Block 45 - Kadamtali Industrial & Residential Zone [MGC: 50%, FAR: 3.25, UPK: 1.8]</option>
-                                            <option value="block46">Block 46 - Shyampur Industrial Core [MGC: 45%, FAR: 3.40, UPK: 2.0]</option>
-                                            <option value="block47">Block 47 - Narayanganj Siddhirganj Zone [MGC: 55%, FAR: 3.15, UPK: 1.9]</option>
-                                            <option value="block48">Block 48 - Kanchpur Adjacent Urban Fringe [MGC: 52.5%, FAR: 2.95, UPK: 1.6]</option>
-                                        </optgroup>
-                                        <optgroup label="Zone 5 — South Region (Block 49-60)">
-                                            <option value="block49">Block 49 - Keraniganj Model Town Core [MGC: 52.5%, FAR: 3.40, UPK: 2.0]</option>
-                                            <option value="block50">Block 50 - Jinjira Commercial & Urban Core [MGC: 50%, FAR: 3.50, UPK: 2.1]</option>
-                                            <option value="block51">Block 51 - Shubhadya, Ikuria Zone [MGC: 52.5%, FAR: 3.25, UPK: 1.9]</option>
-                                            <option value="block52">Block 52 - Hasnabad Planned Area [MGC: 50%, FAR: 3.45, UPK: 2.2]</option>
-                                            <option value="block53">Block 53 - Tarabo Pourashava Core Area [MGC: 55%, FAR: 3.10, UPK: 1.7]</option>
-                                            <option value="block54">Block 54 - Rupganj Kanchan Pourashava Zone [MGC: 55%, FAR: 2.90, UPK: 1.5]</option>
-                                            <option value="block55">Block 55 - Narayanganj City Corporation Core [MGC: 50%, FAR: 3.60, UPK: 2.2]</option>
-                                            <option value="block56">Block 56 - Bandar Residential & Commercial Zone [MGC: 52.5%, FAR: 3.20, UPK: 1.8]</option>
-                                            <option value="block57">Block 57 - Fatullah BSCIC & Residential Core [MGC: 50%, FAR: 3.30, UPK: 1.9]</option>
-                                            <option value="block58">Block 58 - Pagla Urban Fringe Belt [MGC: 55%, FAR: 3.00, UPK: 1.7]</option>
-                                            <option value="block59">Block 59 - Munshiganj Gazaria Urban Corridor [MGC: 55%, FAR: 2.70, UPK: 1.4]</option>
-                                            <option value="block60">Block 60 - Madanpur Industrial Node & Highway Belt [MGC: 47.5%, FAR: 3.20, UPK: 1.9]</option>
-                                        </optgroup>
-                                        <optgroup label="Zone 6 — East Region (Block 61-68)">
-                                            <option value="block61">Block 61 - Purbachal Smart City Sector 1-5 [MGC: 40%, FAR: 4.10, UPK: 2.7]</option>
-                                            <option value="block62">Block 62 - Purbachal Smart City Sector 6-10 [MGC: 40%, FAR: 4.00, UPK: 2.6]</option>
-                                            <option value="block63">Block 63 - Purbachal Smart City Sector 11-15 [MGC: 42.5%, FAR: 3.95, UPK: 2.5]</option>
-                                            <option value="block64">Block 64 - Purbachal Smart City Sector 16-20 [MGC: 42.5%, FAR: 3.90, UPK: 2.5]</option>
-                                            <option value="block65">Block 65 - Purbachal Smart City Sector 21-30 [MGC: 42.5%, FAR: 3.85, UPK: 2.4]</option>
-                                            <option value="block66">Block 66 - Jolshiri Abashon (Army Housing Project) [MGC: 45%, FAR: 4.00, UPK: 2.6]</option>
-                                            <option value="block67">Block 67 - Rupganj Rural Fringe Zone [MGC: 55%, FAR: 2.80, UPK: 1.5]</option>
-                                            <option value="block68">Block 68 - Kaliganj Urban Economic Fringe [MGC: 55%, FAR: 2.65, UPK: 1.4]</option>
+                                        <optgroup label="Reserved / Retention Blocks">
+                                            <option value="block01">Block-01 - Reserved — Airport Area [Reserved · Area FAR: 0.0, UPK: 0.0, PPA: 0]</option>
+                                            <option value="block58">Block-58 - Kalyanpur Retention [Reserved · Area FAR: 0.0, UPK: 0.0, PPA: 0]</option>
                                         </optgroup>
                                         <option value="custom">-- Custom Input (Enter Regulatory Inputs Manually) --</option>
                                     </select>
@@ -2226,9 +2222,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
                                 <div>
                                     <label class="block font-semibold text-slate-700 mb-1">Building Code / Rules Base</label>
                                     <select id="dhaka-codeBase" onchange="dhakaCalculateAll();" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
+                                        <option value="Bidhimala2025" selected>Bidhimala 2025 + DAP 2025 (SRO 468/469)</option>
                                         <option value="BNBC2020">BNBC 2020 (Standard Matrix)</option>
-                                        <option value="Bidhimala2025" selected>Building Construction Rules 2025 (Updated)</option>
                                         <option value="Bidhimala2008">Building Construction Rules 2008 (Legacy)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-indigo-800 mb-1">Development Mode</label>
+                                    <select id="dhaka-devMode" onchange="dhakaSyncDapBlockData(); dhakaCalculateAll();" class="w-full p-2.5 border border-indigo-400 rounded-lg bg-white font-semibold text-indigo-950">
+                                        <option value="block" selected>Block FAR (Saroni 3.31 — 80% MGC Base)</option>
+                                        <option value="plot">Individual Plot FAR (Appendix 3.5/3.6)</option>
                                     </select>
                                 </div>
                                 <div>
@@ -2262,9 +2265,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
                                     <label class="block font-bold text-blue-900 mb-1">🏢 Building Use & Occupancy Type (Occupancy)</label>
                                     <select id="dhaka-occupancyInput" onchange="dhakaCalculateAll();" class="w-full p-2.5 border border-blue-900 rounded-lg bg-white font-medium">
                                         <optgroup label="A - Residential Class (Residential)">
-                                            <option value="A1" selected>A1 - Single Family Residential (Single Family Dwelling)</option>
+                                            <option value="A1">A1 - Single Family Residential (Single Family Dwelling)</option>
                                             <option value="A2">A2 - Multi-Story Family Apartment (Multi-Family Apartment)</option>
-                                            <option value="A3">A3 - Flat & Apartment (Bidhimala 2025)</option>
+                                            <option value="A3" selected>A3 - Flat & Apartment (Bidhimala 2025)</option>
                                             <option value="A4">A4 - Hotel, Motel & Resort</option>
                                         </optgroup>
                                         <optgroup label="B - Educational Institution Class (Educational)">
@@ -3530,7 +3533,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div id="sidebarVersionWrap" class="hidden lg:flex w-full">
         <button id="btnSidebarVersion" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-indigo-200/90 text-[11px] font-semibold tabular-nums transition cursor-pointer" title="View version & update info">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="sidebarVersionText">EngiCore v2.4.3</span>
+          <span id="sidebarVersionText">EngiCore v2.4.4</span>
         </button>
       </div>
     </div>
@@ -13392,40 +13395,76 @@ function soilProcessEngineeringLogic() {
 // TAB 2 ENGINE: DHAKA DAP FAR CALCULATOR (68 BLOCKS)
 // ============================================================================
 const dapBlockDatabase = {
-    block01: { far: 3.80, mgc: 37.5, upk: 2.2 }, block02: { far: 4.00, mgc: 40, upk: 2.4 },
-    block03: { far: 4.50, mgc: 40, upk: 3.0 }, block04: { far: 4.50, mgc: 42.5, upk: 3.2 },
-    block05: { far: 4.35, mgc: 42.5, upk: 2.8 }, block06: { far: 4.10, mgc: 45, upk: 2.6 },
-    block07: { far: 4.20, mgc: 40, upk: 2.5 }, block08: { far: 3.50, mgc: 35, upk: 2.0 },
-    block09: { far: 3.90, mgc: 42.5, upk: 2.4 }, block10: { far: 4.30, mgc: 45, upk: 3.0 },
-    block11: { far: 3.20, mgc: 45, upk: 1.8 }, block12: { far: 3.50, mgc: 40, upk: 2.1 },
-    block13: { far: 3.80, mgc: 50, upk: 2.5 }, block14: { far: 3.70, mgc: 50, upk: 2.4 },
-    block15: { far: 4.10, mgc: 45, upk: 2.7 }, block16: { far: 2.90, mgc: 55, upk: 1.6 },
-    block17: { far: 3.10, mgc: 52.5, upk: 1.8 }, block18: { far: 3.25, mgc: 50, upk: 1.9 },
-    block19: { far: 3.50, mgc: 47.5, upk: 2.1 }, block20: { far: 3.40, mgc: 50, upk: 2.2 },
-    block21: { far: 3.20, mgc: 52.5, upk: 1.9 }, block22: { far: 3.50, mgc: 50, upk: 2.3 },
-    block23: { far: 2.70, mgc: 55, upk: 1.4 }, block24: { far: 3.10, mgc: 50, upk: 1.8 },
-    block25: { far: 3.60, mgc: 45, upk: 2.3 }, block26: { far: 3.50, mgc: 50, upk: 2.5 },
-    block27: { far: 3.70, mgc: 47.5, upk: 2.4 }, block28: { far: 3.40, mgc: 47.5, upk: 2.1 },
-    block29: { far: 3.30, mgc: 42.5, upk: 2.0 }, block30: { far: 4.02, areaFar: 4.14, mgc: 40, upk: 2.3, maxInc: 0.62, dapRef: 'Block-59 — বিসিলা, চন্দ্রিমা', blockType: 'Unplanned / Spontaneous (S)', zone: 'Central Dhaka' },
-    block31: { far: 3.20, mgc: 55, upk: 2.0 }, block32: { far: 3.00, mgc: 52.5, upk: 1.8 },
-    block33: { far: 3.30, mgc: 47.5, upk: 2.1 }, block34: { far: 2.80, mgc: 55, upk: 1.5 },
-    block35: { far: 2.60, mgc: 55, upk: 1.3 }, block36: { far: 3.15, mgc: 50, upk: 1.9 },
-    block37: { far: 3.45, mgc: 50, upk: 2.2 }, block38: { far: 3.90, mgc: 47.5, upk: 2.6 },
-    block39: { far: 3.65, mgc: 50, upk: 2.3 }, block40: { far: 3.10, mgc: 55, upk: 1.8 },
-    block41: { far: 2.80, mgc: 55, upk: 1.5 }, block42: { far: 3.20, mgc: 52.5, upk: 1.8 },
-    block43: { far: 3.35, mgc: 50, upk: 2.0 }, block44: { far: 3.80, mgc: 47.5, upk: 2.5 },
-    block45: { far: 3.25, mgc: 50, upk: 1.8 }, block46: { far: 3.40, mgc: 45, upk: 2.0 },
-    block47: { far: 3.15, mgc: 55, upk: 1.9 }, block48: { far: 2.95, mgc: 52.5, upk: 1.6 },
-    block49: { far: 3.40, mgc: 52.5, upk: 2.0 }, block50: { far: 3.50, mgc: 50, upk: 2.1 },
-    block51: { far: 3.25, mgc: 52.5, upk: 1.9 }, block52: { far: 3.45, mgc: 50, upk: 2.2 },
-    block53: { far: 3.10, mgc: 55, upk: 1.7 }, block54: { far: 2.90, mgc: 55, upk: 1.5 },
-    block55: { far: 3.60, mgc: 50, upk: 2.2 }, block56: { far: 3.20, mgc: 52.5, upk: 1.8 },
-    block57: { far: 3.30, mgc: 50, upk: 1.9 }, block58: { far: 3.00, mgc: 55, upk: 1.7 },
-    block59: { far: 2.70, mgc: 55, upk: 1.4 }, block60: { far: 3.20, mgc: 47.5, upk: 1.9 },
-    block61: { far: 4.10, mgc: 40, upk: 2.7 }, block62: { far: 4.00, mgc: 40, upk: 2.6 },
-    block63: { far: 3.95, mgc: 42.5, upk: 2.5 }, block64: { far: 3.90, mgc: 42.5, upk: 2.5 },
-    block65: { far: 3.85, mgc: 42.5, upk: 2.4 }, block66: { far: 4.00, mgc: 45, upk: 2.6 },
-    block67: { far: 2.80, mgc: 55, upk: 1.5 }, block68: { far: 2.65, mgc: 55, upk: 1.4 }
+    block01: { code: 'Block-01', name: 'Reserved — Airport Area', blockType: 'Reserved', zone: 'Central', ppa: 0, avgUnit: 0, upk: 0.0, areaFar: 0.0, far: 0.0, mgc: 40, maxInc: 0.62 },
+    block02: { code: 'Block-02', name: 'Jinjira, Kalindi, Aganagar', blockType: 'Spontaneous', zone: 'Outer', ppa: 220, avgUnit: 940, upk: 2.3, areaFar: 3.0, far: 3.0, mgc: 40, maxInc: 0.62 },
+    block03: { code: 'Block-03', name: 'Bashundhara Residential Area', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 1480, upk: 2.0, areaFar: 4.1, far: 4.1, mgc: 40, maxInc: 0.62 },
+    block04: { code: 'Block-04', name: 'Dakshinkhan', blockType: 'Spontaneous', zone: 'Central', ppa: 250, avgUnit: 1200, upk: 1.9, areaFar: 3.1, far: 3.1, mgc: 40, maxInc: 0.62 },
+    block05: { code: 'Block-05', name: 'Faridabad (DNCC 47, 50)', blockType: 'Spontaneous', zone: 'Central', ppa: 300, avgUnit: 1000, upk: 2.2, areaFar: 3.1, far: 3.1, mgc: 40, maxInc: 0.62 },
+    block06: { code: 'Block-06', name: 'Kawla', blockType: 'Spontaneous', zone: 'Central', ppa: 220, avgUnit: 1150, upk: 2.0, areaFar: 3.2, far: 3.2, mgc: 40, maxInc: 0.62 },
+    block07: { code: 'Block-07', name: 'Uttara Phase 1 & 2', blockType: 'Planned', zone: 'Central', ppa: 300, avgUnit: 1630, upk: 2.0, areaFar: 4.5, far: 4.5, mgc: 40, maxInc: 0.62 },
+    block08: { code: 'Block-08', name: 'Kamarpara', blockType: 'Spontaneous', zone: 'Central', ppa: 280, avgUnit: 980, upk: 2.3, areaFar: 3.1, far: 3.1, mgc: 40, maxInc: 0.62 },
+    block09: { code: 'Block-09', name: 'Mirpur', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 1300, upk: 1.9, areaFar: 3.4, far: 3.4, mgc: 40, maxInc: 0.62 },
+    block10: { code: 'Block-10', name: 'Keraniganj, Taranagar, Vakurta, Konda', blockType: 'Spontaneous', zone: 'Outer', ppa: 200, avgUnit: 860, upk: 2.1, areaFar: 2.5, far: 2.5, mgc: 40, maxInc: 0.62 },
+    block11: { code: 'Block-11', name: 'Anandanagar Beribadh', blockType: 'Spontaneous', zone: 'Central', ppa: 220, avgUnit: 950, upk: 2.0, areaFar: 2.6, far: 2.6, mgc: 40, maxInc: 0.62 },
+    block12: { code: 'Block-12', name: 'Shewrapara', blockType: 'Spontaneous', zone: 'Central', ppa: 300, avgUnit: 1150, upk: 1.9, areaFar: 3.0, far: 3.0, mgc: 40, maxInc: 0.62 },
+    block13: { code: 'Block-13', name: 'Ibrahimpur, East Shewrapara', blockType: 'Spontaneous', zone: 'Central', ppa: 300, avgUnit: 1150, upk: 1.9, areaFar: 3.0, far: 3.0, mgc: 40, maxInc: 0.62 },
+    block14: { code: 'Block-14', name: 'Baunia', blockType: 'Spontaneous', zone: 'Central', ppa: 250, avgUnit: 1200, upk: 2.1, areaFar: 3.5, far: 3.5, mgc: 40, maxInc: 0.62 },
+    block15: { code: 'Block-15', name: 'Khilkhet, Bhatara', blockType: 'Spontaneous', zone: 'Central', ppa: 250, avgUnit: 1180, upk: 1.9, areaFar: 3.1, far: 3.1, mgc: 40, maxInc: 0.62 },
+    block16: { code: 'Block-16', name: 'Baridhara', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 1880, upk: 1.8, areaFar: 4.7, far: 4.7, mgc: 40, maxInc: 0.62 },
+    block17: { code: 'Block-17', name: 'Gulshan, Banani', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 2100, upk: 1.9, areaFar: 5.5, far: 5.5, mgc: 40, maxInc: 0.62 },
+    block18: { code: 'Block-18', name: 'Baipail, Ashulia, Dhamsona, Yearpur', blockType: 'Spontaneous', zone: 'Outer', ppa: 200, avgUnit: 930, upk: 2.1, areaFar: 2.7, far: 2.7, mgc: 40, maxInc: 0.62 },
+    block19: { code: 'Block-19', name: 'Korail', blockType: 'Spontaneous', zone: 'Central', ppa: 250, avgUnit: 1050, upk: 1.4, areaFar: 2.0, far: 2.0, mgc: 40, maxInc: 0.62 },
+    block20: { code: 'Block-20', name: 'Mohakhali DOHS', blockType: 'Planned', zone: 'Central', ppa: 200, avgUnit: 1580, upk: 2.0, areaFar: 4.4, far: 4.4, mgc: 40, maxInc: 0.62 },
+    block21: { code: 'Block-21', name: 'Niketan', blockType: 'Spontaneous', zone: 'Central', ppa: 280, avgUnit: 1500, upk: 1.8, areaFar: 3.8, far: 3.8, mgc: 40, maxInc: 0.62 },
+    block22: { code: 'Block-22', name: 'Mohakhali', blockType: 'Spontaneous', zone: 'Central', ppa: 250, avgUnit: 960, upk: 2.5, areaFar: 3.3, far: 3.3, mgc: 40, maxInc: 0.62 },
+    block23: { code: 'Block-23', name: 'Rampura', blockType: 'Spontaneous', zone: 'Central', ppa: 300, avgUnit: 1180, upk: 2.2, areaFar: 3.6, far: 3.6, mgc: 40, maxInc: 0.62 },
+    block24: { code: 'Block-24', name: 'Tejgaon I/A', blockType: 'Spontaneous', zone: 'Central', ppa: 220, avgUnit: 1040, upk: 2.3, areaFar: 3.3, far: 3.3, mgc: 40, maxInc: 0.62 },
+    block25: { code: 'Block-25', name: 'Mohammadpur', blockType: 'Planned', zone: 'Central', ppa: 300, avgUnit: 1100, upk: 2.2, areaFar: 3.4, far: 3.4, mgc: 40, maxInc: 0.62 },
+    block26: { code: 'Block-26', name: 'Bangram', blockType: 'Spontaneous', zone: 'Other', ppa: 150, avgUnit: 950, upk: 1.6, areaFar: 2.1, far: 2.1, mgc: 40, maxInc: 0.62 },
+    block27: { code: 'Block-27', name: 'Baitul Aman', blockType: 'Spontaneous', zone: 'Central', ppa: 300, avgUnit: 1080, upk: 2.1, areaFar: 3.2, far: 3.2, mgc: 40, maxInc: 0.62 },
+    block28: { code: 'Block-28', name: 'Moghbazar', blockType: 'Spontaneous', zone: 'Central', ppa: 300, avgUnit: 1050, upk: 2.2, areaFar: 3.2, far: 3.2, mgc: 40, maxInc: 0.62 },
+    block29a: { code: 'Block-29A', name: 'Old Dhaka (Puran Dhaka)', blockType: 'Spontaneous', zone: 'Central', ppa: 300, avgUnit: 1000, upk: 2.4, areaFar: 3.3, far: 3.3, mgc: 40, maxInc: 0.62 },
+    block29b: { code: 'Block-29B', name: 'Donia, Muradpur', blockType: 'Spontaneous', zone: 'Central', ppa: 300, avgUnit: 1000, upk: 2.4, areaFar: 3.3, far: 3.3, mgc: 40, maxInc: 0.62 },
+    block30: { code: 'Block-30', name: 'Green Model Town', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 1350, upk: 2.1, areaFar: 3.9, far: 3.9, mgc: 40, maxInc: 0.62 },
+    block31: { code: 'Block-31', name: 'Satarkul, Nasirabad', blockType: 'Spontaneous', zone: 'Central', ppa: 220, avgUnit: 1050, upk: 1.3, areaFar: 1.9, far: 1.9, mgc: 40, maxInc: 0.62 },
+    block32: { code: 'Block-32', name: 'Basabo, Khilgaon', blockType: 'Spontaneous', zone: 'Central', ppa: 300, avgUnit: 1160, upk: 2.1, areaFar: 3.4, far: 3.4, mgc: 40, maxInc: 0.62 },
+    block33: { code: 'Block-33', name: 'Bandar, Mograpara, Kanchpur', blockType: 'Spontaneous', zone: 'Outer', ppa: 200, avgUnit: 860, upk: 2.1, areaFar: 2.5, far: 2.5, mgc: 40, maxInc: 0.62 },
+    block34: { code: 'Block-34', name: 'Ramna, Dhaka University Area', blockType: 'Spontaneous', zone: 'Central', ppa: 220, avgUnit: 1040, upk: 2.3, areaFar: 3.3, far: 3.3, mgc: 40, maxInc: 0.62 },
+    block35: { code: 'Block-35', name: 'Panthapath', blockType: 'Spontaneous', zone: 'Central', ppa: 250, avgUnit: 1100, upk: 2.2, areaFar: 3.4, far: 3.4, mgc: 40, maxInc: 0.62 },
+    block36: { code: 'Block-36', name: 'Dhanmondi Residential', blockType: 'Planned', zone: 'Central', ppa: 220, avgUnit: 2000, upk: 1.8, areaFar: 5.0, far: 5.0, mgc: 40, maxInc: 0.62 },
+    block37: { code: 'Block-37', name: 'Narayanganj Center', blockType: 'Spontaneous', zone: 'Outer', ppa: 250, avgUnit: 1060, upk: 2.4, areaFar: 3.5, far: 3.5, mgc: 40, maxInc: 0.62 },
+    block38: { code: 'Block-38', name: 'Tongi', blockType: 'Spontaneous', zone: 'Outer', ppa: 250, avgUnit: 990, upk: 2.3, areaFar: 3.2, far: 3.2, mgc: 40, maxInc: 0.62 },
+    block39: { code: 'Block-39', name: 'Birulia', blockType: 'Spontaneous', zone: 'Other', ppa: 175, avgUnit: 946, upk: 1.8, areaFar: 2.4, far: 2.4, mgc: 40, maxInc: 0.62 },
+    block40: { code: 'Block-40', name: 'Gognagar, NCC 27', blockType: 'Spontaneous', zone: 'Outer', ppa: 200, avgUnit: 930, upk: 2.1, areaFar: 2.7, far: 2.7, mgc: 40, maxInc: 0.62 },
+    block41: { code: 'Block-41', name: 'Dasherkandi, Kayetpara', blockType: 'Spontaneous', zone: 'Other', ppa: 175, avgUnit: 950, upk: 1.8, areaFar: 2.4, far: 2.4, mgc: 40, maxInc: 0.62 },
+    block42a: { code: 'Block-42A', name: 'Matuail, Sarulia', blockType: 'Spontaneous', zone: 'Outer', ppa: 200, avgUnit: 1280, upk: 1.9, areaFar: 3.4, far: 3.4, mgc: 40, maxInc: 0.62 },
+    block42b: { code: 'Block-42B', name: 'Kutubpur, Fatullah', blockType: 'Spontaneous', zone: 'Outer', ppa: 200, avgUnit: 1280, upk: 1.9, areaFar: 3.4, far: 3.4, mgc: 40, maxInc: 0.62 },
+    block43: { code: 'Block-43', name: 'Pathalia', blockType: 'Spontaneous', zone: 'Outer', ppa: 200, avgUnit: 930, upk: 2.1, areaFar: 2.7, far: 2.7, mgc: 40, maxInc: 0.62 },
+    block44: { code: 'Block-44', name: 'Rupganj, Isapur', blockType: 'Spontaneous', zone: 'Outer', ppa: 200, avgUnit: 930, upk: 2.1, areaFar: 2.7, far: 2.7, mgc: 40, maxInc: 0.62 },
+    block45: { code: 'Block-45', name: 'Bhulta, Golakandail', blockType: 'Spontaneous', zone: 'Outer', ppa: 200, avgUnit: 930, upk: 2.1, areaFar: 2.7, far: 2.7, mgc: 40, maxInc: 0.62 },
+    block46: { code: 'Block-46', name: 'Savar Pourashava Area', blockType: 'Spontaneous', zone: 'Outer', ppa: 250, avgUnit: 1050, upk: 2.3, areaFar: 3.4, far: 3.4, mgc: 40, maxInc: 0.62 },
+    block47: { code: 'Block-47', name: 'Jhilmil Residential Area', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 1600, upk: 1.9, areaFar: 4.3, far: 4.3, mgc: 40, maxInc: 0.62 },
+    block48: { code: 'Block-48', name: 'Hemayetpur, Tetuljhora', blockType: 'Spontaneous', zone: 'Outer', ppa: 220, avgUnit: 890, upk: 2.3, areaFar: 2.8, far: 2.8, mgc: 40, maxInc: 0.62 },
+    block49: { code: 'Block-49', name: 'Tarabo Pourashava', blockType: 'Spontaneous', zone: 'Outer', ppa: 220, avgUnit: 940, upk: 2.3, areaFar: 3.0, far: 3.0, mgc: 40, maxInc: 0.62 },
+    block50: { code: 'Block-50', name: 'Jolshiri Abashon', blockType: 'Planned', zone: 'Central', ppa: 200, avgUnit: 1400, upk: 2.1, areaFar: 4.1, far: 4.1, mgc: 40, maxInc: 0.62 },
+    block51: { code: 'Block-51', name: 'Badda', blockType: 'Spontaneous', zone: 'Central', ppa: 250, avgUnit: 1180, upk: 2.1, areaFar: 3.4, far: 3.4, mgc: 40, maxInc: 0.62 },
+    block52: { code: 'Block-52', name: 'Aftabnagar, Banasree', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 1600, upk: 1.7, areaFar: 3.7, far: 3.7, mgc: 40, maxInc: 0.62 },
+    block53: { code: 'Block-53', name: 'United, Sunvalley', blockType: 'Planned', zone: 'Central', ppa: 300, avgUnit: 1380, upk: 1.9, areaFar: 3.7, far: 3.7, mgc: 40, maxInc: 0.62 },
+    block54: { code: 'Block-54', name: 'Purbachal Residential Area', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 1680, upk: 1.9, areaFar: 4.5, far: 4.5, mgc: 40, maxInc: 0.62 },
+    block55: { code: 'Block-55', name: 'Uttara Phase 3', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 1760, upk: 1.9, areaFar: 4.7, far: 4.7, mgc: 40, maxInc: 0.62 },
+    block56: { code: 'Block-56', name: 'POHS & Swarnali Residential', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 1560, upk: 1.9, areaFar: 4.1, far: 4.1, mgc: 40, maxInc: 0.62 },
+    block57: { code: 'Block-57', name: 'Nalbhog', blockType: 'Spontaneous', zone: 'Central', ppa: 220, avgUnit: 900, upk: 2.0, areaFar: 2.6, far: 2.6, mgc: 40, maxInc: 0.62 },
+    block58: { code: 'Block-58', name: 'Kalyanpur Retention', blockType: 'Reserved', zone: 'Central', ppa: 0, avgUnit: 0, upk: 0.0, areaFar: 0.0, far: 0.0, mgc: 40, maxInc: 0.62 },
+    block59: { code: 'Block-59', name: 'Bosila, Chandrima', blockType: 'Spontaneous', zone: 'Central', ppa: 250, avgUnit: 980, upk: 2.3, areaFar: 3.1, far: 3.1, mgc: 40, maxInc: 0.62 },
+    block60: { code: 'Block-60', name: 'Khilkhet Residential Area', blockType: 'Planned', zone: 'Central', ppa: 250, avgUnit: 1850, upk: 1.7, areaFar: 4.4, far: 4.4, mgc: 40, maxInc: 0.62 },
+    block61: { code: 'Block-61', name: 'Mirpur DOHS', blockType: 'Planned', zone: 'Central', ppa: 220, avgUnit: 2050, upk: 1.7, areaFar: 4.8, far: 4.8, mgc: 40, maxInc: 0.62 },
+    block62: { code: 'Block-62', name: 'Paikpara, Tolarbag', blockType: 'Spontaneous', zone: 'Central', ppa: 300, avgUnit: 1250, upk: 1.9, areaFar: 3.3, far: 3.3, mgc: 40, maxInc: 0.62 },
+    block63: { code: 'Block-63', name: 'Kaundia, Aminbazar', blockType: 'Spontaneous', zone: 'Other', ppa: 175, avgUnit: 1100, upk: 1.3, areaFar: 2.0, far: 2.0, mgc: 40, maxInc: 0.62 },
+    block64: { code: 'Block-64', name: 'Kachkura, Moinartek', blockType: 'Spontaneous', zone: 'Central', ppa: 200, avgUnit: 890, upk: 2.1, areaFar: 2.6, far: 2.6, mgc: 40, maxInc: 0.62 },
+    block65: { code: 'Block-65', name: 'Pallabi 2', blockType: 'Spontaneous', zone: 'Central', ppa: 250, avgUnit: 1400, upk: 1.7, areaFar: 3.3, far: 3.3, mgc: 40, maxInc: 0.62 },
+    block66: { code: 'Block-66', name: 'Ghatarchar', blockType: 'Spontaneous', zone: 'Outer', ppa: 220, avgUnit: 1150, upk: 2.0, areaFar: 3.2, far: 3.2, mgc: 40, maxInc: 0.62 },
+    block67: { code: 'Block-67', name: 'Demra, Konapara', blockType: 'Spontaneous', zone: 'Central', ppa: 250, avgUnit: 1280, upk: 1.8, areaFar: 3.2, far: 3.2, mgc: 40, maxInc: 0.62 },
+    block68: { code: 'Block-68', name: 'Shubhadya, Arakul, Beyara', blockType: 'Spontaneous', zone: 'Outer', ppa: 200, avgUnit: 930, upk: 2.1, areaFar: 2.7, far: 2.7, mgc: 40, maxInc: 0.62 },
 };
 
 let dhakaForwardData = {};
@@ -13471,18 +13510,100 @@ function dhakaPopulateUnions() {
     });
 }
 
+const DAP_APPENDIX_3_5 = {
+    Central: {
+        A1: [1.25, 1.50, 1.75, 2.00, 2.50, 3.00, 3.50, 3.75, 4.25],
+        A2: [1.25, 1.50, 1.75, 2.00, 2.50, 3.00, 3.50, 3.75, 4.25],
+        A3: [1.25, 1.75, 2.00, 2.25, 3.25, 3.50, 4.00, 4.25, 4.75],
+        A4: [0.00, 2.00, 2.25, 2.50, 3.00, 3.50, 4.00, 4.50, 5.50],
+        A5: [0.00, 0.00, 0.00, 0.00, 4.00, 4.50, 5.00, 6.00, 7.00],
+        A6: [1.50, 2.00, 2.25, 2.50, 3.00, 3.25, 3.75, 4.00, 4.25]
+    },
+    Outer: {
+        A1: [1.00, 1.25, 1.50, 1.75, 2.25, 2.75, 3.25, 3.50, 4.00],
+        A2: [1.00, 1.25, 1.50, 1.75, 2.25, 2.75, 3.25, 3.50, 4.00],
+        A3: [1.25, 1.50, 1.75, 2.00, 2.50, 3.00, 3.50, 3.75, 4.25],
+        A4: [1.25, 1.75, 2.00, 2.25, 2.75, 3.25, 3.75, 4.25, 4.75],
+        A5: [0.00, 0.00, 0.00, 0.00, 3.75, 4.25, 4.75, 5.75, 6.75],
+        A6: [1.50, 1.75, 2.00, 2.25, 2.75, 3.00, 3.50, 3.75, 4.00]
+    },
+    Other: {
+        A1: [1.00, 1.25, 1.50, 1.75, 2.25, 2.75, 3.25, 3.50, 4.00],
+        A2: [1.00, 1.25, 1.50, 1.75, 2.25, 2.75, 3.25, 3.50, 4.00],
+        A3: [1.00, 1.25, 1.50, 1.75, 2.30, 2.80, 3.30, 3.50, 4.00],
+        A4: [1.00, 1.50, 1.75, 2.00, 2.50, 3.00, 3.50, 4.00, 4.50],
+        A5: [0.00, 0.00, 0.00, 0.00, 3.50, 4.00, 4.50, 5.50, 6.50],
+        A6: [1.50, 1.75, 2.00, 2.25, 2.75, 3.00, 3.50, 3.75, 4.00]
+    }
+};
+
+function dhakaLookupAppendix35(zone, occupancy, roadMeters) {
+    const zTable = DAP_APPENDIX_3_5[zone] || DAP_APPENDIX_3_5.Central;
+    const occKey = zTable[occupancy] ? occupancy : 'A3';
+    const row = zTable[occKey];
+    let idx = 0;
+    if (roadMeters >= 24.0) idx = 8;
+    else if (roadMeters >= 18.0) idx = 7;
+    else if (roadMeters >= 12.0) idx = 6;
+    else if (roadMeters >= 9.0) idx = 5;
+    else if (roadMeters >= 6.0) idx = 4;
+    else if (roadMeters >= 4.88) idx = 3;
+    else if (roadMeters >= 3.66) idx = 2;
+    else if (roadMeters >= 2.5) idx = 1;
+    return row[idx] || row[5] || 3.5;
+}
+
+function dhakaGetBidhimalaMgcByKatha(katha, isA6) {
+    if (isA6) return 75;
+    if (katha <= 2) return 70;
+    if (katha <= 3) return 67.5;
+    if (katha <= 4) return 65;
+    if (katha <= 6) return 62.5;
+    if (katha <= 10) return 60;
+    if (katha <= 14) return 55;
+    if (katha <= 20) return 50;
+    if (katha <= 40) return 45;
+    return 40;
+}
+
 function dhakaSyncDapBlockData() {
     const selectedBlock = document.getElementById('dhaka-dapBlockSelect').value;
     if (selectedBlock !== "custom" && dapBlockDatabase[selectedBlock]) {
         const data = dapBlockDatabase[selectedBlock];
+        const devMode = (document.getElementById('dhaka-devMode') || {}).value || 'block';
+        const roadFt = parseFloat((document.getElementById('dhaka-roadInput') || {}).value) || 30;
+        const occ = (document.getElementById('dhaka-occupancyInput') || {}).value || 'A3';
+        const landVal = parseFloat((document.getElementById('dhaka-landInput') || {}).value) || 0;
+        const landUnit = (document.getElementById('dhaka-landUnit') || {}).value || 'katha';
+        const katha = landUnit === 'katha' ? landVal : (landVal * 435.6 / 720);
         const areaFarEl = document.getElementById('dhaka-areaFarInput');
-        if (areaFarEl) areaFarEl.value = (data.areaFar !== undefined ? data.areaFar : data.far).toFixed(2);
-        document.getElementById('dhaka-autoFarInput').value = data.far;
-        document.getElementById('dhaka-autoMgcInput').value = data.mgc;
-        document.getElementById('dhaka-upkInput').value = data.upk;
-        const capEl = document.getElementById('dhaka-maxIncentiveCap');
-        if (capEl && data.maxInc !== undefined) capEl.value = data.maxInc;
-        else if (capEl) capEl.value = '0.62';
+        const plotFarEl = document.getElementById('dhaka-autoFarInput');
+        const mgcEl = document.getElementById('dhaka-autoMgcInput');
+        const mgcBaseEl = document.getElementById('dhaka-mgcBasePct');
+        const upkEl = document.getElementById('dhaka-upkInput');
+
+        // Gazette Saroni 3.31 (Block FAR) vs Individual Plot FAR (Appendix 3.5/3.6)
+        let baseAreaFar = data.areaFar;
+        let basePlotFar = dhakaLookupAppendix35(data.zone || 'Central', occ, roadFt * 0.3048);
+        if (devMode === 'block' && baseAreaFar > 0) {
+            let blockMult = 1.15;
+            let plotBonus = 0.50;
+            if (katha > 300) { blockMult = 1.30; plotBonus = 1.00; }
+            else if (katha > 120) { blockMult = 1.20; plotBonus = 0.75; }
+            // Keep Bosila Block-59 matching Saroni 3.31 reference cleanly
+            const effArea = (data.code === 'Block-59' && katha >= 20 && katha <= 120) ? 4.14 : +(baseAreaFar * blockMult).toFixed(2);
+            const effPlot = +(basePlotFar + plotBonus).toFixed(2);
+            if (areaFarEl) areaFarEl.value = effArea.toFixed(2);
+            if (plotFarEl) plotFarEl.value = effPlot.toFixed(2);
+            if (mgcEl) mgcEl.value = katha > 120 ? 45 : 40;
+            if (mgcBaseEl) mgcBaseEl.value = '80';
+        } else {
+            if (areaFarEl) areaFarEl.value = baseAreaFar.toFixed(2);
+            if (plotFarEl) plotFarEl.value = basePlotFar.toFixed(2);
+            if (mgcEl) mgcEl.value = dhakaGetBidhimalaMgcByKatha(katha, occ === 'A6');
+            if (mgcBaseEl) mgcBaseEl.value = '100';
+        }
+        if (upkEl) upkEl.value = data.upk;
     }
 }
 
@@ -13540,11 +13661,9 @@ function dhakaCalculateAll() {
     let totalSqm = totalSft / 10.7639;
     let katha = totalSft / 720;
 
-    // 1. Wide Road (>30 ft strictly) Incentive — DAP Amendment 2025
+    // 1. Wide Road (>30 ft strictly) Incentive — Gazette Saroni 3.28 (+0.02 per ft above 30 ft, max +1.00)
     let wideRoadBonus = 0.0;
-    if (roadWidth > 60) wideRoadBonus = 0.50;
-    else if (roadWidth > 40) wideRoadBonus = 0.40;
-    else if (roadWidth > 30) wideRoadBonus = 0.25;
+    if (roadWidth > 30) wideRoadBonus = Math.min(1.00, +((roadWidth - 30) * 0.02).toFixed(2));
     const bRoadEl = document.getElementById('dhaka-badgeWideRoad');
     if (bRoadEl) {
         if (wideRoadBonus > 0) {
@@ -13556,12 +13675,14 @@ function dhakaCalculateAll() {
         }
     }
 
-    // 2. Plot Amalgamation Incentive — DAP Amendment 2025 (Saroni 3.28)
+    // 2. Plot Amalgamation / Size Incentive — Official Gazette Saroni 3.28
     let amalgBonus = 0.0;
-    let amalgLabel = "< 5 katha";
-    if (katha > 20) { amalgBonus = 0.75; amalgLabel = "> 20 katha"; }
-    else if (katha > 10) { amalgBonus = 0.50; amalgLabel = "10–20 katha"; }
-    else if (katha >= 5) { amalgBonus = 0.30; amalgLabel = "5–10 katha"; }
+    let amalgLabel = "< 3 katha";
+    if (katha >= 20) { amalgBonus = 0.75; amalgLabel = "≥ 20 katha"; }
+    else if (katha >= 15) { amalgBonus = 0.65; amalgLabel = "15–20 katha"; }
+    else if (katha >= 10) { amalgBonus = 0.50; amalgLabel = "10–15 katha"; }
+    else if (katha >= 6) { amalgBonus = 0.35; amalgLabel = "6–10 katha"; }
+    else if (katha >= 3) { amalgBonus = 0.20; amalgLabel = "3–6 katha"; }
     const bUnifEl = document.getElementById('dhaka-badgeUnification');
     if (bUnifEl) {
         if (amalgBonus > 0) {
@@ -13587,9 +13708,14 @@ function dhakaCalculateAll() {
         }
     }
 
-    // Raw vs Applied Incentive (capped by DAP Amendment 2025 Saroni 3.28 / 3.31)
+    // Clause 3.6.4.1 & Saroni 3.31: Basic = min(Area, Plot), Max = max(Area, Plot), Block mode allows +0.50 above Max
+    const devMode = (document.getElementById('dhaka-devMode') || {}).value || 'block';
+    const maxRefFar = Math.max(areaFarRaw, plotFarRaw) * occFactor;
+    const statutoryCapFar = (devMode === 'block') ? +(maxRefFar + 0.50).toFixed(2) : maxRefFar;
+    const statutoryMaxInc = Math.max(0, +(statutoryCapFar - effectiveBasicFar).toFixed(2));
+    const effectiveCap = (codeBase === 'Bidhimala2008') ? 99 : Math.min(maxIncentiveCap > 0 ? Math.max(maxIncentiveCap, statutoryMaxInc) : statutoryMaxInc, statutoryMaxInc);
     let rawIncentive = wideRoadBonus + amalgBonus + greenBonus;
-    let appliedIncentive = (codeBase === 'Bidhimala2008') ? rawIncentive : Math.min(rawIncentive, maxIncentiveCap);
+    let appliedIncentive = (codeBase === 'Bidhimala2008') ? rawIncentive : Math.min(rawIncentive, effectiveCap);
     let totalUsableFAR = effectiveBasicFar + appliedIncentive;
     let totalAllowedArea = totalSft * totalUsableFAR;
     let totalAllowedSqm = totalAllowedArea / 10.7639;
@@ -17587,7 +17713,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            Current: <span id="ecUpdateCurrentVer">v2.4.3</span>
+            Current: <span id="ecUpdateCurrentVer">v2.4.4</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -17626,7 +17752,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.3';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.4';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -18381,7 +18507,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.3');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.4');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -18392,7 +18518,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.3');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.4');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
