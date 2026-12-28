@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2.3.6</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.3.8</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2.3.6" />
+  <meta name="app-version" content="2.3.8" />
   <meta name="description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2.3.6';
-    window.EC_CHANGELOG = ["রড ওজন সিঙ্ক বাগ ফিক্স"];
+    window.EC_APP_VERSION = '2.3.8';
+    window.EC_CHANGELOG = ["অটো-সেভ বাগ ফিক্স"];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -3940,24 +3940,38 @@ Check your Browserslist config to be sure that your targets are set up correctly
       },
       {
         key: 'staircase',
-        title: '9. Staircase (Concrete & Rebar — Multiple)',
-        badge: 'Floor-Wise Staircase',
+        title: '9. Staircase (1/2/3 Flight & Round — Auto Masonry + BBS)',
+        badge: 'Auto Hypotenuse • Wall Bearing • Auto Slab Deduct',
         fields: [
-          { k: 'name', label: 'Stair Name', type: 'text', w: 'w-24' },
-          { k: 'nos', label: 'Floor/Nos', type: 'number', step: '1', min: '0', w: 'w-16' },
-          { k: 'lenFt', label: 'Horiz. Length (ft)', type: 'number', step: '0.5', min: '4', w: 'w-20' },
-          { k: 'wFt', label: 'Width (ft)', type: 'number', step: '0.25', min: '2.5', w: 'w-20' },
-          { k: 'tIn', label: 'Slab Thickness (in)', type: 'number', step: '0.5', min: '4', w: 'w-20' },
-          { k: 'steps', label: 'No. of Steps', type: 'number', step: '1', min: '1', w: 'w-16' },
-          { k: 'riserIn', label: 'Riser (in)', type: 'number', step: '0.5', min: '4', w: 'w-16' },
-          { k: 'treadIn', label: 'Tread (in)', type: 'number', step: '0.5', min: '8', w: 'w-16' },
-          { k: 'mainDia', label: 'Main Rod (mm)', type: 'select', opts: [10, 12, 16], w: 'w-20' },
-          { k: 'mainSpacing', label: 'Main Spc (in)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
-          { k: 'binderDia', label: 'Binder Rod (mm)', type: 'select', opts: [8, 10, 12], w: 'w-20' },
-          { k: 'binderSpacing', label: 'Binder Spc (in)', type: 'number', step: '0.5', min: '3', w: 'w-20' },
+          { k: 'name', label: 'Stair Name', type: 'text', w: 'w-28' },
+          { k: 'nos', label: 'Nos', type: 'number', step: '1', min: '0', w: 'w-14' },
+          { k: 'stairType', label: 'Stair Type', type: 'stairType', w: 'w-28' },
+          { k: 'steps', label: 'F1 ধাপ / H(ft)', type: 'number', step: '1', min: '1', w: 'w-16' },
+          { k: 'stepsF2', label: 'F2 ধাপ', type: 'number', step: '1', min: '0', w: 'w-14' },
+          { k: 'stepsF3', label: 'F3 ধাপ', type: 'number', step: '1', min: '0', w: 'w-14' },
+          { k: 'wFt', label: 'Width / Ø(ft)', type: 'number', step: '0.25', min: '2', w: 'w-18' },
+          { k: 'tIn', label: 'Waist (in)', type: 'number', step: '0.5', min: '4', w: 'w-16' },
+          { k: 'riserIn', label: 'Riser (in)', type: 'number', step: '0.25', min: '4', w: 'w-16' },
+          { k: 'treadIn', label: 'Tread / °', type: 'number', step: '0.5', min: '6', w: 'w-16' },
+          { k: 'wellGapIn', label: 'Well/Gap(in)', type: 'number', step: '1', min: '0', w: 'w-16' },
+          { k: 'l1Nos', label: 'L1 Nos', type: 'number', step: '1', min: '0', w: 'w-14' },
+          { k: 'l1Len', label: 'L1 L(ft)', type: 'number', step: '0.25', min: '0', w: 'w-16' },
+          { k: 'l1Wid', label: 'L1 W(ft)', type: 'number', step: '0.25', min: '0', w: 'w-16' },
+          { k: 'l2Nos', label: 'L2 Nos', type: 'number', step: '1', min: '0', w: 'w-14' },
+          { k: 'l2Len', label: 'L2 L(ft)', type: 'number', step: '0.25', min: '0', w: 'w-16' },
+          { k: 'l2Wid', label: 'L2 W(ft)', type: 'number', step: '0.25', min: '0', w: 'w-16' },
+          { k: 'wallIn', label: 'Wall (in)', type: 'stairWall', w: 'w-20' },
+          { k: 'rWallMode', label: 'Round Wall', type: 'rWallMode', w: 'w-24' },
+          { k: 'meshType', label: 'Rebar Mesh', type: 'stairMesh', w: 'w-28' },
+          { k: 'mainDia', label: 'Main (mm)', type: 'select', opts: [10, 12, 16], w: 'w-18' },
+          { k: 'mainSpacing', label: 'Main Spc', type: 'number', step: '0.5', min: '2', w: 'w-16' },
+          { k: 'extraDia', label: 'ExtTop(mm)', type: 'select', opts: [10, 12, 16], w: 'w-18' },
+          { k: 'extraSpacing', label: 'Ext Spc', type: 'number', step: '0.5', min: '2', w: 'w-16' },
+          { k: 'binderDia', label: 'Bind (mm)', type: 'select', opts: [8, 10, 12], w: 'w-18' },
+          { k: 'binderSpacing', label: 'Bind Spc', type: 'number', step: '0.5', min: '2', w: 'w-16' },
           { k: 'ratio', label: 'Ratio', type: 'ratio', w: 'w-20' }
         ],
-        defaultRow: { name: 'Main Stair (1-4 Floor)', nos: 4, lenFt: 22, wFt: 4, tIn: 6, steps: 20, riserIn: 6, treadIn: 10, mainDia: 12, mainSpacing: 6, binderDia: 10, binderSpacing: 6, ratio: '1:1.5:3' }
+        defaultRow: { name: 'Main Stair (2 Flight)', nos: 1, stairType: '2f', steps: 10, stepsF2: 10, stepsF3: 7, wFt: 4, tIn: 6, riserIn: 6, treadIn: 10, wellGapIn: 6, l1Nos: 1, l1Len: 4, l1Wid: 8, l2Nos: 1, l2Len: 2.67, l2Wid: 8, wallIn: 5, rWallMode: 'arc', rColDia: 12, rFloorH: 10, meshType: 'extraTop', extraZone: 0.333, mainDia: 12, mainSpacing: 4, extraDia: 12, extraSpacing: 4, binderDia: 10, binderSpacing: 6, ratio: '1:1.5:3' }
       },
       {
         key: 'septicTank',
@@ -4070,19 +4084,174 @@ Check your Browserslist config to be sure that your targets are set up correctly
       return 100; // No hidden 65% default; only apply MGC when calculated from FAR
     }
 
-    function ecCalcStairSlopedLength(r) {
-      const horizFt = Math.max(0, Number(r.lenFt) || 0);
-      const steps = Math.max(0, Number(r.steps) || 0);
-      const riserFt = Math.max(0, Number(r.riserIn) || 0) / 12;
-      const treadFt = Math.max(0, Number(r.treadIn) || 0) / 12;
-      if (steps <= 0 || riserFt <= 0) return horizFt;
-      const runFt = treadFt > 0 ? steps * treadFt : horizFt;
-      const riseFt = steps * riserFt;
-      if (treadFt > 0 && horizFt > runFt) {
-        const landingFt = horizFt - runFt;
-        return Math.sqrt(runFt * runFt + riseFt * riseFt) + landingFt;
+    function ecComputeStairGeometry(r) {
+      const st = String((r && r.stairType) || '');
+      const riserIn = Math.max(3, Number(r && r.riserIn) || 6);
+      const waistIn = Math.max(3, Number(r && r.tIn) || 6);
+      const waistFt = waistIn / 12;
+      const wallIn = (r && r.wallIn !== undefined && r.wallIn !== '') ? Math.max(0, Number(r.wallIn) || 0) : 0;
+      const wallFt = wallIn / 12;
+      const meshType = String((r && r.meshType) || 'extraTop');
+      const extraZone = Number(r && r.extraZone) || 0.333;
+
+      // Round / Spiral mode
+      if (st === 'round') {
+        const hFt = Math.max(4, Number(r.rFloorH) || Number(r.steps) || 10);
+        const innerDia = Math.max(4, Number(r.rOuterDia) || Number(r.wFt) || 8);
+        const colDiaIn = Math.max(0, Number(r.rColDia) || 12);
+        const rotDeg = Math.max(90, Number(r.rAngle) || Number(r.treadIn) || 360);
+        const rOuterIn = innerDia / 2;
+        const rInner = colDiaIn / 24;
+        const width = Math.max(1.5, rOuterIn - rInner);
+        const rAvg = (rOuterIn + rInner) / 2;
+        const outerDiaWithWall = innerDia + 2 * wallFt;
+        const steps = Math.ceil((hFt * 12) / riserIn);
+        const arcLen = 2 * Math.PI * rAvg * (rotDeg / 360);
+        const arcOuter = 2 * Math.PI * rOuterIn * (rotDeg / 360);
+        const helixLen = Math.sqrt(arcLen * arcLen + hFt * hFt);
+        const helixOuter = Math.sqrt(arcOuter * arcOuter + hFt * hFt);
+        const angleDeg = Math.atan2(hFt, arcLen) * (180 / Math.PI);
+        const waistVol = helixLen * width * waistFt;
+        const stepsVol = steps * 0.5 * (riserIn / 12) * (arcLen / steps) * width;
+        const bearingVol = wallFt > 0 ? (helixOuter * wallFt * waistFt) : 0;
+        const wallSweepDeg = (r.rWallMode === 'full') ? 360 : Math.min(360, rotDeg);
+        const wallPerim = 2 * Math.PI * (rOuterIn + wallFt / 2) * (wallSweepDeg / 360);
+        const wallCft = wallFt > 0 ? (wallPerim * hFt * wallFt) : 0;
+        const openingSqft = Math.PI * Math.pow(outerDiaWithWall / 2, 2);
+        const shutterSqft = helixLen * width + 2 * helixLen * waistFt + steps * (riserIn / 12) * width;
+        return {
+          mode: 'round', isRound: true, steps, width, riserIn, waistIn, waistFt, wallIn, wallFt,
+          hFt, totalFloorHeight: hFt, innerDia, outerDiaWithWall, rotDeg, arcLen, helixLen, angleDeg,
+          totalStairLen: outerDiaWithWall, totalStairWid: outerDiaWithWall,
+          wetCft: waistVol + stepsVol + bearingVol, shutterSqft,
+          wallPerim, wallCft, wallSweepDeg,
+          masonryBricks: wallCft > 0 ? Math.round((wallCft / 0.0868) * 1.05) : 0,
+          masonrySqft: wallFt > 0 ? wallPerim * hFt : 0,
+          openingSqft, meshType, extraZone,
+          flightGeom: [{ steps, rise: hFt, run: arcLen, slope: helixLen }]
+        };
       }
-      return Math.sqrt(horizFt * horizFt + riseFt * riseFt);
+
+      // Legacy fallback (for old saved rows without stairType)
+      if (!st) {
+        const horizFt = Math.max(0, Number(r.lenFt) || 0);
+        const steps = Math.max(0, Number(r.steps) || 0);
+        const treadFt = Math.max(0, Number(r.treadIn) || 0) / 12;
+        const riserFt = riserIn / 12;
+        let slopeFt = horizFt;
+        if (steps > 0 && riserFt > 0) {
+          const runFt = treadFt > 0 ? steps * treadFt : horizFt;
+          const riseFt = steps * riserFt;
+          slopeFt = (treadFt > 0 && horizFt > runFt)
+            ? Math.sqrt(runFt * runFt + riseFt * riseFt) + (horizFt - runFt)
+            : Math.sqrt(horizFt * horizFt + riseFt * riseFt);
+        }
+        const width = Math.max(0, Number(r.wFt) || 4);
+        const wetCft = slopeFt * width * waistFt + 0.5 * riserFt * treadFt * width * steps;
+        const shutterSqft = (slopeFt * width) + (2 * slopeFt * waistFt) + (steps * width * riserFt);
+        return {
+          mode: 'legacy', isRound: false, steps, width, riserIn, treadIn: Number(r.treadIn) || 10,
+          waistIn, waistFt, wallIn: 0, wallFt: 0, totalFloorHeight: steps * riserFt,
+          totalStairLen: horizFt, totalStairWid: width, slopeFt,
+          angleDeg: slopeFt > 0 ? Math.atan2(steps * riserFt, Math.max(0.1, horizFt)) * (180 / Math.PI) : 0,
+          wetCft, shutterSqft, wallPerim: 0, wallCft: 0, masonryBricks: 0, masonrySqft: 0, openingSqft: 0,
+          l1Nos: 0, l1Len: 0, l1Wid: 0, l2Nos: 0, l2Len: 0, l2Wid: 0, meshType: 'single', extraZone: 0.333,
+          flightGeom: [{ steps, rise: steps * riserFt, run: horizFt, slope: slopeFt }]
+        };
+      }
+
+      // Structured 1 / 2 / 3 Flight mode (with per-flight steps, inner clear landings + wall bearing, 4-side masonry, auto slab deduction)
+      const treadIn = Math.max(6, Number(r.treadIn) || 10);
+      const width = Math.max(1.5, Number(r.wFt) || 4);
+      const wellGapFt = Math.max(0, Number(r.wellGapIn) || 0) / 12;
+      const s1 = Math.max(1, Number(r.steps) || 10);
+      const s2 = Math.max(1, Number(r.stepsF2) || s1);
+      const s3 = Math.max(1, Number(r.stepsF3) || s1);
+      const flightSteps = st === '1f' ? [s1] : (st === '2f' ? [s1, s2] : [s1, s2, s3]);
+      const flightGeom = flightSteps.map((cnt) => {
+        const rise = cnt * (riserIn / 12);
+        const run = cnt * (treadIn / 12);
+        const slope = Math.sqrt(run * run + rise * rise);
+        return { steps: cnt, rise, run, slope };
+      });
+      const totalSteps = flightSteps.reduce((a, b) => a + b, 0);
+      const totalFloorHeight = flightGeom.reduce((a, g) => a + g.rise, 0);
+      const maxRunX = Math.max(...flightGeom.map((g, i) => (st === '3f' && i === 1) ? 0 : g.run));
+
+      const l1Nos = Math.max(0, Number(r.l1Nos) || 0);
+      const l1LenIn = Math.max(0, Number(r.l1Len) || 0);
+      const l1WidIn = Math.max(0, Number(r.l1Wid) || 0);
+      const l2Nos = Math.max(0, Number(r.l2Nos) || 0);
+      const l2LenIn = Math.max(0, Number(r.l2Len) || 0);
+      const l2WidIn = Math.max(0, Number(r.l2Wid) || 0);
+
+      // Wall bearing (+2*wallFt) added to landing casting & rebar!
+      const l1Len = l1LenIn > 0 ? l1LenIn + 2 * wallFt : 0;
+      const l1Wid = l1WidIn > 0 ? l1WidIn + 2 * wallFt : 0;
+      const l2Len = l2LenIn > 0 ? l2LenIn + 2 * wallFt : 0;
+      const l2Wid = l2WidIn > 0 ? l2WidIn + 2 * wallFt : 0;
+
+      let innerStairLen = 0;
+      let innerStairWid = width;
+      if (st === '1f') {
+        innerStairLen = (l1Nos > 0 ? l1LenIn : 0) + maxRunX + (l2Nos > 0 ? l2LenIn : 0);
+        innerStairWid = Math.max(width, l1WidIn, l2WidIn);
+      } else if (st === '2f') {
+        innerStairLen = (l1Nos > 0 ? l1LenIn : 0) + maxRunX + (l2Nos > 0 ? l2LenIn : 0);
+        innerStairWid = Math.max(2 * width + wellGapFt, l1WidIn, l2WidIn);
+      } else {
+        const midLen = Math.max(width, l1LenIn);
+        innerStairLen = (l1Nos > 0 ? midLen : 0) + maxRunX + (l2Nos > 0 ? l2LenIn : 0);
+        innerStairWid = Math.max(2 * width + (flightGeom[1] ? flightGeom[1].run : maxRunX), l1WidIn, l2WidIn);
+      }
+      const totalStairLen = innerStairLen + 2 * wallFt;
+      const totalStairWid = innerStairWid + 2 * wallFt;
+
+      const waistVol = flightGeom.reduce((s, g) => s + g.slope * width * waistFt, 0);
+      const stepsVol = flightGeom.reduce((s, g) => s + g.steps * (0.5 * (riserIn / 12) * (treadIn / 12) * width), 0);
+      const l1Vol = l1Nos * l1Len * l1Wid * waistFt;
+      const l2Vol = l2Nos * l2Len * l2Wid * waistFt;
+      const wetCft = waistVol + stepsVol + l1Vol + l2Vol;
+
+      const flightShut = flightGeom.reduce((s, g) => s + (g.slope * width + 2 * g.slope * waistFt + g.steps * (riserIn / 12) * width), 0);
+      const l1Shut = l1Nos * (l1LenIn * l1WidIn + 2 * (l1Len + l1Wid) * waistFt);
+      const l2Shut = l2Nos * (l2LenIn * l2WidIn + 2 * (l2Len + l2Wid) * waistFt);
+      const shutterSqft = flightShut + l1Shut + l2Shut;
+
+      // 4-side outer enclosure wall masonry
+      const wallPerim = 2 * (innerStairLen + innerStairWid + 2 * wallFt);
+      const wallCft = wallFt > 0 ? (wallPerim * totalFloorHeight * wallFt) : 0;
+      const openingSqft = totalStairLen * totalStairWid;
+      const angleDeg = flightGeom[0].run > 0 ? Math.atan2(flightGeom[0].rise, flightGeom[0].run) * (180 / Math.PI) : 0;
+
+      return {
+        mode: st, isRound: false, steps: totalSteps, flightGeom, flightSteps, activeFlights: flightGeom.length,
+        width, riserIn, treadIn, waistIn, waistFt, wallIn, wallFt, wellGapFt,
+        innerStairLen, innerStairWid, totalStairLen, totalStairWid, totalFloorHeight,
+        l1Nos, l1LenIn, l1WidIn, l1Len, l1Wid, l2Nos, l2LenIn, l2WidIn, l2Len, l2Wid,
+        slopeFt: flightGeom[0].slope, angleDeg, wetCft, shutterSqft,
+        wallPerim, wallCft,
+        masonryBricks: wallCft > 0 ? Math.round((wallCft / 0.0868) * 1.05) : 0,
+        masonrySqft: wallFt > 0 ? wallPerim * totalFloorHeight : 0,
+        openingSqft, meshType, extraZone
+      };
+    }
+
+    function ecCalcStairSlopedLength(r) {
+      const g = ecComputeStairGeometry(r);
+      return g.isRound ? g.helixLen : (g.slopeFt || 0);
+    }
+
+    function ecGetStairOpeningAreaSqft() {
+      if (typeof activeCategories !== 'undefined' && activeCategories.staircase === false) return 0;
+      let area = 0;
+      ((typeof structuralData !== 'undefined' && structuralData.staircase) || []).forEach((r) => {
+        const nos = Math.max(0, Number(r.nos) || 0);
+        if (nos <= 0) return;
+        const g = ecComputeStairGeometry(r);
+        if (g.openingSqft > 0) area += g.openingSqft * nos;
+      });
+      return area;
     }
 
     function escapeHtml(str) {
@@ -4650,26 +4819,93 @@ Check your Browserslist config to be sure that your targets are set up correctly
         pushBar('Basement Mat Bar (Y-Dir, 2-Mesh)', 'Top & Bot Mat', dia, matBarsY, Math.max(1, w + 1.5),
           `${w}' × 2-Mesh @ ${sp}" c/c`);
       } else if (catKey === 'staircase') {
-        const horizLen = Number(r.lenFt) || 0;
-        const len = ecCalcStairSlopedLength(r);
-        const w = Number(r.wFt) || 0;
-        const tIn = Number(r.tIn) || 6;
-        const cov = cfg.slabCoverIn;
-        const lBendIn = Math.max(cfg.slabLBendIn, tIn - 2 * cov);
+        const g = ecComputeStairGeometry(r);
         const mainDia = Number(r.mainDia || r.barDia) || 12;
-        const mainSp = Math.max(2, Number(r.mainSpacing || r.spacing) || 6);
+        const mainSp = Math.max(2, Number(r.mainSpacing || r.spacing) || 4);
+        const extraDia = Number(r.extraDia) || mainDia;
+        const extraSp = Math.max(2, Number(r.extraSpacing) || mainSp);
         const binderDia = Number(r.binderDia) || 10;
         const binderSp = Math.max(2, Number(r.binderSpacing || r.spacing) || 6);
-        const mainDed = bend90In(mainDia, 2);
-        const bindDed = bend90In(binderDia, 2);
-        const cutMainFt = Math.max(0.5, (len * 12 - 2 * cov + 2 * lBendIn - mainDed) / 12);
-        const cutBindFt = Math.max(0.5, (w * 12 - 2 * cov + 2 * lBendIn - bindDed) / 12);
-        const mainBars = Math.floor((w * 12 - 2 * cov) / mainSp) + 1;
-        const binderBars = Math.floor((len * 12 - 2 * cov) / binderSp) + 1;
-        pushBar('Waist Main Bar', `Auto-Sloped (${len.toFixed(2)}') + 2× L-Bend`, mainDia, mainBars, cutMainFt,
-          `Auto-Sloped ${len.toFixed(2)}' (from H=${horizLen}') - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${mainDed > 0 ? ` - ${mainDed.toFixed(1)}" (4d)` : ''}`);
-        pushBar('Binder / Dist. Bar', 'Transverse + 2× L-Bend', binderDia, binderBars, cutBindFt,
-          `${w}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend${bindDed > 0 ? ` - ${bindDed.toFixed(1)}" (4d)` : ''}`);
+        const wallNote = g.wallIn > 0 ? ` (+${g.wallIn * 2}" wall)` : '';
+        const hookFt = 0.33;
+
+        if (g.isRound) {
+          const devLenR = (40 * mainDia) / 304.8;
+          const layers = g.meshType === 'double' ? 2 : 1;
+          const mainBars = (Math.floor((g.width * 12) / mainSp) + 1) * layers;
+          const mainCut = g.helixLen + devLenR;
+          pushBar('R1 • Helical Main Bar', `Mean Helix (${g.helixLen.toFixed(2)}') + 40d`, mainDia, mainBars, mainCut,
+            `Helix ${g.helixLen.toFixed(2)}' + Anchor ${devLenR.toFixed(2)}'`);
+          const distBars = (Math.floor((g.helixLen * 12) / binderSp) + 1) * layers;
+          const distCut = g.width + g.wallFt + 0.5;
+          pushBar('R2 • Radial Dist / Binder', g.wallIn > 0 ? `Radial + ${g.wallIn}" Wall` : 'Radial', binderDia, distBars, distCut,
+            `W ${g.width.toFixed(2)}' + Wall ${g.wallFt.toFixed(2)}' + Hook 0.5'`);
+        } else if (g.mode === 'legacy') {
+          const len = g.slopeFt;
+          const w = g.width;
+          const cov = cfg.slabCoverIn;
+          const lBendIn = Math.max(cfg.slabLBendIn, g.waistIn - 2 * cov);
+          const mainDed = bend90In(mainDia, 2);
+          const bindDed = bend90In(binderDia, 2);
+          const cutMainFt = Math.max(0.5, (len * 12 - 2 * cov + 2 * lBendIn - mainDed) / 12);
+          const cutBindFt = Math.max(0.5, (w * 12 - 2 * cov + 2 * lBendIn - bindDed) / 12);
+          pushBar('Waist Main Bar', `Auto-Sloped (${len.toFixed(2)}') + 2× L-Bend`, mainDia, Math.floor((w * 12 - 2 * cov) / mainSp) + 1, cutMainFt,
+            `Sloped ${len.toFixed(2)}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend`);
+          pushBar('Binder / Dist. Bar', 'Transverse + 2× L-Bend', binderDia, Math.floor((len * 12 - 2 * cov) / binderSp) + 1, cutBindFt,
+            `${w}' - 2×${cov}" Cov + 2×${lBendIn.toFixed(1)}" L-Bend`);
+        } else {
+          // Structured 1/2/3 Flight — exact image_0cc19a.png scissor/crank + L/3 Extra Top + binder dots!
+          const l1BearLen = g.l1Nos > 0 ? g.l1Len : 0;
+          const l2BearLen = g.l2Nos > 0 ? g.l2Len : 0;
+          const fZone = g.extraZone || 0.333;
+          const zoneLbl = fZone === 0.25 ? 'L/4' : (fZone === 0.4 ? '0.4L' : 'L/3');
+          const mainBarsPerFlight = Math.floor((g.width * 12) / mainSp) + 1;
+          const layers = g.meshType === 'double' ? 2 : 1;
+          const totMainBars = g.activeFlights * mainBarsPerFlight * layers;
+          const totMainLen = layers * mainBarsPerFlight * g.flightGeom.reduce((s, fg) => s + (fg.slope + l1BearLen + l2BearLen + 2 * hookFt), 0);
+          const avgMainCut = totMainBars > 0 ? totMainLen / totMainBars : 0;
+          pushBar(`B1 • Main Bar${g.meshType === 'double' ? ' (Top+Bot)' : ' (Bot→Scissor)'}${wallNote}`,
+            `${g.activeFlights} Flight(s) + L1/L2`, mainDia, totMainBars, avgMainCut,
+            `Avg Cut ${avgMainCut.toFixed(2)}' (Full L1+S+L2+2×Hook)`);
+
+          if (g.meshType === 'extraTop') {
+            const exBarsPerF = Math.floor((g.width * 12) / extraSp) + 1;
+            const totB2Bars = g.activeFlights * exBarsPerF;
+            const totB2Len = exBarsPerF * g.flightGeom.reduce((s, fg) => s + (l1BearLen + fg.slope * fZone + hookFt), 0);
+            const totB3Len = exBarsPerF * g.flightGeom.reduce((s, fg) => s + (l2BearLen + fg.slope * fZone + hookFt), 0);
+            pushBar(`B2 • Bot L1 + Extra Top (${zoneLbl})${wallNote}`, `Scissor ${zoneLbl}`, extraDia, totB2Bars, totB2Len / totB2Bars,
+              `L1 ${l1BearLen.toFixed(2)}' + ${zoneLbl} Slope + Hook`);
+            pushBar(`B3 • Top L2 + Extra Top (${zoneLbl})${wallNote}`, `Scissor ${zoneLbl}`, extraDia, totB2Bars, totB3Len / totB2Bars,
+              `L2 ${l2BearLen.toFixed(2)}' + ${zoneLbl} Slope + Hook`);
+          }
+
+          const bindCut = Math.max(0.5, g.width - 0.25) + 0.33;
+          let bindSum = 0;
+          g.flightGeom.forEach((fg) => {
+            const botB = Math.floor(((l1BearLen + fg.slope + l2BearLen) * 12) / binderSp) + 1;
+            const topB = g.meshType === 'double' ? botB : (g.meshType === 'extraTop'
+              ? (Math.floor(((l1BearLen + fg.slope * fZone) * 12) / binderSp) + 1) + (Math.floor(((l2BearLen + fg.slope * fZone) * 12) / binderSp) + 1)
+              : 0);
+            bindSum += (botB + topB);
+          });
+          pushBar(`B4 • Binder/Dist (Full Bot${g.meshType === 'extraTop' ? ' + ' + zoneLbl + ' Top' : ''})${wallNote}`,
+            'Transverse Dots', binderDia, bindSum, bindCut,
+            `W ${g.width.toFixed(2)}' - Cover + Hook`);
+
+          // Well gap extra landing bars when landing width > total flight widths
+          const exL1W = Math.max(0, g.l1Wid - (g.activeFlights >= 2 ? 2 * g.width : g.width));
+          const exL2W = Math.max(0, g.l2Wid - (g.activeFlights >= 2 ? 2 * g.width : g.width));
+          if (exL1W > 0.2 && g.l1Nos > 0) {
+            pushBar(`L1 • Well Gap Bar${wallNote}`, 'Landing Extra', mainDia,
+              g.l1Nos * (Math.floor((exL1W * 12) / mainSp) + 1) * layers, l1BearLen + hookFt,
+              `Well Width ${exL1W.toFixed(2)}' × L1 ${l1BearLen.toFixed(2)}'`);
+          }
+          if (exL2W > 0.2 && g.l2Nos > 0) {
+            pushBar(`L2 • Well Gap Bar${wallNote}`, 'Landing Extra', mainDia,
+              g.l2Nos * (Math.floor((exL2W * 12) / mainSp) + 1) * layers, l2BearLen + hookFt,
+              `Well Width ${exL2W.toFixed(2)}' × L2 ${l2BearLen.toFixed(2)}'`);
+          }
+        }
       } else if (catKey === 'septicTank') {
         const outL = Number(r.l) || 0;
         const outW = Number(r.w) || 0;
@@ -5259,7 +5495,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         { id: 'rb-1', name: 'RB1 (1st Floor Roof Beam)', nos: 1, lenFt: 220, bIn: 10, dIn: 18, mainNos: 6, mainDia: 16, extraTopNos: 0, extraTopDia: 16, extraBotNos: 0, extraBotDia: 16, tieDia: 8, spacing: 6, ratio: '1:1.5:3' }
       ],
       staircase: [
-        { id: 'st-1', name: 'Main Stair (1 Floor)', nos: 1, lenFt: 22, wFt: 4, tIn: 6, steps: 20, riserIn: 6, treadIn: 10, mainDia: 12, mainSpacing: 6, binderDia: 10, binderSpacing: 6, ratio: '1:1.5:3' }
+        { id: 'st-1', name: 'Main Stair (2 Flight)', nos: 1, stairType: '2f', steps: 10, stepsF2: 10, stepsF3: 7, wFt: 4, tIn: 6, riserIn: 6, treadIn: 10, wellGapIn: 6, l1Nos: 1, l1Len: 4, l1Wid: 8, l2Nos: 1, l2Len: 2.67, l2Wid: 8, wallIn: 5, rWallMode: 'arc', rColDia: 12, rFloorH: 10, meshType: 'extraTop', extraZone: 0.333, mainDia: 12, mainSpacing: 4, extraDia: 12, extraSpacing: 4, binderDia: 10, binderSpacing: 6, ratio: '1:1.5:3' }
       ],
       septicTank: [
         { id: 'sp-1', name: 'Main Septic Tank', nos: 1, wallType: 'brick', l: 12, w: 6, h: 7, outerWallIn: 10, partWallIn: 5, tIn: 6, barDia: 10, spacing: 6, ratio: '1:1.5:3' }
@@ -5433,20 +5669,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const matVol = l * w * matFt;
         wetCft = nos * (wallVol + matVol);
       } else if (catKey === 'staircase') {
-        const len = ecCalcStairSlopedLength(r);
-        const w = Number(r.wFt) || 0;
-        const t = (Number(r.tIn) || 0) / 12;
-        const waistVol = len * w * t;
-        const stepsVol = 0.5 * ((Number(r.riserIn) || 0) / 12) * ((Number(r.treadIn) || 0) / 12) * w * (Number(r.steps) || 0);
-        wetCft = nos * (waistVol + stepsVol);
-        const mainDia = Number(r.mainDia || r.barDia) || 12;
-        const mainSp = Math.max(2, Number(r.mainSpacing || r.spacing) || 6);
-        const binderDia = Number(r.binderDia) || 10;
-        const binderSp = Math.max(2, Number(r.binderSpacing || r.spacing) || 6);
-        const mainTotalLen = nos * 1.10 * (((w * 12) / mainSp + 1) * len);
-        const binderTotalLen = nos * 1.05 * (((len * 12) / binderSp + 1) * w);
-        addRod(mainDia, mainTotalLen * rodKgPerFt(mainDia));
-        addRod(binderDia, binderTotalLen * rodKgPerFt(binderDia));
+        const g = ecComputeStairGeometry(r);
+        wetCft = nos * g.wetCft;
+        if (g.wallCft > 0) {
+          masonrySqft = nos * g.masonrySqft;
+          masonryBricks = nos * g.masonryBricks;
+          const masDry = nos * g.wallCft * 0.25 * 1.33;
+          masonryCem = (masDry / 6) / 1.25;
+          masonrySand = masDry * (5 / 6);
+          r._lastMasonryCft = nos * g.wallCft;
+        } else {
+          r._lastMasonryCft = 0;
+        }
       } else if (catKey === 'septicTank') {
         const outL = Number(r.l) || 0;
         const outW = Number(r.w) || 0;
@@ -6150,13 +6384,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const mLbl = perFloorCategories.staircase && curFloors > 1 ? `×${curFloors}F` : '';
         (structuralData.staircase || []).forEach((r, idx) => {
           const nos = Math.max(0, Number(r.nos) || 0);
-          const lenFt = ecCalcStairSlopedLength(r);
-          const wFt = Math.max(0, Number(r.wFt) || 0);
-          const tFt = Math.max(0, Number(r.tIn) || 0) / 12;
-          const steps = Math.max(0, Number(r.steps) || 0);
-          const riserFt = Math.max(0, Number(r.riserIn) || 0) / 12;
-          const area = ((lenFt * wFt) + (2 * lenFt * tFt) + (steps * wFt * riserFt)) * nos * mult;
-          pushRow('staircase', -1, idx, r, r.name || 'Staircase', `Soffit + 2 waist + ${steps} risers × ${nos}${mLbl}`, area, true, mLbl, mult);
+          const g = ecComputeStairGeometry(r);
+          const area = g.shutterSqft * nos * mult;
+          const desc = g.isRound
+            ? `Spiral (${g.steps} steps, H=${g.hFt}') × ${nos}${mLbl}`
+            : `${g.activeFlights || 1} Flight (${g.steps} steps) + Landings × ${nos}${mLbl}`;
+          pushRow('staircase', -1, idx, r, r.name || 'Staircase', desc, area, true, mLbl, mult);
         });
       }
 
@@ -7622,6 +7855,54 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     if ((row[f.k] || 'rcc') === wt.v) opt.selected = true;
                     inp.appendChild(opt);
                   });
+                } else if (f.type === 'stairType') {
+                  inp = document.createElement('select');
+                  [
+                    { v: '1f', t: '1 Flight' },
+                    { v: '2f', t: '2 Flight' },
+                    { v: '3f', t: '3 Flight' },
+                    { v: 'round', t: 'Round/Spiral' }
+                  ].forEach((o) => {
+                    const opt = document.createElement('option');
+                    opt.value = o.v; opt.textContent = o.t;
+                    if (String(row[f.k] || '2f') === o.v) opt.selected = true;
+                    inp.appendChild(opt);
+                  });
+                } else if (f.type === 'stairWall') {
+                  inp = document.createElement('select');
+                  [
+                    { v: 0, t: '0" (None)' },
+                    { v: 5, t: '5" Brick' },
+                    { v: 10, t: '10" Brick' }
+                  ].forEach((o) => {
+                    const opt = document.createElement('option');
+                    opt.value = o.v; opt.textContent = o.t;
+                    if (Number(row[f.k] !== undefined ? row[f.k] : 5) === o.v) opt.selected = true;
+                    inp.appendChild(opt);
+                  });
+                } else if (f.type === 'rWallMode') {
+                  inp = document.createElement('select');
+                  [
+                    { v: 'arc', t: 'Only Arc' },
+                    { v: 'full', t: 'Full 360°' }
+                  ].forEach((o) => {
+                    const opt = document.createElement('option');
+                    opt.value = o.v; opt.textContent = o.t;
+                    if (String(row[f.k] || 'arc') === o.v) opt.selected = true;
+                    inp.appendChild(opt);
+                  });
+                } else if (f.type === 'stairMesh') {
+                  inp = document.createElement('select');
+                  [
+                    { v: 'single', t: 'Single Mesh' },
+                    { v: 'extraTop', t: '+Extra Top L/3' },
+                    { v: 'double', t: 'Double Mesh' }
+                  ].forEach((o) => {
+                    const opt = document.createElement('option');
+                    opt.value = o.v; opt.textContent = o.t;
+                    if (String(row[f.k] || 'extraTop') === o.v) opt.selected = true;
+                    inp.appendChild(opt);
+                  });
                 } else if (f.type === 'mesh') {
                   inp = document.createElement('select');
                   [
@@ -7656,7 +7937,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 }
                 inp.className = `${f.w || 'w-20'} px-2 py-1 text-xs rounded border border-slate-300 ${inp.disabled ? 'bg-slate-100 text-slate-400' : 'bg-white'} tabular-nums focus:ring-1 focus:ring-emerald-500 outline-none`;
                 inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', (e) => {
-                  row[f.k] = (f.type === 'number' || f.type === 'select' || f.type === 'mesh') ? (parseFloat(e.target.value) || 0) : e.target.value;
+                  row[f.k] = (f.type === 'number' || f.type === 'select' || f.type === 'mesh' || f.type === 'stairWall') ? (parseFloat(e.target.value) || 0) : e.target.value;
                   updateRowSummaryCells(cat.key, row, tr);
                   if (cat.key === 'shortColumn') {
                     syncAutoColumnsFromShortCol();
@@ -9133,6 +9414,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (secAgg > 0) matChips.push(`<span class="text-slate-800">Agg: <strong>${Math.ceil(secAgg).toLocaleString('en-IN')} CFT</strong></span>`);
       if (secBricks > 0) matChips.push(`<span class="text-orange-800">Bricks: <strong>${Math.round(secBricks).toLocaleString('en-IN')} Nos</strong></span>`);
       if (secRod > 0) matChips.push(`<span class="text-indigo-800">Rebar: <strong>${Math.round(secRod).toLocaleString('en-IN')} kg</strong></span>`);
+      if (catKey === 'staircase' && typeof ecGetStairOpeningAreaSqft === 'function') {
+        const opArea = ecGetStairOpeningAreaSqft();
+        if (opArea > 0) matChips.push(`<span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 font-semibold">স্ল্যাব অটো বাদ: <strong>${opArea.toFixed(1)} sft</strong></span>`);
+      }
+      if ((catKey === 'floorSlab' || catKey === 'roofSlab') && typeof ecGetStairOpeningAreaSqft === 'function') {
+        const opArea = ecGetStairOpeningAreaSqft();
+        if (opArea > 0) matChips.push(`<span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 font-semibold">সিঁড়িঘর অটো বাদ: <strong>-${opArea.toFixed(1)} sft</strong></span>`);
+      }
       if (matChips.length > 0) {
         matBar.innerHTML = matChips.join('<span class="text-slate-300">|</span>');
         matBar.classList.remove('hidden');
@@ -12590,8 +12879,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
         showToast('Signed out successfully');
       });
 
-      // Always start on a clean blank workspace on page reload (do not auto-open previous draft)
-      try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (e) {}
+      // Restore last auto-saved draft on reload so power cuts / accidental refreshes never lose work
+      try {
+        if (typeof restoreDraftState === 'function' && localStorage.getItem(DRAFT_STORAGE_KEY)) {
+          restoreDraftState();
+          setTimeout(() => {
+            if (typeof showToast === 'function') showToast('আগের অটো-সেভড কাজ পুনরুদ্ধার করা হয়েছে');
+          }, 400);
+        }
+      } catch (e) {}
 
       if (el('bbsStockLenSelect')) el('bbsStockLenSelect').addEventListener('change', renderBbsCuttingSchedule);
       if (el('btnExportBbsCsv')) el('btnExportBbsCsv').addEventListener('click', exportBbsCsv);
@@ -17041,7 +17337,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2.3.6</span>
+            বর্তমান: <span id="ecUpdateCurrentVer">v2.3.8</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -17080,7 +17376,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2.3.6';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.3.8';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -17400,10 +17696,20 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
             if (txt) txt.textContent = 'Auto-saved ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             if (dot) { dot.classList.remove('bg-amber-400', 'animate-pulse'); dot.classList.add('bg-emerald-500'); }
           } catch (e) {}
-        }, 1200);
+        }, 400);
+      };
+      const flushAutoSaveNow = () => {
+        try {
+          if (typeof saveDraftState === 'function') saveDraftState();
+        } catch (e) {}
       };
       document.addEventListener('input', triggerLiveAutoSave, true);
       document.addEventListener('change', triggerLiveAutoSave, true);
+      window.addEventListener('beforeunload', flushAutoSaveNow);
+      window.addEventListener('pagehide', flushAutoSaveNow);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushAutoSaveNow();
+      });
     })();
   </script>
 
@@ -17819,7 +18125,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.6');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.8');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -17830,7 +18136,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.6');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.3.8');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
