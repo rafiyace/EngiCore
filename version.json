@@ -1,8 +1,11 @@
 {
-  "version": "2.4.0",
+  "version": "2.4.2",
   "date": "2026-12-28",
-  "title": "EngiCore আপডেট — v2.4.0",
+  "title": "EngiCore Update — v2.4.1",
   "changes": [
-    "স্পিড, দ্রুত PDF ও ফোকাস উন্নতি"
+    "Sidebar ID-only & English UI"
+  ],
+  "changelog": [
+    "Sidebar project open bug fix"
   ]
 }

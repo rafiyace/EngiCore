@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2.4.0</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.4.2</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2.4.0" />
-  <meta name="description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
+  <meta name="app-version" content="2.4.2" />
+  <meta name="description" content="Complete Construction Estimation, BOQ, BBS, Land Survey, FAR & Project Management Suite for Civil Engineers, Architects & Contractors in Bangladesh." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
   <link rel="image_src" href="https://engicore-pro.vercel.app/og-banner.jpg" />
   <meta itemprop="name" content="EngiCore — Construction & Engineering Suite" />
-  <meta itemprop="description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
+  <meta itemprop="description" content="Complete Construction Estimation, BOQ, BBS, Land Survey, FAR & Project Management Suite for Civil Engineers, Architects & Contractors in Bangladesh." />
   <meta itemprop="image" content="https://engicore-pro.vercel.app/og-banner.jpg" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="bn_BD" />
@@ -23,7 +23,7 @@
   <meta property="og:site_name" content="EngiCore" />
   <meta property="og:url" content="https://engicore-pro.vercel.app/" />
   <meta property="og:title" content="EngiCore — Construction & Engineering Suite" />
-  <meta property="og:description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
+  <meta property="og:description" content="Complete Construction Estimation, BOQ, BBS, Land Survey, FAR & Project Management Suite for Civil Engineers, Architects & Contractors in Bangladesh." />
   <meta property="og:image" content="https://engicore-pro.vercel.app/og-banner.jpg" />
   <meta property="og:image:secure_url" content="https://engicore-pro.vercel.app/og-banner.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -34,13 +34,13 @@
   <meta name="twitter:domain" content="engicore-pro.vercel.app" />
   <meta name="twitter:url" content="https://engicore-pro.vercel.app/" />
   <meta name="twitter:title" content="EngiCore — Construction & Engineering Suite" />
-  <meta name="twitter:description" content="বাংলাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট ও কনস্ট্রাকশন প্রফেশনালদের জন্য সম্পূর্ণ এস্টিমেশন, BOQ, BBS, ল্যান্ড সার্ভে, ফারায়েজ, সয়েল টেস্ট, FAR/DAP ও কোটেশন প্ল্যাটফর্ম।" />
+  <meta name="twitter:description" content="Complete Construction Estimation, BOQ, BBS, Land Survey, FAR & Project Management Suite for Civil Engineers, Architects & Contractors in Bangladesh." />
   <meta name="twitter:image" content="https://engicore-pro.vercel.app/og-banner.jpg" />
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2.4.0';
-    window.EC_CHANGELOG = ["স্পিড, দ্রুত PDF ও ফোকাস উন্নতি"];
+    window.EC_APP_VERSION = '2.4.2';
+    window.EC_CHANGELOG = ['Sidebar project open bug fix'];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -234,7 +234,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
       touch-action: manipulation;
     }
   }
-</style>
+
+    /* Hide legacy Bengali auto-hints for pure English UI */
+    .ec-inline-hint, .ec-card-subhint { display: none !important; }
+  </style>
   <style id="ecBrandTheme3848BA">
     :root {
       --color-50: #F4F7FC;
@@ -850,7 +853,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label for="clientPhone" class="block text-xs font-semibold text-slate-600 mb-1">Client Phone (মোবাইল)</label>
+            <label for="clientPhone" class="block text-xs font-semibold text-slate-600 mb-1">Client Phone</label>
             <input id="clientPhone" type="text" placeholder="01XXX-XXXXXX" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div>
@@ -858,14 +861,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <input id="clientEmail" type="email" placeholder="Client email" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div>
-            <label for="clientNid" class="block text-xs font-semibold text-slate-600 mb-1">Client NID (চুক্তিপত্রের জন্য)</label>
+            <label for="clientNid" class="block text-xs font-semibold text-slate-600 mb-1">Client NID (For Agreement)</label>
             <input id="clientNid" type="text" placeholder="NID number (optional)" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
           <div>
-            <label for="dashDivision" class="block text-xs font-semibold text-slate-600 mb-1">Division (বিভাগ)</label>
+            <label for="dashDivision" class="block text-xs font-semibold text-slate-600 mb-1">Division</label>
             <select id="dashDivision" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
               <option value="" selected>Select Division</option>
               <option value="Rajshahi">Rajshahi Division</option>
@@ -879,7 +882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </select>
           </div>
           <div>
-            <label for="dashDistrict" class="block text-xs font-semibold text-slate-600 mb-1">District (জেলা)</label>
+            <label for="dashDistrict" class="block text-xs font-semibold text-slate-600 mb-1">District</label>
             <input id="dashDistrict" type="text" value="" placeholder="Enter district" class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
           <div>
@@ -1436,14 +1439,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
               <div>
                 <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <i data-lucide="calculator" class="w-4 h-4 text-amber-600"></i>
-                  <span>কনট্রাক্টর সর্বনিম্ন রেট বিশ্লেষণ</span> <span class="px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[9px] font-extrabold uppercase tracking-wide">Owner Internal</span>
+                  <span>Contractor Minimum Rate Analysis</span> <span class="px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[9px] font-extrabold uppercase tracking-wide">Owner Internal</span>
                 </h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">গাথুনি ও প্লাস্টার ছাড়া এবং সহ — ২টি স্পষ্ট সর্বনিম্ন ঠিকাদার রেট।</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Minimum contractor rates with and without masonry & plaster.</p>
               </div>
               <div class="flex flex-wrap items-center gap-3 text-xs">
                 <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
                   <input id="chkCraIncludeMasonry" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
-                  <span>গাথুনি ও প্লাস্টার সহ</span>
+                  <span>With Masonry & Plaster</span>
                 </label>
                 <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1">
                   <span class="text-[11px]">Active Labor (৳/sft):</span>
@@ -1451,14 +1454,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 </label>
                 <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-700 cursor-pointer">
                   <input id="chkAutoSyncLaborRate" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
-                  <span>অটো রেট বসাও</span>
+                  <span>Auto Apply Rate</span>
                 </label>
               </div>
             </div>
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
-                  <label for="craPwdZone" class="text-[11px] font-bold text-slate-700">PWD জোন:</label>
+                  <label for="craPwdZone" class="text-[11px] font-bold text-slate-700">PWD Zone:</label>
                   <select id="craPwdZone" class="px-2 py-1 text-[11px] font-semibold rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
                     <option value="auto" selected>Auto (Project Location)</option>
                     <option value="A">Zone-A (Dhaka / Mymensingh)</option>
@@ -1470,60 +1473,60 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <div class="inline-flex rounded-lg bg-amber-600 text-white px-2.5 py-1 text-[10px] font-bold">
-                    <span id="btnCraModeManDay">হাজিরা ভিত্তিক (Man-Day)</span>
+                    <span id="btnCraModeManDay">Daily Wage (Man-Day)</span>
                   </div>
                   <button type="button" id="btnCraResetRates" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">জোন ডিফল্ট বসাও</button>
                 </div>
               </div>
               <div id="craItemInputsWrap" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
                 <label class="block">
-                  <span class="font-semibold text-slate-600">রড (৳/kg)</span>
+                  <span class="font-semibold text-slate-600">Rebar (৳/kg)</span>
                   <input id="craRateRebar" type="number" min="0" step="0.5" value="11" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
                 <label class="block">
-                  <span class="font-semibold text-slate-600">শাটারিং (৳/sft)</span>
+                  <span class="font-semibold text-slate-600">Shuttering (৳/sft)</span>
                   <input id="craRateShutter" type="number" min="0" step="1" value="32" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
                 <label class="block">
-                  <span class="font-semibold text-slate-600">ঢালাই (৳/CFT)</span>
+                  <span class="font-semibold text-slate-600">Casting (৳/CFT)</span>
                   <input id="craRateCasting" type="number" min="0" step="1" value="30" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
                 <label class="block">
-                  <span class="font-semibold text-slate-600">মিসেলিনিয়াস (৳/sft)</span>
+                  <span class="font-semibold text-slate-600">Misc. (৳/sft)</span>
                   <input id="craRateMisc" type="number" min="0" step="1" value="12" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
                 <label class="block">
-                  <span class="font-semibold text-slate-600">তার/পেরেক (৳/kg)</span>
+                  <span class="font-semibold text-slate-600">Wire/Nails (৳/kg)</span>
                   <input id="craRateWire" type="number" min="0" step="0.1" value="2.5" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
                 <label class="block">
-                  <span class="font-semibold text-slate-600">গাথুনি+প্লাস্টার (৳/sft)</span>
+                  <span class="font-semibold text-slate-600">Masonry+Plaster (৳/sft)</span>
                   <input id="craRateMasonry" type="number" min="0" step="1" value="85" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
               </div>
               <div id="craManDayInputsWrap" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
                 <label class="block">
-                  <span class="font-semibold text-slate-600">হেড মিস্ত্রি (৳/দিন)</span>
+                  <span class="font-semibold text-slate-600">Head Mason (৳/day)</span>
                   <input id="craWageHead" type="number" min="0" step="25" value="800" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
                 <label class="block">
-                  <span class="font-semibold text-slate-600">মিস্ত্রি (৳/দিন)</span>
+                  <span class="font-semibold text-slate-600">Mason (৳/day)</span>
                   <input id="craWageMason" type="number" min="0" step="25" value="700" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
                 <label class="block">
-                  <span class="font-semibold text-slate-600">জোগালি (৳/দিন)</span>
+                  <span class="font-semibold text-slate-600">Helper (৳/day)</span>
                   <input id="craWageHelper" type="number" min="0" step="25" value="550" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
                 <label class="block">
-                  <span class="font-semibold text-slate-600">জনবল RCC (md/sft)</span>
+                  <span class="font-semibold text-slate-600">Labor RCC (md/sft)</span>
                   <input id="craMdRcc" type="number" min="0" step="0.01" value="0.25" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
                 <label class="block">
-                  <span class="font-semibold text-slate-600">জনবল গাথুনি সহ (md/sft)</span>
+                  <span class="font-semibold text-slate-600">Labor w/ Masonry (md/sft)</span>
                   <input id="craMdAll" type="number" min="0" step="0.01" value="0.38" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
                 <label class="block">
-                  <span class="font-semibold text-slate-600">ঠিকাদার/ভাড়া (+%)</span>
+                  <span class="font-semibold text-slate-600">Contractor/Tools (+%)</span>
                   <input id="craMdOverhead" type="number" min="0" max="100" step="1" value="0" class="mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
                 </label>
               </div>
@@ -1538,7 +1541,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               <div>
                 <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 flex-wrap">
                   <i data-lucide="file-signature" class="w-4 h-4 text-indigo-600"></i>
-                  <span>Contractor Negotiation &amp; Agreement (মালিক–ঠিকাদার চুক্তিনামা)</span>
+                  <span>Contractor Negotiation &amp; Agreement</span>
                 </h3>
                 <p class="text-[11px] text-slate-500 mt-0.5">নেগোসিয়েশনের পর ফাইনাল রেট, কাজের পরিধি ও চুক্তির শর্তাবলী — ফাইনাল রিপোর্টে প্রিন্টের জন্য প্রস্তুত।</p>
               </div>
@@ -1559,7 +1562,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3 flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-3 text-xs">
                 <div>
-                  <span class="block text-[10px] font-semibold text-slate-600">Consultant Baseline Rate (শুধু মালিকের জন্য)</span>
+                  <span class="block text-[10px] font-semibold text-slate-600">Consultant Baseline Rate (Owner Only)</span>
                   <span id="agrBaselineLbl" class="text-sm font-extrabold text-slate-900 tabular-nums">৳0 / sft</span>
                 </div>
                 <div class="h-7 w-px bg-indigo-200 hidden sm:block"></div>
@@ -3480,7 +3483,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <button id="btnSidebarAllProjects" type="button" class="text-[10px] font-semibold text-amber-300 hover:text-amber-200 px-1.5 py-0.5 rounded hover:bg-white/10 transition shrink-0" title="Open all saved projects">All</button>
         </div>
         <div id="sidebarSavedList" class="space-y-1 pr-0.5">
-          <div class="text-[10.5px] text-slate-400 px-1.5 py-2">কোনো সেভড ফাইল নেই</div>
+          <div class="text-[10.5px] text-slate-400 px-1.5 py-2">No saved files</div>
         </div>
       </div>
       <button id="btnProfileMenu" type="button" class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-xl text-indigo-100/90 hover:bg-white/10 active:scale-95 transition">
@@ -3488,9 +3491,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <span id="bottomProfileLabel" class="text-[10px] sm:text-xs font-semibold leading-tight truncate max-w-[60px] sm:max-w-[90px]">Profile</span>
       </button>
       <div id="sidebarVersionWrap" class="hidden lg:flex w-full">
-        <button id="btnSidebarVersion" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-indigo-200/90 text-[11px] font-semibold tabular-nums transition cursor-pointer" title="ভার্সন ও আপডেট তথ্য দেখুন">
+        <button id="btnSidebarVersion" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-indigo-200/90 text-[11px] font-semibold tabular-nums transition cursor-pointer" title="View version & update info">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="sidebarVersionText">EngiCore v2.4.0</span>
+          <span id="sidebarVersionText">EngiCore v2.4.2</span>
         </button>
       </div>
     </div>
@@ -3996,9 +3999,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
           { k: 'name', label: 'Stair Name', type: 'text', w: 'w-28' },
           { k: 'nos', label: 'Nos', type: 'number', step: '1', min: '0', w: 'w-14' },
           { k: 'stairType', label: 'Stair Type', type: 'stairType', w: 'w-28' },
-          { k: 'steps', label: 'F1 ধাপ / H(ft)', type: 'number', step: '1', min: '1', w: 'w-16' },
-          { k: 'stepsF2', label: 'F2 ধাপ', type: 'number', step: '1', min: '0', w: 'w-14' },
-          { k: 'stepsF3', label: 'F3 ধাপ', type: 'number', step: '1', min: '0', w: 'w-14' },
+          { k: 'steps', label: 'F1 Steps / H(ft)', type: 'number', step: '1', min: '1', w: 'w-16' },
+          { k: 'stepsF2', label: 'F2 Steps', type: 'number', step: '1', min: '0', w: 'w-14' },
+          { k: 'stepsF3', label: 'F3 Steps', type: 'number', step: '1', min: '0', w: 'w-14' },
           { k: 'wFt', label: 'Width / Ø(ft)', type: 'number', step: '0.25', min: '2', w: 'w-18' },
           { k: 'tIn', label: 'Waist (in)', type: 'number', step: '0.5', min: '4', w: 'w-16' },
           { k: 'riserIn', label: 'Riser (in)', type: 'number', step: '0.25', min: '4', w: 'w-16' },
@@ -9462,11 +9465,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (secRod > 0) matChips.push(`<span class="text-indigo-800">Rebar: <strong>${Math.round(secRod).toLocaleString('en-IN')} kg</strong></span>`);
       if (catKey === 'staircase' && typeof ecGetStairOpeningAreaSqft === 'function') {
         const opArea = ecGetStairOpeningAreaSqft();
-        if (opArea > 0) matChips.push(`<span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 font-semibold">স্ল্যাব অটো বাদ: <strong>${opArea.toFixed(1)} sft</strong></span>`);
+        if (opArea > 0) matChips.push(`<span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 font-semibold">Slab Auto Deduct: <strong>${opArea.toFixed(1)} sft</strong></span>`);
       }
       if ((catKey === 'floorSlab' || catKey === 'roofSlab') && typeof ecGetStairOpeningAreaSqft === 'function') {
         const opArea = ecGetStairOpeningAreaSqft();
-        if (opArea > 0) matChips.push(`<span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 font-semibold">সিঁড়িঘর অটো বাদ: <strong>-${opArea.toFixed(1)} sft</strong></span>`);
+        if (opArea > 0) matChips.push(`<span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 font-semibold">Stair Opening Deduct: <strong>-${opArea.toFixed(1)} sft</strong></span>`);
       }
       if (matChips.length > 0) {
         matBar.innerHTML = matChips.join('<span class="text-slate-300">|</span>');
@@ -9548,16 +9551,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const projects = sortProjectsByCode(getSavedProjects());
         if (cntEl) cntEl.textContent = String(projects.length);
         if (projects.length === 0) {
-          listEl.innerHTML = '<div class="text-[10.5px] text-slate-400 px-1.5 py-2">কোনো সেভড ফাইল নেই</div>';
+          listEl.innerHTML = '<div class="text-[10.5px] text-slate-400 px-1.5 py-2">No saved files</div>';
           return;
         }
         const activeId = window.activeProjectId || '';
         listEl.innerHTML = projects.map((p) => {
           const isActive = activeId && String(p.id) === String(activeId);
-          const code = p.projectCode ? `<span class="font-mono text-[9.5px] text-amber-300/95 mr-1">${escapeHtml(p.projectCode)}</span>` : '';
-          return `<button type="button" data-sidebar-load="${escapeHtml(p.id)}" class="w-full text-left px-2 py-1.5 rounded-lg border transition cursor-pointer flex flex-col gap-0.5 ${isActive ? 'bg-indigo-600/40 border-indigo-400/60 text-white' : 'bg-white/5 hover:bg-white/10 border-transparent text-indigo-100/90'}">
-            <span class="text-[11.5px] font-semibold truncate w-full leading-tight">${code}${escapeHtml(p.name || 'Untitled')}</span>
-            <span class="text-[9.5px] text-slate-300/80 truncate w-full">${p.floors || 1}F${p.savedAt ? ' • ' + escapeHtml(p.savedAt) : ''}</span>
+          const displayId = p.projectCode || p.id || 'PRJ';
+          return `<button type="button" data-sidebar-load="${escapeHtml(p.id)}" title="${escapeHtml(p.name || displayId)}" class="w-full text-left px-2.5 py-1.5 rounded-lg border transition cursor-pointer ${isActive ? 'bg-indigo-600/45 border-indigo-400/70 text-amber-200' : 'bg-white/5 hover:bg-white/10 border-transparent text-amber-300/95'}">
+            <span class="font-mono text-[11.5px] font-bold truncate block w-full leading-tight">${escapeHtml(displayId)}</span>
           </button>`;
         }).join('');
       }
@@ -9570,7 +9572,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const projects = sortProjectsByCode(getSavedProjects());
         cntEl.textContent = `${toBnNum(projects.length)}`;
         if (projects.length === 0) {
-          listEl.innerHTML = '<div class="text-xs text-slate-500 py-1">No saved projects yet. Use <strong>Profile → Save</strong> Save a project from Dashboard or Profile to see it listed here by ID.</div>';
+          listEl.innerHTML = '<div class="text-xs text-slate-500 py-1">No saved projects yet. Use <strong>Profile → Save</strong> to save a project and see its ID here.</div>';
         } else {
           listEl.innerHTML = `
             <table class="w-full text-xs text-left border-collapse">
@@ -11033,7 +11035,20 @@ Check your Browserslist config to be sure that your targets are set up correctly
       syncAreaUI();
       calculateEstimate();
       closeProjectsModal();
+      if (typeof renderSidebarSavedProjects === 'function') renderSidebarSavedProjects();
       showToast(`"${p.name}" Loaded`);
+    }
+
+    function loadProjectById(id) {
+      if (!id) return false;
+      const all = [...getSavedProjects(), ...BUILTIN_PRESETS];
+      const found = all.find((x) => String(x.id) === String(id) || (x.projectCode && String(x.projectCode) === String(id)));
+      if (!found) {
+        showToast('Project not found');
+        return false;
+      }
+      applyProject(found);
+      return true;
     }
 
     function renderProjectsModalList() {
@@ -12697,8 +12712,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         el('sidebarSavedList').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-sidebar-load]');
           if (!btn) return;
-          const id = btn.dataset.sidebarLoad;
-          if (id && typeof loadProjectById === 'function') {
+          const id = btn.getAttribute('data-sidebar-load') || btn.dataset.sidebarLoad;
+          if (id) {
             loadProjectById(id);
             renderSidebarSavedProjects();
           }
@@ -12974,7 +12989,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (typeof restoreDraftState === 'function' && localStorage.getItem(DRAFT_STORAGE_KEY)) {
           restoreDraftState();
           setTimeout(() => {
-            if (typeof showToast === 'function') showToast('আগের অটো-সেভড কাজ পুনরুদ্ধার করা হয়েছে');
+            if (typeof showToast === 'function') showToast('Auto-saved draft restored');
           }, 400);
         }
       } catch (e) {}
@@ -15046,7 +15061,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     ['Lift, Generator & Sub-Station', 'লিফট, জেনারেটর ও সাব-স্টেশন'],
     ['For 5+ story or premium buildings', '৫+ তলা বা প্রিমিয়াম ভবনের জন্য'],
     ['Active Rate Summary', 'সক্রিয় রেট সারসংক্ষেপ'],
-    ['Contractor Minimum Rate Analysis (Labor-Only & With-Material)', 'কনট্রাক্টর সর্বনিম্ন রেট বিশ্লেষণ (লেবার ও ম্যাটেরিয়াল সহ)'],
+    ['Contractor Minimum Rate Analysis (Labor-Only & With-Material)', 'Contractor Minimum Rate Analysis (লেবার ও ম্যাটেরিয়াল সহ)'],
     ['Min Labor-Only Rate (লেবার রেট)', 'সর্বনিম্ন লেবার রেট'],
     ['Min With-Material (Grey Structure)', 'সর্বনিম্ন ম্যাটেরিয়াল সহ (গ্রে স্ট্রাকচার)'],
     ['Safe Bidding Warning Floor', 'নিরাপদ বিডিং সতর্কতা সীমা'],
@@ -16021,7 +16036,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
 
         <div class="rounded-xl border border-sky-300 bg-sky-50/70 p-4">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-sky-900">গাথুনি ও প্লাস্টার সহ (Man-Day)</span>
+            <span class="text-xs font-bold text-sky-900">With Masonry & Plaster (Man-Day)</span>
             <span class="px-2 py-0.5 rounded bg-sky-100 text-[10px] font-bold text-sky-800">${mdAll.toFixed(2)} md/sft</span>
           </div>
           <div class="text-2xl font-extrabold text-sky-950 mt-1">৳ ${mdAllRate} <span class="text-xs font-semibold text-sky-700">/ বর্গফুট</span></div>
@@ -16032,7 +16047,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         <div class="sm:col-span-2 rounded-xl border border-emerald-400 bg-emerald-50 p-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="text-xs font-bold text-emerald-900">গড় দৈনিক হাজিরা: ৳${Math.round(avgWage)}/দিন (১ হেড মিস্ত্রি ৳${wHead} : ২ মিস্ত্রি ৳${wMason} : ৪ জোগালি ৳${wHelper})</div>
-            <div class="text-[11px] text-emerald-800 mt-0.5">মোট ${floors} তলা (${fmt(totalArea)} sft) • ${incMasonry ? 'গাথুনি ও প্লাস্টার সহ' : 'শুধু RCC'}${overheadPct > 0 ? ` • ঠিকাদার/ভাড়া +${overheadPct}%` : ' • সরাসরি হাজিরা (০% ওভারহেড)'}</div>
+            <div class="text-[11px] text-emerald-800 mt-0.5">মোট ${floors} তলা (${fmt(totalArea)} sft) • ${incMasonry ? 'With Masonry & Plaster' : 'শুধু RCC'}${overheadPct > 0 ? ` • ঠিকাদার/ভাড়া +${overheadPct}%` : ' • সরাসরি হাজিরা (০% ওভারহেড)'}</div>
           </div>
           <div class="text-right">
             <div class="text-xl font-extrabold text-emerald-950">৳ ${mdSelected} <span class="text-xs font-semibold text-emerald-700">/ sft</span></div>
@@ -16043,7 +16058,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
 
       const noteMd = $('craScopeNote');
       if (noteMd) {
-        noteMd.innerHTML = `• পদ্ধতি: <b>হাজিরা ভিত্তিক (Man-Day × গড় দৈনিক হাজিরা)</b> • জোন: <b>${activeZone.label}</b> • ঠিকাদারি চুক্তির জন্য শাটারিং ভাড়া ও লাভ যোগ করতে <b>ঠিকাদার/ভাড়া (+%)</b> ঘরে ১৫–২৫% দিন।`;
+        noteMd.innerHTML = `• পদ্ধতি: <b>হাজিরা ভিত্তিক (Man-Day × গড় দৈনিক হাজিরা)</b> • জোন: <b>${activeZone.label}</b> • ঠিকাদারি চুক্তির জন্য শাটারিং ভাড়া ও লাভ যোগ করতে <b>Contractor/Tools (+%)</b> ঘরে ১৫–২৫% দিন।`;
       }
       if (autoSync) {
         const laborInp = $('rateLabor');
@@ -16096,7 +16111,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
 
       <div class="sm:col-span-2 rounded-xl border border-emerald-400 bg-emerald-50 p-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-bold text-emerald-900">প্রজেক্টের গড় কনট্রাক্টর রেট (${incMasonry ? 'গাথুনি ও প্লাস্টার সহ' : 'শুধু RCC'}) — মোট ${floors} তলা (${fmt(totalArea)} sft)</div>
+          <div class="text-xs font-bold text-emerald-900">প্রজেক্টের গড় কনট্রাক্টর রেট (${incMasonry ? 'With Masonry & Plaster' : 'শুধু RCC'}) — মোট ${floors} তলা (${fmt(totalArea)} sft)</div>
           <div class="text-[11px] text-emerald-800 mt-0.5">গাথুনি ছাড়া গড়: <b>৳${avgRates.noMasonry}/sft</b> • গাথুনি সহ গড়: <b>৳${avgRates.withMasonry}/sft</b>${ownerCostChecked ? '' : ` (তার/পেরেক +৳${avgRates.wire}/sft)`}</div>
         </div>
         <div class="text-right">
@@ -16774,7 +16789,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
               <span class="text-lg font-extrabold text-amber-950 tabular-nums">৳ ${fmt(rccMdRate)} <span class="text-[11px] font-semibold text-amber-700">/ sft</span></span>
             </div>
             <div class="rounded-xl border border-sky-300 bg-sky-50/70 p-3 flex items-center justify-between gap-2">
-              <span class="font-bold text-sky-950">গাথুনি ও প্লাস্টার সহ</span>
+              <span class="font-bold text-sky-950">With Masonry & Plaster</span>
               <span class="text-lg font-extrabold text-sky-950 tabular-nums">৳ ${fmt(allMdRate)} <span class="text-[11px] font-semibold text-sky-700">/ sft</span></span>
             </div>
           </div>
@@ -17419,7 +17434,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-amber-300 text-base">↑</span>
           <div>
-            <h3 id="ecUpdateModalTitle" class="text-sm sm:text-base font-extrabold text-white leading-tight">নতুন আপডেট পাওয়া গেছে!</h3>
+            <h3 id="ecUpdateModalTitle" class="text-sm sm:text-base font-extrabold text-white leading-tight">Update Available!</h3>
             <p class="text-[11px] text-slate-300 mt-0.5">EngiCore Version Control</p>
           </div>
         </div>
@@ -17427,7 +17442,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            বর্তমান: <span id="ecUpdateCurrentVer">v2.4.0</span>
+            Current: <span id="ecUpdateCurrentVer">v2.4.2</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -17438,14 +17453,14 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
           <ul id="ecUpdateChangeList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></ul>
         </div>
         <div id="ecUpdateReloadNotice" class="rounded-xl bg-[#F4F7FC] border border-[#C8D6EC] px-3.5 py-2.5 text-[11px] text-[#173264] leading-relaxed">
-          আপনি <strong>"পরে আপডেট করব"</strong> সিলেক্ট করলে পেজ যতবারই রিলোড দিন না কেন, বর্তমান ভার্সনই চলবে। শুধুমাত্র আপনি চাইলে তবেই আপডেট হবে।
+          আপনি <strong>"Update Later"</strong> সিলেক্ট করলে পেজ যতবারই রিলোড দিন না কেন, বর্তমান ভার্সনই চলবে। শুধুমাত্র আপনি চাইলে তবেই আপডেট হবে।
         </div>
         <div class="flex items-center justify-end gap-2.5 pt-1">
           <button type="button" id="btnEcUpdateLater" class="px-4 py-2 rounded-xl bg-[#E6ECF6] hover:bg-[#C8D6EC] text-[#0B1B38] text-xs font-bold transition cursor-pointer">
-            পরে আপডেট করব
+            Update Later
           </button>
           <button type="button" id="btnEcUpdateConfirm" class="px-4 py-2 rounded-xl bg-[#10254B] hover:bg-[#173264] text-white text-xs font-bold shadow-md transition cursor-pointer">
-            এখনই আপডেট করুন
+            Update Now
           </button>
         </div>
       </div>
@@ -17466,7 +17481,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.0';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.2';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -17511,19 +17526,19 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         const targetVer = (latestInfo && latestInfo.version && isNewer(latestInfo.version, CURRENT_VERSION))
           ? latestInfo.version
           : 'নতুন';
-        if (elTitle) elTitle.textContent = 'নতুন আপডেট পাওয়া গেছে!';
+        if (elTitle) elTitle.textContent = 'Update Available!';
         if (elNewVerWrap) elNewVerWrap.classList.remove('hidden');
         if (elNewVer) elNewVer.textContent = (targetVer === 'নতুন' ? targetVer : 'v' + targetVer);
         if (elNotice) elNotice.classList.remove('hidden');
         if (btnConfirm) {
           btnConfirm.classList.remove('hidden');
           btnConfirm.disabled = false;
-          btnConfirm.textContent = 'এখনই আপডেট করুন';
+          btnConfirm.textContent = 'Update Now';
         }
-        if (btnLater) btnLater.textContent = 'পরে আপডেট করব';
+        if (btnLater) btnLater.textContent = 'Update Later';
         const changes = (latestInfo && Array.isArray(latestInfo.changes) && latestInfo.changes.length)
           ? latestInfo.changes
-          : ['বাগ ফিক্স'];
+          : ['Bug fix'];
         if (elList) {
           elList.innerHTML = changes.map((c) =>
             '<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">' +
@@ -17532,14 +17547,14 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
           ).join('');
         }
       } else {
-        if (elTitle) elTitle.textContent = 'বর্তমান ভার্সনের তথ্য';
+        if (elTitle) elTitle.textContent = 'Current Version Info';
         if (elNewVerWrap) elNewVerWrap.classList.add('hidden');
         if (elNotice) elNotice.classList.add('hidden');
         if (btnConfirm) btnConfirm.classList.add('hidden');
-        if (btnLater) btnLater.textContent = 'বন্ধ করুন';
+        if (btnLater) btnLater.textContent = 'Close';
         const changes = Array.isArray(window.EC_CHANGELOG) && window.EC_CHANGELOG.length
           ? window.EC_CHANGELOG
-          : ['আপনি EngiCore-এর সর্বশেষ সংস্করণ ব্যবহার করছেন।'];
+          : ['You are using the latest version of EngiCore.'];
         if (elList) {
           elList.innerHTML = changes.map((c) =>
             '<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">' +
@@ -17685,7 +17700,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
           const targetVer = (latestInfo && latestInfo.version) ? latestInfo.version : 'pending';
           setDismissed(targetVer);
           if (typeof showToast === 'function') {
-            showToast('আপডেট স্থগিত রাখা হয়েছে। পেজ রিলোড দিলেও বর্তমান ভার্সনই চলবে।');
+            showToast('Update postponed. Current version remains active.');
           }
         }
         closeModal();
@@ -18221,7 +18236,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.0');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.2');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -18232,7 +18247,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.0');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.2');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
