@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2.4.5</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.4.6</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2.4.5" />
+  <meta name="app-version" content="2.4.6" />
   <meta name="description" content="Complete Construction Estimation, BOQ, BBS, Land Survey, FAR & Project Management Suite for Civil Engineers, Architects & Contractors in Bangladesh." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2.4.5';
-    window.EC_CHANGELOG = ['Auto DAP sync & rule fixes'];
+    window.EC_APP_VERSION = '2.4.6';
+    window.EC_CHANGELOG = ['Units/Floor & Unit Size inputs'];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -2369,11 +2369,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
                                     <input type="number" id="dhaka-targetGPlus" value="13" oninput="dhakaCalculateAll()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
                                 </div>
                                 <div>
-                                    <label class="block font-semibold text-slate-600 mb-1">Include Basement??</label>
+                                    <label class="block font-semibold text-slate-600 mb-1">Include Basement?</label>
                                     <select id="dhaka-hasBasement" onchange="dhakaCalculateAll()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white">
                                         <option value="no">No (No Basement)</option>
                                         <option value="yes" selected>Yes (1 Parking Basement - FAR Free)</option>
                                     </select>
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-600 mb-1">Units per Floor <span class="text-[10px] font-normal text-slate-400">(0 = Auto)</span></label>
+                                    <input type="number" id="dhaka-unitsPerFloorInput" value="0" min="0" step="1" oninput="dhakaCalculateAll()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white" placeholder="Auto from UPK">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-600 mb-1">Unit Size (sft, FAR Net) <span class="text-[10px] font-normal text-slate-400">(0 = Auto)</span></label>
+                                    <input type="number" id="dhaka-unitSizeInput" value="0" min="0" step="10" oninput="dhakaCalculateAll()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white" placeholder="Auto from Net Area">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <button onclick="dhakaCalculateAll()" class="w-full bg-violet-700 hover:bg-violet-800 text-white font-bold py-2.5 rounded-lg transition-all">Run Engine & Recalculate</button>
@@ -3534,7 +3542,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div id="sidebarVersionWrap" class="hidden lg:flex w-full">
         <button id="btnSidebarVersion" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-indigo-200/90 text-[11px] font-semibold tabular-nums transition cursor-pointer" title="View version & update info">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="sidebarVersionText">EngiCore v2.4.5</span>
+          <span id="sidebarVersionText">EngiCore v2.4.6</span>
         </button>
       </div>
     </div>
@@ -13782,9 +13790,28 @@ function dhakaCalculateAll() {
         userFloorSft = Math.floor(totalAllowedArea / userTotalFloors);
     }
 
+    const manualUpf = parseInt((document.getElementById('dhaka-unitsPerFloorInput') || {}).value) || 0;
+    const manualUnitSize = parseFloat((document.getElementById('dhaka-unitSizeInput') || {}).value) || 0;
+    let netUsableForUnits = afterCommunitySft * 0.92;
     let unitsPerFloor = (typeof finalMaxUnitsLimit === 'number' && userTotalFloors > 0) ? Math.floor(finalMaxUnitsLimit / userTotalFloors) : "N/A";
+    if (typeof finalMaxUnitsLimit === 'number' && userTotalFloors > 0) {
+        if (manualUpf > 0) {
+            unitsPerFloor = manualUpf;
+        } else if (manualUnitSize > 0) {
+            const fitTotal = Math.floor(netUsableForUnits / manualUnitSize);
+            unitsPerFloor = Math.max(1, Math.floor(fitTotal / userTotalFloors));
+        }
+    }
     let proposedUnits = (typeof unitsPerFloor === 'number') ? unitsPerFloor * userTotalFloors : finalMaxUnitsLimit;
-    let netAreaPerUnit = (typeof proposedUnits === 'number' && proposedUnits > 0) ? Math.round((afterCommunitySft * 0.92) / proposedUnits) : "Custom Open Space";
+    let netAreaPerUnit = (manualUnitSize > 0)
+        ? Math.round(manualUnitSize)
+        : ((typeof proposedUnits === 'number' && proposedUnits > 0) ? Math.round(netUsableForUnits / proposedUnits) : "Custom Open Space");
+    let upkStatusBadge = '';
+    if (typeof proposedUnits === 'number' && typeof finalMaxUnitsLimit === 'number') {
+        upkStatusBadge = proposedUnits <= finalMaxUnitsLimit
+            ? ` <span class="text-[10px] font-bold text-emerald-700">✅ OK</span>`
+            : ` <span class="text-[10px] font-bold text-red-600">⚠️ Over UPK (+${proposedUnits - finalMaxUnitsLimit})</span>`;
+    }
     let setbacks = dhakaGetBidhimala2025Setbacks(userTotalFloors);
     let heightLabel = (hasBasement === 'yes' ? 'B+' : '') + 'G+' + targetGPlus;
 
@@ -13845,7 +13872,7 @@ function dhakaCalculateAll() {
     document.getElementById('dhaka-reverseResultBody').innerHTML = `
         <tr class="bg-violet-50"><td class="p-2.5 font-bold text-violet-800">Proposed Height</td><td class="p-2.5 font-extrabold text-violet-800 text-base">${dhakaReverseData.heightLabel} (${dhakaReverseData.userTotalFloors} above-ground)</td></tr>
         <tr><td class="p-2.5">Proposed Typical Floor Slab</td><td class="p-2.5 font-bold text-blue-900">${dhakaReverseData.floorSft.toLocaleString()} sft</td></tr>
-        <tr><td class="p-2.5">Dwelling Units (Base: ${dhakaForwardData.baseMaxUnits})</td><td class="p-2.5 font-bold">${typeof dhakaReverseData.proposedUnits === 'number' ? dhakaReverseData.proposedUnits + ' units (Max: ' + dhakaForwardData.finalMaxUnitsLimit + ')' : dhakaForwardData.finalMaxUnitsLimit}</td></tr>
+        <tr><td class="p-2.5">Dwelling Units (Base: ${dhakaForwardData.baseMaxUnits})</td><td class="p-2.5 font-bold">${typeof dhakaReverseData.proposedUnits === 'number' ? dhakaReverseData.proposedUnits + ' units (Max: ' + dhakaForwardData.finalMaxUnitsLimit + ')' + upkStatusBadge : dhakaForwardData.finalMaxUnitsLimit}</td></tr>
         <tr class="bg-emerald-50"><td class="p-2.5 font-bold text-emerald-800">Units/Floor &amp; Est. Size</td><td class="p-2.5 font-bold text-emerald-800">${dhakaReverseData.unitsPerFloor === "N/A" ? "Commercial Open Hall" : dhakaReverseData.unitsPerFloor + " units/floor"}<br><span class="text-[11px] font-normal text-slate-600">${typeof dhakaReverseData.avgUnitSize === 'number' ? '~' + dhakaReverseData.avgUnitSize.toLocaleString() + ' sft / ' + (dhakaReverseData.avgUnitSize / 10.7639).toFixed(1) + ' sqm (FAR net)' : dhakaReverseData.avgUnitSize}</span></td></tr>
         <tr><td class="p-2.5">Applied Incentives Breakdown</td><td class="p-2.5 text-xs font-semibold text-slate-700">Road: +${dhakaForwardData.wideRoadBonus} · Amalg (${dhakaForwardData.amalgLabel}): +${dhakaForwardData.amalgBonus} · Green: +${dhakaForwardData.greenBonus}</td></tr>
         <tr><td class="p-2.5">Rule 41 Setbacks (${setbacks.label} fl)</td><td class="p-2.5 text-xs font-bold text-slate-800">Side: ${setbacks.side} · Rear: ${setbacks.rear} · Sep: ${setbacks.sep}</td></tr>
@@ -17737,7 +17764,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            Current: <span id="ecUpdateCurrentVer">v2.4.5</span>
+            Current: <span id="ecUpdateCurrentVer">v2.4.6</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             নতুন: <span id="ecUpdateNewVer">-</span>
@@ -17776,7 +17803,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.5';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.6';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -18531,7 +18558,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.5');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.6');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -18542,7 +18569,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.5');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.6');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
