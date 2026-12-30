@@ -1,11 +1,11 @@
 {
-  "version": "2.4.6",
-  "date": "2026-12-28",
-  "title": "EngiCore Update — v2.4.1",
+  "version": "2.4.9",
+  "date": "2026-12-30",
+  "title": "EngiCore Update — v2.4.9",
   "changes": [
-    "Sidebar ID-only & English UI"
+    "Blank start on reload & update text fix"
   ],
   "changelog": [
-    "Units/Floor & Unit Size inputs"
+    "Blank start on reload & update text fix"
   ]
 }

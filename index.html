@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EngiCore — Construction & Engineering Suite | v2.4.6</title>
+  <title>EngiCore — Construction & Engineering Suite | v2.4.9</title>
   <meta name="theme-color" content="#0B1B38" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngiCore" />
-  <meta name="app-version" content="2.4.6" />
+  <meta name="app-version" content="2.4.9" />
   <meta name="description" content="Complete Construction Estimation, BOQ, BBS, Land Survey, FAR & Project Management Suite for Civil Engineers, Architects & Contractors in Bangladesh." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://engicore-pro.vercel.app/" />
@@ -39,8 +39,8 @@
   <meta name="twitter:image:alt" content="EngiCore — Construction & Engineering Suite Banner" />
   <link rel="manifest" href="manifest.json" />
   <script id="ecEarlyInstallCapture">
-    window.EC_APP_VERSION = '2.4.6';
-    window.EC_CHANGELOG = ['Units/Floor & Unit Size inputs'];
+    window.EC_APP_VERSION = '2.4.9';
+    window.EC_CHANGELOG = ['Blank start on reload & update text fix'];
     window.ecDeferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
@@ -828,7 +828,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
             Project Info & Dimensions
           </h2>
-
+        </div>
+        <div id="unsavedDraftBanner" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-amber-900">Unsaved draft found from your last session.</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btnRestoreDraft" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold transition cursor-pointer">Restore Draft</button>
+            <button id="btnDismissDraft" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-amber-200 text-amber-800 font-semibold transition cursor-pointer">Dismiss</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3542,7 +3548,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div id="sidebarVersionWrap" class="hidden lg:flex w-full">
         <button id="btnSidebarVersion" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-indigo-200/90 text-[11px] font-semibold tabular-nums transition cursor-pointer" title="View version & update info">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="sidebarVersionText">EngiCore v2.4.6</span>
+          <span id="sidebarVersionText">EngiCore v2.4.9</span>
         </button>
       </div>
     </div>
@@ -11100,6 +11106,41 @@ Check your Browserslist config to be sure that your targets are set up correctly
       return true;
     }
 
+    function startNewBlankProject() {
+      window.activeProjectId = '';
+      const blankIds = [
+        'projectCodeInput', 'projectName', 'clientName', 'projectLocation',
+        'clientPhone', 'clientEmail', 'clientNid',
+        'dashDivision', 'dashDistrict', 'dashUpazila', 'dashUnion',
+        'buildingType', 'areaUnit', 'areaValue', 'basements', 'floors', 'foundationType'
+      ];
+      blankIds.forEach((id) => {
+        const node = el(id);
+        if (node) node.value = '';
+      });
+      if (el('includeLift')) el('includeLift').checked = false;
+      if (typeof updateStoreyCodeBadge === 'function') updateStoreyCodeBadge();
+      if (typeof syncAreaUI === 'function') syncAreaUI();
+      if (typeof window.syncDashboardToAllTabs === 'function') window.syncDashboardToAllTabs();
+      try {
+        if (typeof DRAFT_STORAGE_KEY !== 'undefined') localStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch (err) {}
+      if (typeof calculateEstimate === 'function') calculateEstimate();
+      if (typeof renderSidebarSavedProjects === 'function') renderSidebarSavedProjects();
+      if (typeof activateWorkspaceTab === 'function') {
+        activateWorkspaceTab('summary', true);
+      } else {
+        const sumBtn = document.querySelector('[data-bottom-tab="summary"]');
+        if (sumBtn) sumBtn.click();
+      }
+      if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'auto' });
+      const focusEl = el('projectCodeInput') || el('projectName');
+      if (focusEl && typeof focusEl.focus === 'function') {
+        setTimeout(() => focusEl.focus(), 60);
+      }
+      if (typeof showToast === 'function') showToast('New blank project ready');
+    }
+
     function renderProjectsModalList() {
       if (typeof renderSidebarSavedProjects === 'function') renderSidebarSavedProjects();
       const listEl = el('savedProjectsList');
@@ -13033,13 +13074,33 @@ Check your Browserslist config to be sure that your targets are set up correctly
         showToast('Signed out successfully');
       });
 
-      // Restore last auto-saved draft on reload so power cuts / accidental refreshes never lose work
+      // Open a blank Project Info & Dimensions on reload/open; keep any auto-saved draft recoverable in 1 click
       try {
-        if (typeof restoreDraftState === 'function' && localStorage.getItem(DRAFT_STORAGE_KEY)) {
-          restoreDraftState();
-          setTimeout(() => {
-            if (typeof showToast === 'function') showToast('Auto-saved draft restored');
-          }, 400);
+        const draftRaw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        const draftBanner = el('unsavedDraftBanner');
+        if (draftRaw && draftBanner) {
+          let hasMeaningfulDraft = false;
+          try {
+            const dObj = JSON.parse(draftRaw);
+            hasMeaningfulDraft = Boolean(dObj && ((dObj.projectName && dObj.projectName.trim()) || (dObj.clientName && dObj.clientName.trim()) || (dObj.projectCode && dObj.projectCode.trim()) || (dObj.areaValue && Number(dObj.areaValue) > 0)));
+          } catch (_) {}
+          if (hasMeaningfulDraft) {
+            draftBanner.classList.remove('hidden');
+          }
+        }
+        if (el('btnRestoreDraft')) {
+          el('btnRestoreDraft').addEventListener('click', () => {
+            if (typeof restoreDraftState === 'function') restoreDraftState();
+            if (draftBanner) draftBanner.classList.add('hidden');
+            if (typeof showToast === 'function') showToast('Draft restored');
+          });
+        }
+        if (el('btnDismissDraft')) {
+          el('btnDismissDraft').addEventListener('click', () => {
+            try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
+            if (draftBanner) draftBanner.classList.add('hidden');
+            if (typeof showToast === 'function') showToast('Draft dismissed');
+          });
         }
       } catch (e) {}
 
@@ -17764,10 +17825,10 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       <div class="p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span class="px-2.5 py-1 rounded-full bg-[#F4F7FC] text-[#10254B] border border-[#C8D6EC]">
-            Current: <span id="ecUpdateCurrentVer">v2.4.6</span>
+            Current: <span id="ecUpdateCurrentVer">v2.4.9</span>
           </span>
           <span id="ecUpdateNewVerWrap" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-            নতুন: <span id="ecUpdateNewVer">-</span>
+            New: <span id="ecUpdateNewVer">-</span>
           </span>
         </div>
         <div>
@@ -17803,7 +17864,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
     const btnLater = document.getElementById('btnEcUpdateLater');
     const btnConfirm = document.getElementById('btnEcUpdateConfirm');
 
-    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.6';
+    const CURRENT_VERSION = window.EC_APP_VERSION || '2.4.9';
     const DISMISS_KEY = 'ec_dismissed_update_version';
     let pendingWorker = null;
     let latestInfo = null;
@@ -17847,10 +17908,10 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       if (updAvailable) {
         const targetVer = (latestInfo && latestInfo.version && isNewer(latestInfo.version, CURRENT_VERSION))
           ? latestInfo.version
-          : 'নতুন';
+          : 'New';
         if (elTitle) elTitle.textContent = 'Update Available!';
         if (elNewVerWrap) elNewVerWrap.classList.remove('hidden');
-        if (elNewVer) elNewVer.textContent = (targetVer === 'নতুন' ? targetVer : 'v' + targetVer);
+        if (elNewVer) elNewVer.textContent = (targetVer === 'New' ? targetVer : 'v' + targetVer);
         if (elNotice) elNotice.classList.remove('hidden');
         if (btnConfirm) {
           btnConfirm.classList.remove('hidden');
@@ -17860,7 +17921,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         if (btnLater) btnLater.textContent = 'Update Later';
         const changes = (latestInfo && Array.isArray(latestInfo.changes) && latestInfo.changes.length)
           ? latestInfo.changes
-          : ['Bug fix'];
+          : ((latestInfo && Array.isArray(latestInfo.changelog) && latestInfo.changelog.length) ? latestInfo.changelog : ['Bug fix']);
         if (elList) {
           elList.innerHTML = changes.map((c) =>
             '<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">' +
@@ -18558,7 +18619,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
       const accStatus = document.getElementById('upgradeAccountStatus');
 
       if (pro) {
-        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.6');
+        document.title = 'EngiCore Pro — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.9');
         if (brandEl) brandEl.textContent = 'EngiCore Pro';
         if (badgeEl) {
           badgeEl.textContent = admin ? 'ADMIN PRO' : 'PRO';
@@ -18569,7 +18630,7 @@ Mobile Banking (bKash/Nagad):`;//ami Banking Branch\n\nপেমেন্ট স
         document.body.classList.remove('ec-demo-mode');
         document.body.classList.add('ec-pro-mode');
       } else {
-        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.6');
+        document.title = 'EngiCore — Complete Civil Engineering & Estimation Platform | v' + (window.EC_APP_VERSION || '2.4.9');
         if (brandEl) brandEl.textContent = 'EngiCore';
         if (badgeEl) {
           badgeEl.textContent = ecSubState.blocked ? 'BLOCKED' : 'DEMO';
